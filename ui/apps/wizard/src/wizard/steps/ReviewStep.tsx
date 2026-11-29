@@ -55,7 +55,6 @@ const BASE_CONFIG_FILES: ConfigFile[] = [
 ];
 
 export const OSAC_PLUGIN_KEYS = [
-  "osacProfile",
   "osacAapLicenseFile",
   "osacBYODatabase",
   "osacDatabaseUrl",

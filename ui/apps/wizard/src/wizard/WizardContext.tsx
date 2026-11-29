@@ -104,30 +104,20 @@ export function wizardReducer(
         }
       }
       const selected = FLAVORS.filter((f) => nextFlavors.has(f.id));
-      let osacProfile = "";
-      if (selected.length > 1) osacProfile = "development";
-      else if (selected.length === 1) osacProfile = selected[0].osacProfile;
+      const profilesList = selected.map((f) => f.id);
 
       let updated = setNestedField(
         { ...state.configData } as Record<string, unknown>,
         ["global", "enabled_plugins"],
         [...allPlugins],
       );
-      if (osacProfile) {
-        updated = setNestedField(
-          updated,
-          ["global", "osacProfile"],
-          osacProfile,
-        );
-      }
-      const profilesList = selected.map((f) => f.id);
-      if (profilesList.length > 0) {
-        updated = setNestedField(
-          updated,
-          ["global", "osacProfilesList"],
-          profilesList,
-        );
-      }
+      // Prefer osacProfilesList only; never write legacy osacProfile / development.
+      updated = setNestedField(updated, ["global", "osacProfile"], undefined);
+      updated = setNestedField(
+        updated,
+        ["global", "osacProfilesList"],
+        profilesList.length > 0 ? profilesList : undefined,
+      );
       return {
         ...state,
         selectedFlavors: nextFlavors,

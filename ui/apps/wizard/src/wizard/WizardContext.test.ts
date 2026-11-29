@@ -16,6 +16,9 @@ describe("wizardReducer", () => {
       flavor: "caas",
     });
     expect(state.selectedFlavors.has("caas")).toBe(true);
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toEqual(["caas"]);
+    expect(global.osacProfile).toBeUndefined();
   });
 
   it("toggles a flavor off", () => {
@@ -28,6 +31,26 @@ describe("wizardReducer", () => {
       flavor: "caas",
     });
     expect(state.selectedFlavors.has("caas")).toBe(false);
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toBeUndefined();
+    expect(global.osacProfile).toBeUndefined();
+  });
+
+  it("sets osacProfilesList from multiple flavors without development", () => {
+    let state = wizardReducer(initialWizardState, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "caas",
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+    });
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toEqual(
+      expect.arrayContaining(["caas", "vmaas"]),
+    );
+    expect((global.osacProfilesList as string[]).length).toBe(2);
+    expect(global.osacProfile).toBeUndefined();
   });
 
   it("allows clearing the last companion while CaaS remains", () => {
