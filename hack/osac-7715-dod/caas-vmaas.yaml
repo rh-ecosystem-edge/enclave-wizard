@@ -1,0 +1,7 @@
+# Representative Wizard output: CaaS + VMaaS (valid CaaS companion rule)
+# Chart/OSAC-5255: caas requires vmaas or bmaas.
+# Networking omitted — optional; empty managers / k8s_only are invalid.
+osacAapLicenseFile: "/opt/enclave/config/plugins/manifest.zip"
+osacProfilesList:
+  - caas
+  - vmaas
