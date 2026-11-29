@@ -20,8 +20,8 @@ export const FALLBACK_EXPERIENCES: Experience[] = [
     plugins: [
       { name: "trust-manager", order: 100 },
       { name: "rhbk", order: 101 },
-      { name: "authorino", order: 102 },
       { name: "aap", order: 103 },
+      { name: "amq-streams", order: 104 },
       { name: "osac", order: 200 },
     ],
   },
@@ -33,9 +33,8 @@ export const FALLBACK_EXPERIENCES: Experience[] = [
     plugins: [
       { name: "trust-manager", order: 100 },
       { name: "rhbk", order: 101 },
-      { name: "authorino", order: 102 },
       { name: "aap", order: 103 },
-      { name: "cnv", order: 104 },
+      { name: "amq-streams", order: 104 },
       { name: "osac", order: 200 },
     ],
   },
@@ -47,8 +46,8 @@ export const FALLBACK_EXPERIENCES: Experience[] = [
     plugins: [
       { name: "trust-manager", order: 100 },
       { name: "rhbk", order: 101 },
-      { name: "authorino", order: 102 },
       { name: "aap", order: 103 },
+      { name: "amq-streams", order: 104 },
       { name: "osac", order: 200 },
     ],
   },

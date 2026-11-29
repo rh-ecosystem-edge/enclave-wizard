@@ -43,8 +43,8 @@ describe("buildFinalConfig", () => {
           "lvms",
           "trust-manager",
           "rhbk",
-          "authorino",
           "aap",
+          "amq-streams",
           "osac",
         ],
       },
@@ -60,8 +60,8 @@ describe("buildFinalConfig", () => {
       "lvms",
       "trust-manager",
       "rhbk",
-      "authorino",
       "aap",
+      "amq-streams",
       "osac",
     ]);
   });
