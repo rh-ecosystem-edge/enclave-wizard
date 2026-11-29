@@ -12,7 +12,8 @@ test.describe("Connected + LVMS scenario", () => {
     await wizard.goto();
     await wizard.clickGetStarted();
 
-    // Skip flavor selection
+    // OSAC-5255: empty flavor selection disables Next
+    await wizard.selectFlavor("VMaaS");
     await wizard.clickNext();
 
     // Landing Zone: connected mode
@@ -72,6 +73,11 @@ test.describe("Connected + LVMS scenario", () => {
         },
       ],
     });
+    await wizard.clickNext();
+
+    // OSAC Platform + VMaaS (required when a service flavor is selected)
+    await wizard.fillOsac({});
+    await wizard.clickNext();
     await wizard.clickNext();
 
     // Review: verify YAML and validate

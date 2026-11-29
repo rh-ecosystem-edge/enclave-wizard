@@ -107,7 +107,11 @@ export class WizardPage {
   // --- Step: Select Flavor ---
 
   async selectFlavor(title: string) {
-    await this.page.getByText(title, { exact: false }).click();
+    // Prefer the flavor card control — getByText(title) also matches constraint
+    // alerts like "CaaS requires VMaaS or BMaaS."
+    await this.page
+      .getByRole("button", { name: new RegExp(`(Selected|Click to select)\\s+${title}\\b`) })
+      .click();
   }
 
   async clickNext() {

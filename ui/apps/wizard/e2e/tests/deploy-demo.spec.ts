@@ -9,7 +9,9 @@ test.describe("Deploy flow (demo mode)", () => {
     await wizard.goto();
     await wizard.clickGetStarted();
 
+    // OSAC-5255: CaaS requires VMaaS or BMaaS companion
     await wizard.selectFlavor("CaaS");
+    await wizard.selectFlavor("VMaaS");
     await wizard.clickNext();
 
     await wizard.fillLandingZone({

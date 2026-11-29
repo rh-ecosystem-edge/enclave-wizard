@@ -51,7 +51,9 @@ test.describe("OSAC networking default seed", () => {
     const wizard = new WizardPage(page);
     await wizard.goto();
     await wizard.clickGetStarted();
+    // OSAC-5255: CaaS requires VMaaS or BMaaS companion
     await wizard.selectFlavor("CaaS");
+    await wizard.selectFlavor("VMaaS");
     await wizard.clickNext();
 
     await wizard.fillLandingZone({
@@ -75,6 +77,9 @@ test.describe("OSAC networking default seed", () => {
     await wizard.fillOsac({});
     await wizard.clickNext();
 
+    // VMaaS sub-step (present because companion flavor is selected)
+    await wizard.clickNext();
+
     await wizard.fillCaas({ dnsZone: "osac-net.lab.local" });
     await wizard.clickNext();
 
@@ -82,5 +87,7 @@ test.describe("OSAC networking default seed", () => {
     expect(osacYaml).not.toContain("k8s_only");
     expect(osacYaml).toMatch(/k8sManager:\s*[""]{2}|k8sManager:\s*''/);
     expect(osacYaml).toMatch(/fabricManager:\s*[""]{2}|fabricManager:\s*''/);
+    expect(osacYaml).toMatch(/osacProfilesList:[\s\S]*caas[\s\S]*vmaas|osacProfilesList:[\s\S]*vmaas[\s\S]*caas/);
+    expect(osacYaml).not.toContain("osacProfile:");
   });
 });
