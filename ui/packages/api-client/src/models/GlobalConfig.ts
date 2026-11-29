@@ -294,12 +294,6 @@ export interface GlobalConfig {
      */
     osacDnsZone?: string;
     /**
-     * 
-     * @type {OsacNetworkingConfig}
-     * @memberof GlobalConfig
-     */
-    osacNetworking?: OsacNetworkingConfig;
-    /**
      * Enable Metal3 inventory backend for bare metal fulfillment
      * @type {boolean}
      * @memberof GlobalConfig
@@ -318,11 +312,11 @@ export interface GlobalConfig {
      */
     osacMetal3Namespace?: string;
     /**
-     * OSAC deployment profile
-     * @type {string}
+     * High-level networking profile passed through to Helm global.networking
+     * @type {OsacNetworkingConfig}
      * @memberof GlobalConfig
      */
-    osacProfile?: GlobalConfigOsacProfileEnum;
+    osacNetworking?: OsacNetworkingConfig;
     /**
      * List of enabled service profiles: vmaas, caas, bmaas
      * @type {Array<string>}
@@ -462,17 +456,6 @@ export type GlobalConfigOsacDnsClassEnum = typeof GlobalConfigOsacDnsClassEnum[k
 /**
  * @export
  */
-export const GlobalConfigOsacProfileEnum = {
-    Development: 'development',
-    Caas: 'caas',
-    Vmaas: 'vmaas',
-    Bmaas: 'bmaas'
-} as const;
-export type GlobalConfigOsacProfileEnum = typeof GlobalConfigOsacProfileEnum[keyof typeof GlobalConfigOsacProfileEnum];
-
-/**
- * @export
- */
 export const GlobalConfigQuayBackendEnum = {
     RadosGwStorage: 'RadosGWStorage',
     LocalStorage: 'LocalStorage'
@@ -561,11 +544,10 @@ export function GlobalConfigFromJSONTyped(json: any, ignoreDiscriminator: boolea
         'osacDatabaseUrl': json['osacDatabaseUrl'] == null ? undefined : json['osacDatabaseUrl'],
         'osacDnsClass': json['osacDnsClass'] == null ? undefined : json['osacDnsClass'],
         'osacDnsZone': json['osacDnsZone'] == null ? undefined : json['osacDnsZone'],
-        'osacNetworking': json['osacNetworking'] == null ? undefined : OsacNetworkingConfigFromJSON(json['osacNetworking']),
         'osacMetal3Enabled': json['osacMetal3Enabled'] == null ? undefined : json['osacMetal3Enabled'],
         'osacMetal3HostClass': json['osacMetal3HostClass'] == null ? undefined : json['osacMetal3HostClass'],
         'osacMetal3Namespace': json['osacMetal3Namespace'] == null ? undefined : json['osacMetal3Namespace'],
-        'osacProfile': json['osacProfile'] == null ? undefined : json['osacProfile'],
+        'osacNetworking': json['osacNetworking'] == null ? undefined : OsacNetworkingConfigFromJSON(json['osacNetworking']),
         'osacProfilesList': json['osacProfilesList'] == null ? undefined : json['osacProfilesList'],
         'pullSecret': json['pullSecret'],
         'quayBackend': json['quayBackend'],
@@ -634,11 +616,10 @@ export function GlobalConfigToJSONTyped(value?: GlobalConfig | null, ignoreDiscr
         'osacDatabaseUrl': value['osacDatabaseUrl'],
         'osacDnsClass': value['osacDnsClass'],
         'osacDnsZone': value['osacDnsZone'],
-        'osacNetworking': OsacNetworkingConfigToJSON(value['osacNetworking']),
         'osacMetal3Enabled': value['osacMetal3Enabled'],
         'osacMetal3HostClass': value['osacMetal3HostClass'],
         'osacMetal3Namespace': value['osacMetal3Namespace'],
-        'osacProfile': value['osacProfile'],
+        'osacNetworking': OsacNetworkingConfigToJSON(value['osacNetworking']),
         'osacProfilesList': value['osacProfilesList'],
         'pullSecret': value['pullSecret'],
         'quayBackend': value['quayBackend'],

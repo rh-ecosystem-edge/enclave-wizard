@@ -5,6 +5,7 @@ export * from './CertificatesApi.js';
 export * from './ClusterApi.js';
 export * from './ConfigApi.js';
 export * from './DefaultsApi.js';
+export * from './DeploymentsApi.js';
 export * from './ExperiencesApi.js';
 export * from './FilesApi.js';
 export * from './HostsApi.js';

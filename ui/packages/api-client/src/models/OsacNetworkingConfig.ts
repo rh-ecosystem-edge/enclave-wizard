@@ -34,7 +34,7 @@ export interface OsacNetworkingConfig {
      */
     fabricManager: string;
     /**
-     * Kubernetes manager profile: empty string or k8s_only
+     * Kubernetes manager profile: empty string (no fabric / agentless)
      * @type {string}
      * @memberof OsacNetworkingConfig
      */

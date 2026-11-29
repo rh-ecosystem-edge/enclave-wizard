@@ -14,6 +14,10 @@ docs/ClusterConfig.md
 docs/ConfigApi.md
 docs/Defaults.md
 docs/DefaultsApi.md
+docs/Deployment.md
+docs/DeploymentPhase.md
+docs/DeploymentProgress.md
+docs/DeploymentsApi.md
 docs/EnclaveConfig.md
 docs/ErrorDetail.md
 docs/ErrorModel.md
@@ -70,6 +74,7 @@ src/apis/CertificatesApi.ts
 src/apis/ClusterApi.ts
 src/apis/ConfigApi.ts
 src/apis/DefaultsApi.ts
+src/apis/DeploymentsApi.ts
 src/apis/ExperiencesApi.ts
 src/apis/FilesApi.ts
 src/apis/HostsApi.ts
@@ -90,6 +95,9 @@ src/models/ChangePasswordOutputBody.ts
 src/models/CloudInfraConfig.ts
 src/models/ClusterConfig.ts
 src/models/Defaults.ts
+src/models/Deployment.ts
+src/models/DeploymentPhase.ts
+src/models/DeploymentProgress.ts
 src/models/EnclaveConfig.ts
 src/models/ErrorDetail.ts
 src/models/ErrorModel.ts
