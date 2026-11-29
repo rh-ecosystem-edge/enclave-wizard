@@ -86,9 +86,6 @@ func buildOsacConfig(pc *models.PluginsConfig) *osacPluginConfig {
 		return nil
 	}
 	cfg := &osacPluginConfig{}
-	if pc.OsacProfile != nil {
-		cfg.OsacProfile = *pc.OsacProfile
-	}
 	if pc.OsacAapLicenseFile != nil {
 		cfg.OsacAapLicenseFile = *pc.OsacAapLicenseFile
 	}
@@ -150,8 +147,7 @@ func buildOsacConfig(pc *models.PluginsConfig) *osacPluginConfig {
 }
 
 func pluginsConfigHasOsacYAML(pc *models.PluginsConfig) bool {
-	return pc.OsacProfile != nil ||
-		pc.OsacAapLicenseFile != nil ||
+	return pc.OsacAapLicenseFile != nil ||
 		pc.OsacBYODatabase != nil ||
 		pc.OsacDatabaseUrl != nil ||
 		pc.OsacDnsClass != nil ||

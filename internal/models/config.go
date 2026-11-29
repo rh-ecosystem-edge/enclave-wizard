@@ -63,7 +63,6 @@ type StorageConfig struct {
 // Plugins
 type PluginsConfig struct {
 	EnabledPlugins            []string              `json:"enabled_plugins" yaml:"enabled_plugins" doc:"Plugins to deploy"`
-	OsacProfile               *string               `json:"osacProfile,omitempty" yaml:"osacProfile,omitempty" doc:"OSAC deployment profile" enum:"development,caas,vmaas,bmaas"`
 	OsacAapLicenseFile        *string               `json:"osacAapLicenseFile,omitempty" yaml:"osacAapLicenseFile,omitempty" doc:"Path to AAP license manifest.zip on the landing zone"`
 	OsacBYODatabase           *bool                 `json:"osacBYODatabase,omitempty" yaml:"osacBYODatabase,omitempty" doc:"Use external PostgreSQL instead of built-in"`
 	OsacDatabaseUrl           *string               `json:"osacDatabaseUrl,omitempty" yaml:"osacDatabaseUrl,omitempty" doc:"PostgreSQL connection URL when using BYO database"`
