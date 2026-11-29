@@ -13,10 +13,10 @@ describe("isOsacNetworkingUnset", () => {
     expect(isOsacNetworkingUnset({ osacNetworking: {} })).toBe(true);
   });
 
-  it("treats agentless and netris profiles as set", () => {
+  it("treats none and netris profiles as set", () => {
     expect(
       isOsacNetworkingUnset({
-        osacNetworking: { fabricManager: "", k8sManager: "k8s_only" },
+        osacNetworking: { fabricManager: "", k8sManager: "" },
       }),
     ).toBe(false);
     expect(
@@ -54,11 +54,11 @@ describe("validateOsacNetworkingFields", () => {
     ).toEqual([]);
   });
 
-  it("returns no errors for agentless (k8s_only) profile", () => {
+  it("returns no errors for none (empty k8sManager) profile", () => {
     expect(
       validateOsacNetworkingFields(
         {
-          osacNetworking: { fabricManager: "", k8sManager: "k8s_only" },
+          osacNetworking: { fabricManager: "", k8sManager: "" },
         },
         true,
       ),

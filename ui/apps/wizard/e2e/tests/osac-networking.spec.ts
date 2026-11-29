@@ -45,7 +45,7 @@ const hub = {
 };
 
 test.describe("OSAC networking default seed", () => {
-  test("writes k8s_only osacNetworking without clicking the radio", async ({
+  test("writes empty k8sManager osacNetworking without clicking the radio", async ({
     page,
   }) => {
     const wizard = new WizardPage(page);
@@ -79,7 +79,8 @@ test.describe("OSAC networking default seed", () => {
     await wizard.clickNext();
 
     const osacYaml = await wizard.getYamlContent("plugins/osac.yaml");
-    expect(osacYaml).toContain("k8s_only");
+    expect(osacYaml).not.toContain("k8s_only");
+    expect(osacYaml).toMatch(/k8sManager:\s*[""]{2}|k8sManager:\s*''/);
     expect(osacYaml).toMatch(/fabricManager:\s*[""]{2}|fabricManager:\s*''/);
   });
 });

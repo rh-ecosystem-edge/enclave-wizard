@@ -505,14 +505,14 @@ func TestWriteAllThenReadAll_OsacNetworkingNetrisRoundTrip(t *testing.T) {
 	}
 }
 
-func TestWriteAllThenReadAll_OsacNetworkingAgentlessRoundTrip(t *testing.T) {
+func TestWriteAllThenReadAll_OsacNetworkingNoneRoundTrip(t *testing.T) {
 	root := t.TempDir()
 	licensePath := "/opt/manifest.zip"
 	want := &models.EnclaveConfig{}
 	want.Global.OsacAapLicenseFile = &licensePath
 	want.Global.OsacNetworking = &models.OsacNetworkingConfig{
 		FabricManager: "",
-		K8sManager:    "k8s_only",
+		K8sManager:    "",
 	}
 
 	if err := NewWriter(root).WriteAll(want); err != nil {
@@ -530,11 +530,11 @@ func TestWriteAllThenReadAll_OsacNetworkingAgentlessRoundTrip(t *testing.T) {
 	if net.FabricManager != "" {
 		t.Errorf("FabricManager: want empty, got %q", net.FabricManager)
 	}
-	if net.K8sManager != "k8s_only" {
-		t.Errorf("K8sManager: want k8s_only, got %q", net.K8sManager)
+	if net.K8sManager != "" {
+		t.Errorf("K8sManager: want empty, got %q", net.K8sManager)
 	}
 	if net.Netris != nil {
-		t.Errorf("Netris: want nil for agentless, got %+v", net.Netris)
+		t.Errorf("Netris: want nil for none path, got %+v", net.Netris)
 	}
 }
 

@@ -15,10 +15,10 @@ export type OsacNetworkingData = {
   };
 };
 
-/** Matches Enclave plugins/osac/defaults.yaml (installer k8s_only profile). */
+/** No-fabric path: empty k8sManager (k8s_only was removed from the Enclave schema). */
 export const DEFAULT_OSAC_NETWORKING: OsacNetworkingData = {
   fabricManager: "",
-  k8sManager: "k8s_only",
+  k8sManager: "",
 };
 
 export function getOsacNetworking(

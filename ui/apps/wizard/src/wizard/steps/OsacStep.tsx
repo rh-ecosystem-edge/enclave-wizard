@@ -163,7 +163,7 @@ export const OsacStep: React.FC = () => {
   const setFabricManager = useCallback(
     (mode: "none" | "netris") => {
       if (mode === "none") {
-        setNetworking({ fabricManager: "", k8sManager: "k8s_only" });
+        setNetworking({ fabricManager: "", k8sManager: "" });
         return;
       }
       setNetworking({
@@ -355,8 +355,9 @@ export const OsacStep: React.FC = () => {
                 Networking
               </h4>
               <Content component="p" className={stepStyles.formSectionIntro}>
-                Choose the platform fabric manager. Agentless (Kubernetes-only)
-                is the default; select Netris to connect a fabric controller.
+                Choose the platform fabric manager. None (empty Kubernetes
+                manager) is the default; select Netris to connect a fabric
+                controller.
               </Content>
             </Flex>
             <FormGroup
@@ -371,8 +372,8 @@ export const OsacStep: React.FC = () => {
                 <Radio
                   id="osac-fabric-none"
                   name="osac-fabric-manager"
-                  label="None (Kubernetes-only)"
-                  description="No fabric manager — use the installer Kubernetes networking profile (k8s_only)."
+                  label="None"
+                  description="No fabric manager — leave the Kubernetes manager unset (empty k8sManager)."
                   isChecked={!netrisSelected}
                   onChange={() => setFabricManager("none")}
                 />
