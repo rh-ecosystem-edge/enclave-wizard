@@ -2,6 +2,7 @@
 package schema
 
 type LvmsConfig struct {
-	LvmsConfig           *map[string]any `yaml:"lvmsConfig,omitempty" json:"lvmsConfig,omitempty" doc:"LVMS storage configuration overrides for this deployment."`
-	LvmsQuayAppResources *map[string]any `yaml:"lvmsQuayAppResources,omitempty" json:"lvmsQuayAppResources,omitempty" doc:"Override resource requests/limits for the managed Quay app container. This mapping replaces the default wholesale (Ansible hash_behaviour is \"replace\"), so a complete requests/limits set is required to avoid silently dropping default values."`
+	LvmsConfig                *map[string]any `yaml:"lvmsConfig,omitempty" json:"lvmsConfig,omitempty" doc:"LVMS storage configuration overrides for this deployment."`
+	LvmsQuayAppResources      *map[string]any `yaml:"lvmsQuayAppResources,omitempty" json:"lvmsQuayAppResources,omitempty" doc:"Override resource requests/limits for the managed Quay app container. This mapping replaces the default wholesale (Ansible hash_behaviour is \"replace\"), so a complete requests/limits set is required to avoid silently dropping default values."`
+	LvmsQuayAppUpdateStrategy *string         `yaml:"lvmsQuayAppUpdateStrategy,omitempty" json:"lvmsQuayAppUpdateStrategy,omitempty" doc:"Override the update strategy for the managed Quay app Deployment. Use Recreate on a node-local RWO PV to avoid the rolling-update surge-pod deadlock." enum:"RollingUpdate,Recreate"`
 }
