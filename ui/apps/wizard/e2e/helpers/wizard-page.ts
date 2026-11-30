@@ -110,7 +110,9 @@ export class WizardPage {
     // Prefer the flavor card control — getByText(title) also matches constraint
     // alerts like "CaaS requires VMaaS or BMaaS."
     await this.page
-      .getByRole("button", { name: new RegExp(`(Selected|Click to select)\\s+${title}\\b`) })
+      .getByRole("button", {
+        name: new RegExp(`(Selected|Click to select)\\s+${title}\\b`),
+      })
       .click();
   }
 

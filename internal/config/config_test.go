@@ -702,9 +702,14 @@ func TestWriteAll_OsacFieldsNotInGlobalYaml(t *testing.T) {
 		t.Fatalf("WriteAll: %v", err)
 	}
 
-	data, _ := os.ReadFile(filepath.Join(root, "config", "global.yaml"))
+	data, err := os.ReadFile(filepath.Join(root, "config", "global.yaml"))
+	if err != nil {
+		t.Fatalf("read global.yaml: %v", err)
+	}
 	var global map[string]any
-	yaml.Unmarshal(data, &global)
+	if err := yaml.Unmarshal(data, &global); err != nil {
+		t.Fatalf("parse global.yaml: %v", err)
+	}
 
 	if _, ok := global["osacProfilesList"]; ok {
 		t.Error("osacProfilesList should NOT be in global.yaml (should be in plugins/osac.yaml)")
@@ -713,9 +718,14 @@ func TestWriteAll_OsacFieldsNotInGlobalYaml(t *testing.T) {
 		t.Error("osacProfile should NOT be in global.yaml")
 	}
 
-	osacData, _ := os.ReadFile(filepath.Join(root, "config", "plugins", "osac.yaml"))
+	osacData, err := os.ReadFile(filepath.Join(root, "config", "plugins", "osac.yaml"))
+	if err != nil {
+		t.Fatalf("read plugins/osac.yaml: %v", err)
+	}
 	var osac map[string]any
-	yaml.Unmarshal(osacData, &osac)
+	if err := yaml.Unmarshal(osacData, &osac); err != nil {
+		t.Fatalf("parse plugins/osac.yaml: %v", err)
+	}
 	if _, ok := osac["osacProfile"]; ok {
 		t.Error("osacProfile must not appear in plugins/osac.yaml")
 	}
@@ -743,8 +753,12 @@ func TestWriteAll_NoPluginFiles_WhenFieldsEmpty(t *testing.T) {
 func TestWriteAll_RemovesPluginFilesWhenFieldsCleared(t *testing.T) {
 	root := t.TempDir()
 	pluginsDir := filepath.Join(root, "config", "plugins")
-	os.MkdirAll(pluginsDir, 0755)
-	os.WriteFile(filepath.Join(pluginsDir, "osac.yaml"), []byte("osacProfilesList:\n  - caas\n"), 0644)
+	if err := os.MkdirAll(pluginsDir, 0755); err != nil {
+		t.Fatalf("mkdir plugins: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(pluginsDir, "osac.yaml"), []byte("osacProfilesList:\n  - caas\n"), 0644); err != nil {
+		t.Fatalf("write osac.yaml: %v", err)
+	}
 
 	// Write config WITHOUT osac fields — should remove osac.yaml
 	if err := NewWriter(root).WriteAll(&models.EnclaveConfig{}); err != nil {

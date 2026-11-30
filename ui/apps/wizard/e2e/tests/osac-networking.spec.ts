@@ -87,7 +87,9 @@ test.describe("OSAC networking default seed", () => {
     expect(osacYaml).not.toContain("k8s_only");
     expect(osacYaml).toMatch(/k8sManager:\s*[""]{2}|k8sManager:\s*''/);
     expect(osacYaml).toMatch(/fabricManager:\s*[""]{2}|fabricManager:\s*''/);
-    expect(osacYaml).toMatch(/osacProfilesList:[\s\S]*caas[\s\S]*vmaas|osacProfilesList:[\s\S]*vmaas[\s\S]*caas/);
+    expect(osacYaml).toMatch(
+      /osacProfilesList:[\s\S]*caas[\s\S]*vmaas|osacProfilesList:[\s\S]*vmaas[\s\S]*caas/,
+    );
     expect(osacYaml).not.toContain("osacProfile:");
 
     // Path B / OSAC-7715: enabled_plugins keep the OSAC stack; no authorino

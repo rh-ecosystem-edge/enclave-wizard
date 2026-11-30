@@ -53,10 +53,7 @@ describe("wizardReducer", () => {
       exp.id === "vmaas"
         ? {
             ...exp,
-            plugins: [
-              ...exp.plugins,
-              { name: "gpu-passthrough", order: 105 },
-            ],
+            plugins: [...exp.plugins, { name: "gpu-passthrough", order: 105 }],
           }
         : exp,
     );

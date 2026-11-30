@@ -101,11 +101,7 @@ export function configReducer(
         [...allPlugins],
       );
       // Prefer osacProfilesList only; never write legacy osacProfile / development.
-      updated = setNestedField(
-        updated,
-        ["global", "osacProfile"],
-        undefined,
-      );
+      updated = setNestedField(updated, ["global", "osacProfile"], undefined);
       updated = setNestedField(
         updated,
         ["global", "osacProfilesList"],
