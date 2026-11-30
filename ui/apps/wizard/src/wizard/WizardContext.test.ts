@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FALLBACK_EXPERIENCES } from "./experiences.ts";
 import { initialWizardState, wizardReducer } from "./WizardContext.tsx";
 
 describe("wizardReducer", () => {
@@ -16,6 +17,69 @@ describe("wizardReducer", () => {
       flavor: "caas",
     });
     expect(state.selectedFlavors.has("caas")).toBe(true);
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toEqual(["caas"]);
+    expect(global.osacProfile).toBeUndefined();
+  });
+
+  it("keeps shared OSAC plugins when only one flavor is selected", () => {
+    let state = wizardReducer(initialWizardState, {
+      type: "SET_FIELD",
+      path: "global.enabled_plugins",
+      value: ["lvms"],
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: FALLBACK_EXPERIENCES,
+    });
+    const plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).toEqual(
+      expect.arrayContaining([
+        "lvms",
+        "trust-manager",
+        "rhbk",
+        "aap",
+        "amq-streams",
+        "osac",
+      ]),
+    );
+    expect(plugins).not.toContain("authorino");
+  });
+
+  it("keeps shared plugins when an unselected sibling also lists them", () => {
+    const liveExperiences = FALLBACK_EXPERIENCES.map((exp) =>
+      exp.id === "vmaas"
+        ? {
+            ...exp,
+            plugins: [...exp.plugins, { name: "gpu-passthrough", order: 105 }],
+          }
+        : exp,
+    );
+    let state = wizardReducer(initialWizardState, {
+      type: "SET_FIELD",
+      path: "global.enabled_plugins",
+      value: ["lvms"],
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: liveExperiences,
+    });
+    const plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).toEqual(
+      expect.arrayContaining([
+        "lvms",
+        "trust-manager",
+        "rhbk",
+        "aap",
+        "amq-streams",
+        "osac",
+        "gpu-passthrough",
+      ]),
+    );
   });
 
   it("toggles a flavor off", () => {
@@ -28,6 +92,26 @@ describe("wizardReducer", () => {
       flavor: "caas",
     });
     expect(state.selectedFlavors.has("caas")).toBe(false);
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toBeUndefined();
+    expect(global.osacProfile).toBeUndefined();
+  });
+
+  it("sets osacProfilesList from multiple flavors without development", () => {
+    let state = wizardReducer(initialWizardState, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "caas",
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+    });
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toEqual(
+      expect.arrayContaining(["caas", "vmaas"]),
+    );
+    expect((global.osacProfilesList as string[]).length).toBe(2);
+    expect(global.osacProfile).toBeUndefined();
   });
 
   it("allows clearing the last companion while CaaS remains", () => {
@@ -119,6 +203,39 @@ describe("wizardReducer", () => {
       config: config as never,
     });
     expect(state.configData.global?.baseDomain).toBe("test.com");
+  });
+
+  it("LOAD_CONFIG prefers osacProfilesList over shared enabled_plugins", () => {
+    const sharedOsacPlugins = [
+      "trust-manager",
+      "rhbk",
+      "aap",
+      "amq-streams",
+      "osac",
+    ];
+    const state = wizardReducer(initialWizardState, {
+      type: "LOAD_CONFIG",
+      config: {
+        global: {
+          osacProfilesList: ["caas", "bmaas"],
+          enabled_plugins: sharedOsacPlugins,
+        },
+      } as never,
+    });
+    expect([...state.selectedFlavors].sort()).toEqual(["bmaas", "caas"]);
+  });
+
+  it("LOAD_CONFIG falls back to plugin inference when profiles are absent", () => {
+    const state = wizardReducer(initialWizardState, {
+      type: "LOAD_CONFIG",
+      config: {
+        global: {
+          enabled_plugins: ["nvidia-gpu"],
+        },
+      } as never,
+    });
+    // gpu is not a caas/vmaas/bmaas flavor card — empty set from plugin inference
+    expect(state.selectedFlavors.size).toBe(0);
   });
 
   it("sets validation errors", () => {

@@ -107,7 +107,7 @@ type OsacNetworkingConfig struct {
 	// (netris requires k8sManager:""; agentless default is fabricManager:"").
 	// No enum tags: Huma rejects "" when enum is set; Enclave JSON Schema validates values.
 	FabricManager string                `json:"fabricManager" yaml:"fabricManager" doc:"Fabric manager profile: empty string, netris, or reserved cudn_net/vlan"`
-	K8sManager    string                `json:"k8sManager" yaml:"k8sManager" doc:"Kubernetes manager profile: empty string or k8s_only"`
+	K8sManager    string                `json:"k8sManager" yaml:"k8sManager" doc:"Kubernetes manager profile: empty string (no fabric / agentless)"`
 	Netris        *OsacNetworkingNetris `json:"netris,omitempty" yaml:"netris,omitempty" doc:"Netris fabric manager configuration"`
 }
 

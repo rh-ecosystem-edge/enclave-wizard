@@ -380,20 +380,36 @@ func TestWriteAllThenReadAll_DiscoveryHostsRoundTrip(t *testing.T) {
 
 func TestWriteAllThenReadAll_OsacPluginRoundTrips(t *testing.T) {
 	root := t.TempDir()
-	profile := "caas"
+	profiles := []string{"caas"}
 	license := "/opt/enclave/config/plugins/manifest.zip"
 
 	want := &models.EnclaveConfig{}
-	want.Global.OsacProfile = &profile
+	want.Global.OsacProfilesList = profiles
 	want.Global.OsacAapLicenseFile = &license
 
 	if err := NewWriter(root).WriteAll(want); err != nil {
 		t.Fatalf("WriteAll: %v", err)
 	}
 
-	// osac.yaml should exist on disk
-	if _, err := os.Stat(filepath.Join(root, "config", "plugins", "osac.yaml")); err != nil {
+	osacPath := filepath.Join(root, "config", "plugins", "osac.yaml")
+	if _, err := os.Stat(osacPath); err != nil {
 		t.Fatalf("osac.yaml not created: %v", err)
+	}
+
+	data, err := os.ReadFile(osacPath)
+	if err != nil {
+		t.Fatalf("reading osac.yaml: %v", err)
+	}
+	var osac map[string]any
+	if err := yaml.Unmarshal(data, &osac); err != nil {
+		t.Fatalf("parsing osac.yaml: %v", err)
+	}
+	if _, ok := osac["osacProfile"]; ok {
+		t.Error("osacProfile must not appear in plugins/osac.yaml")
+	}
+	list, ok := osac["osacProfilesList"].([]any)
+	if !ok || len(list) != 1 || list[0] != "caas" {
+		t.Errorf("osacProfilesList: want [caas], got %v", osac["osacProfilesList"])
 	}
 
 	got, err := NewReader(root).ReadAll()
@@ -401,8 +417,8 @@ func TestWriteAllThenReadAll_OsacPluginRoundTrips(t *testing.T) {
 		t.Fatalf("ReadAll: %v", err)
 	}
 
-	if got.Global.OsacProfile == nil || *got.Global.OsacProfile != profile {
-		t.Errorf("OsacProfile: want %q, got %v", profile, got.Global.OsacProfile)
+	if len(got.Global.OsacProfilesList) != 1 || got.Global.OsacProfilesList[0] != "caas" {
+		t.Errorf("OsacProfilesList: want [caas], got %v", got.Global.OsacProfilesList)
 	}
 	if got.Global.OsacAapLicenseFile == nil || *got.Global.OsacAapLicenseFile != license {
 		t.Errorf("OsacAapLicenseFile: want %q, got %v", license, got.Global.OsacAapLicenseFile)
@@ -489,14 +505,14 @@ func TestWriteAllThenReadAll_OsacNetworkingNetrisRoundTrip(t *testing.T) {
 	}
 }
 
-func TestWriteAllThenReadAll_OsacNetworkingAgentlessRoundTrip(t *testing.T) {
+func TestWriteAllThenReadAll_OsacNetworkingNoneRoundTrip(t *testing.T) {
 	root := t.TempDir()
 	licensePath := "/opt/manifest.zip"
 	want := &models.EnclaveConfig{}
 	want.Global.OsacAapLicenseFile = &licensePath
 	want.Global.OsacNetworking = &models.OsacNetworkingConfig{
 		FabricManager: "",
-		K8sManager:    "k8s_only",
+		K8sManager:    "",
 	}
 
 	if err := NewWriter(root).WriteAll(want); err != nil {
@@ -514,11 +530,11 @@ func TestWriteAllThenReadAll_OsacNetworkingAgentlessRoundTrip(t *testing.T) {
 	if net.FabricManager != "" {
 		t.Errorf("FabricManager: want empty, got %q", net.FabricManager)
 	}
-	if net.K8sManager != "k8s_only" {
-		t.Errorf("K8sManager: want k8s_only, got %q", net.K8sManager)
+	if net.K8sManager != "" {
+		t.Errorf("K8sManager: want empty, got %q", net.K8sManager)
 	}
 	if net.Netris != nil {
-		t.Errorf("Netris: want nil for agentless, got %+v", net.Netris)
+		t.Errorf("Netris: want nil for none path, got %+v", net.Netris)
 	}
 }
 
@@ -676,22 +692,46 @@ func TestWriteAllThenReadAll_RhbkPluginRoundTrips(t *testing.T) {
 
 func TestWriteAll_OsacFieldsNotInGlobalYaml(t *testing.T) {
 	root := t.TempDir()
-	profile := "development"
+	profiles := []string{"vmaas"}
 
 	cfg := &models.EnclaveConfig{}
 	cfg.Global.BaseDomain = "test.local"
-	cfg.Global.OsacProfile = &profile
+	cfg.Global.OsacProfilesList = profiles
 
 	if err := NewWriter(root).WriteAll(cfg); err != nil {
 		t.Fatalf("WriteAll: %v", err)
 	}
 
-	data, _ := os.ReadFile(filepath.Join(root, "config", "global.yaml"))
+	data, err := os.ReadFile(filepath.Join(root, "config", "global.yaml"))
+	if err != nil {
+		t.Fatalf("read global.yaml: %v", err)
+	}
 	var global map[string]any
-	yaml.Unmarshal(data, &global)
+	if err := yaml.Unmarshal(data, &global); err != nil {
+		t.Fatalf("parse global.yaml: %v", err)
+	}
 
+	if _, ok := global["osacProfilesList"]; ok {
+		t.Error("osacProfilesList should NOT be in global.yaml (should be in plugins/osac.yaml)")
+	}
 	if _, ok := global["osacProfile"]; ok {
-		t.Error("osacProfile should NOT be in global.yaml (should be in plugins/osac.yaml)")
+		t.Error("osacProfile should NOT be in global.yaml")
+	}
+
+	osacData, err := os.ReadFile(filepath.Join(root, "config", "plugins", "osac.yaml"))
+	if err != nil {
+		t.Fatalf("read plugins/osac.yaml: %v", err)
+	}
+	var osac map[string]any
+	if err := yaml.Unmarshal(osacData, &osac); err != nil {
+		t.Fatalf("parse plugins/osac.yaml: %v", err)
+	}
+	if _, ok := osac["osacProfile"]; ok {
+		t.Error("osacProfile must not appear in plugins/osac.yaml")
+	}
+	list, ok := osac["osacProfilesList"].([]any)
+	if !ok || len(list) != 1 || list[0] != "vmaas" {
+		t.Errorf("osacProfilesList: want [vmaas], got %v", osac["osacProfilesList"])
 	}
 }
 
@@ -713,8 +753,12 @@ func TestWriteAll_NoPluginFiles_WhenFieldsEmpty(t *testing.T) {
 func TestWriteAll_RemovesPluginFilesWhenFieldsCleared(t *testing.T) {
 	root := t.TempDir()
 	pluginsDir := filepath.Join(root, "config", "plugins")
-	os.MkdirAll(pluginsDir, 0755)
-	os.WriteFile(filepath.Join(pluginsDir, "osac.yaml"), []byte("osacProfile: caas\n"), 0644)
+	if err := os.MkdirAll(pluginsDir, 0755); err != nil {
+		t.Fatalf("mkdir plugins: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(pluginsDir, "osac.yaml"), []byte("osacProfilesList:\n  - caas\n"), 0644); err != nil {
+		t.Fatalf("write osac.yaml: %v", err)
+	}
 
 	// Write config WITHOUT osac fields — should remove osac.yaml
 	if err := NewWriter(root).WriteAll(&models.EnclaveConfig{}); err != nil {

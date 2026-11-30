@@ -8,7 +8,7 @@ import {
 describe("Review YAML split for OSAC DNS fields", () => {
   const globalData = {
     baseDomain: "test.local",
-    osacProfile: "caas",
+    osacProfilesList: ["caas"],
     osacDnsClass: "dns.route53.dns",
     osacDnsZone: "example.com",
   };
@@ -16,6 +16,7 @@ describe("Review YAML split for OSAC DNS fields", () => {
   it("includes DNS fields in plugins/osac.yaml", () => {
     const osac = extractPluginConfig(globalData, OSAC_PLUGIN_KEYS);
     expect(osac).toMatchObject({
+      osacProfilesList: ["caas"],
       osacDnsClass: "dns.route53.dns",
       osacDnsZone: "example.com",
     });
@@ -25,6 +26,7 @@ describe("Review YAML split for OSAC DNS fields", () => {
     const stripped = stripPluginKeys(globalData);
     expect(stripped).not.toHaveProperty("osacDnsClass");
     expect(stripped).not.toHaveProperty("osacDnsZone");
+    expect(stripped).not.toHaveProperty("osacProfilesList");
     expect(stripped.baseDomain).toBe("test.local");
   });
 });

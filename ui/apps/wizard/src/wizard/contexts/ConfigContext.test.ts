@@ -107,22 +107,23 @@ describe("configReducer", () => {
       expect(plugins).toContain("aap");
       expect(plugins).toContain("trust-manager");
       expect(plugins).toContain("rhbk");
-      expect(plugins).toContain("authorino");
+      expect(plugins).toContain("amq-streams");
+      expect(plugins).not.toContain("authorino");
     });
 
-    it("sets osacProfile for single flavor", () => {
+    it("sets osacProfilesList for a single flavor", () => {
       const state = configReducer(initialConfigState, {
         type: "TOGGLE_FLAVOR",
         flavor: "caas",
         experiences: EXPERIENCES,
         flavors: FLAVORS,
       });
-      expect(
-        (state.configData.global as Record<string, unknown>).osacProfile,
-      ).toBe("caas");
+      const global = state.configData.global as Record<string, unknown>;
+      expect(global.osacProfilesList).toEqual(["caas"]);
+      expect(global.osacProfile).toBeUndefined();
     });
 
-    it("sets osacProfile to development for multiple flavors", () => {
+    it("sets osacProfilesList from selected flavor IDs (no development)", () => {
       let state = configReducer(initialConfigState, {
         type: "TOGGLE_FLAVOR",
         flavor: "caas",
@@ -135,12 +136,15 @@ describe("configReducer", () => {
         experiences: EXPERIENCES,
         flavors: FLAVORS,
       });
-      expect(
-        (state.configData.global as Record<string, unknown>).osacProfile,
-      ).toBe("development");
+      const global = state.configData.global as Record<string, unknown>;
+      expect(global.osacProfilesList).toEqual(
+        expect.arrayContaining(["caas", "vmaas"]),
+      );
+      expect((global.osacProfilesList as string[]).length).toBe(2);
+      expect(global.osacProfile).toBeUndefined();
     });
 
-    it("includes cnv plugin for vmaas flavor", () => {
+    it("includes amq-streams plugin for vmaas flavor", () => {
       const state = configReducer(initialConfigState, {
         type: "TOGGLE_FLAVOR",
         flavor: "vmaas",
@@ -149,7 +153,9 @@ describe("configReducer", () => {
       });
       const plugins = (state.configData.global as Record<string, unknown>)
         .enabled_plugins as string[];
-      expect(plugins).toContain("cnv");
+      expect(plugins).toContain("amq-streams");
+      expect(plugins).not.toContain("cnv");
+      expect(plugins).not.toContain("gpu-passthrough");
     });
 
     it("keeps shared plugins when toggling off one of two flavors", () => {
@@ -177,7 +183,8 @@ describe("configReducer", () => {
       expect(plugins).toContain("osac");
       expect(plugins).toContain("aap");
       expect(plugins).toContain("trust-manager");
-      expect(plugins).toContain("cnv");
+      expect(plugins).toContain("amq-streams");
+      expect(plugins).not.toContain("cnv");
       expect(state.selectedFlavors.has("vmaas")).toBe(true);
       expect(state.selectedFlavors.has("caas")).toBe(false);
     });
@@ -205,7 +212,7 @@ describe("configReducer", () => {
       expect(state.selectedFlavors.has("vmaas")).toBe(false);
     });
 
-    it("clears osacProfile when all flavors are deselected", () => {
+    it("clears osacProfilesList when all flavors are deselected", () => {
       let state = configReducer(initialConfigState, {
         type: "TOGGLE_FLAVOR",
         flavor: "caas",
@@ -213,17 +220,17 @@ describe("configReducer", () => {
         flavors: FLAVORS,
       });
       expect(
-        (state.configData.global as Record<string, unknown>).osacProfile,
-      ).toBe("caas");
+        (state.configData.global as Record<string, unknown>).osacProfilesList,
+      ).toEqual(["caas"]);
       state = configReducer(state, {
         type: "TOGGLE_FLAVOR",
         flavor: "caas",
         experiences: EXPERIENCES,
         flavors: FLAVORS,
       });
-      expect(
-        (state.configData.global as Record<string, unknown>).osacProfile,
-      ).toBeUndefined();
+      const global = state.configData.global as Record<string, unknown>;
+      expect(global.osacProfilesList).toBeUndefined();
+      expect(global.osacProfile).toBeUndefined();
     });
 
     it("clears flavor-managed plugins when all flavors are deselected", () => {

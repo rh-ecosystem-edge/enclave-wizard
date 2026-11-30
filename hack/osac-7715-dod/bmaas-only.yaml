@@ -1,0 +1,6 @@
+# Representative Wizard output: BMaaS-only (osacProfilesList: [bmaas])
+# Networking omitted — optional; empty managers / k8s_only are invalid.
+# Bare-metal inventory (BCM/Metal3) not required for bmaas in schema.
+osacAapLicenseFile: "/opt/enclave/config/plugins/manifest.zip"
+osacProfilesList:
+  - bmaas

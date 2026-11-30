@@ -25,11 +25,10 @@ Name | Type
 `osacDatabaseUrl` | string
 `osacDnsClass` | string
 `osacDnsZone` | string
-`osacNetworking` | [OsacNetworkingConfig](OsacNetworkingConfig.md)
 `osacMetal3Enabled` | boolean
 `osacMetal3HostClass` | string
 `osacMetal3Namespace` | string
-`osacProfile` | string
+`osacNetworking` | [OsacNetworkingConfig](OsacNetworkingConfig.md)
 `osacProfilesList` | Array&lt;string&gt;
 `rhbkDbSize` | string
 `rhbkDeployDatabase` | boolean
@@ -63,11 +62,10 @@ const example = {
   "osacDatabaseUrl": null,
   "osacDnsClass": null,
   "osacDnsZone": null,
-  "osacNetworking": null,
   "osacMetal3Enabled": null,
   "osacMetal3HostClass": null,
   "osacMetal3Namespace": null,
-  "osacProfile": null,
+  "osacNetworking": null,
   "osacProfilesList": null,
   "rhbkDbSize": null,
   "rhbkDeployDatabase": null,

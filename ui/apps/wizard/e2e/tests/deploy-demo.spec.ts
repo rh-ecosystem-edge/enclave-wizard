@@ -9,7 +9,9 @@ test.describe("Deploy flow (demo mode)", () => {
     await wizard.goto();
     await wizard.clickGetStarted();
 
+    // OSAC-5255: CaaS requires VMaaS or BMaaS companion
     await wizard.selectFlavor("CaaS");
+    await wizard.selectFlavor("VMaaS");
     await wizard.clickNext();
 
     await wizard.fillLandingZone({
@@ -66,6 +68,9 @@ test.describe("Deploy flow (demo mode)", () => {
     await wizard.clickNext();
 
     await wizard.fillOsac({ rhbkInstances: 3, rhbkDbSize: "10Gi" });
+    await wizard.clickNext();
+
+    // VMaaS sub-step (present because companion flavor is selected)
     await wizard.clickNext();
 
     await wizard.fillCaas({ dnsZone: "deploy-demo.lab.local" });

@@ -93,28 +93,20 @@ export function configReducer(
       }
 
       const selected = action.flavors.filter((f) => nextFlavors.has(f.id));
-      let osacProfile = "";
-      if (selected.length > 1) osacProfile = "development";
-      else if (selected.length === 1) osacProfile = selected[0].osacProfile;
+      const profilesList = selected.map((f) => f.id);
 
       let updated = setNestedField(
         { ...state.configData } as Record<string, unknown>,
         ["global", "enabled_plugins"],
         [...allPlugins],
       );
+      // Prefer osacProfilesList only; never write legacy osacProfile / development.
+      updated = setNestedField(updated, ["global", "osacProfile"], undefined);
       updated = setNestedField(
         updated,
-        ["global", "osacProfile"],
-        osacProfile || undefined,
+        ["global", "osacProfilesList"],
+        profilesList.length > 0 ? profilesList : undefined,
       );
-      const profilesList = selected.map((f) => f.id);
-      if (profilesList.length > 0) {
-        updated = setNestedField(
-          updated,
-          ["global", "osacProfilesList"],
-          profilesList,
-        );
-      }
       return {
         ...state,
         selectedFlavors: nextFlavors,

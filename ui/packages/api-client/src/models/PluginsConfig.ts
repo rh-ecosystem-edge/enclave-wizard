@@ -177,12 +177,6 @@ export interface PluginsConfig {
      */
     osacDnsZone?: string;
     /**
-     * 
-     * @type {OsacNetworkingConfig}
-     * @memberof PluginsConfig
-     */
-    osacNetworking?: OsacNetworkingConfig;
-    /**
      * Enable Metal3 inventory backend for bare metal fulfillment
      * @type {boolean}
      * @memberof PluginsConfig
@@ -201,11 +195,11 @@ export interface PluginsConfig {
      */
     osacMetal3Namespace?: string;
     /**
-     * OSAC deployment profile
-     * @type {string}
+     * High-level networking profile passed through to Helm global.networking
+     * @type {OsacNetworkingConfig}
      * @memberof PluginsConfig
      */
-    osacProfile?: PluginsConfigOsacProfileEnum;
+    osacNetworking?: OsacNetworkingConfig;
     /**
      * List of enabled service profiles: vmaas, caas, bmaas
      * @type {Array<string>}
@@ -253,17 +247,6 @@ export const PluginsConfigOsacDnsClassEnum = {
 } as const;
 export type PluginsConfigOsacDnsClassEnum = typeof PluginsConfigOsacDnsClassEnum[keyof typeof PluginsConfigOsacDnsClassEnum];
 
-/**
- * @export
- */
-export const PluginsConfigOsacProfileEnum = {
-    Development: 'development',
-    Caas: 'caas',
-    Vmaas: 'vmaas',
-    Bmaas: 'bmaas'
-} as const;
-export type PluginsConfigOsacProfileEnum = typeof PluginsConfigOsacProfileEnum[keyof typeof PluginsConfigOsacProfileEnum];
-
 
 /**
  * Check if a given object implements the PluginsConfig interface.
@@ -302,11 +285,10 @@ export function PluginsConfigFromJSONTyped(json: any, ignoreDiscriminator: boole
         'osacDatabaseUrl': json['osacDatabaseUrl'] == null ? undefined : json['osacDatabaseUrl'],
         'osacDnsClass': json['osacDnsClass'] == null ? undefined : json['osacDnsClass'],
         'osacDnsZone': json['osacDnsZone'] == null ? undefined : json['osacDnsZone'],
-        'osacNetworking': json['osacNetworking'] == null ? undefined : OsacNetworkingConfigFromJSON(json['osacNetworking']),
         'osacMetal3Enabled': json['osacMetal3Enabled'] == null ? undefined : json['osacMetal3Enabled'],
         'osacMetal3HostClass': json['osacMetal3HostClass'] == null ? undefined : json['osacMetal3HostClass'],
         'osacMetal3Namespace': json['osacMetal3Namespace'] == null ? undefined : json['osacMetal3Namespace'],
-        'osacProfile': json['osacProfile'] == null ? undefined : json['osacProfile'],
+        'osacNetworking': json['osacNetworking'] == null ? undefined : OsacNetworkingConfigFromJSON(json['osacNetworking']),
         'osacProfilesList': json['osacProfilesList'] == null ? undefined : json['osacProfilesList'],
         'rhbkDbSize': json['rhbk_db_size'] == null ? undefined : json['rhbk_db_size'],
         'rhbkDeployDatabase': json['rhbk_deploy_database'] == null ? undefined : json['rhbk_deploy_database'],
@@ -345,11 +327,10 @@ export function PluginsConfigToJSONTyped(value?: Omit<PluginsConfig, '$schema'> 
         'osacDatabaseUrl': value['osacDatabaseUrl'],
         'osacDnsClass': value['osacDnsClass'],
         'osacDnsZone': value['osacDnsZone'],
-        'osacNetworking': OsacNetworkingConfigToJSON(value['osacNetworking']),
         'osacMetal3Enabled': value['osacMetal3Enabled'],
         'osacMetal3HostClass': value['osacMetal3HostClass'],
         'osacMetal3Namespace': value['osacMetal3Namespace'],
-        'osacProfile': value['osacProfile'],
+        'osacNetworking': OsacNetworkingConfigToJSON(value['osacNetworking']),
         'osacProfilesList': value['osacProfilesList'],
         'rhbk_db_size': value['rhbkDbSize'],
         'rhbk_deploy_database': value['rhbkDeployDatabase'],

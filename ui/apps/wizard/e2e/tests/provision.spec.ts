@@ -61,7 +61,8 @@ test.describe("Provision flow", () => {
     await wizard.goto();
     await wizard.clickGetStarted();
 
-    // Skip flavor
+    // OSAC-5255: empty flavor selection disables Next
+    await wizard.selectFlavor("VMaaS");
     await wizard.clickNext();
 
     // Landing Zone
@@ -82,6 +83,13 @@ test.describe("Provision flow", () => {
     await wizard.fillHubCluster(minimalHubConfig);
     await wizard.clickNext();
 
+    // OSAC Platform (required when a service flavor is selected)
+    await wizard.fillOsac({});
+    await wizard.clickNext();
+
+    // VMaaS sub-step
+    await wizard.clickNext();
+
     // Review — validate
     await wizard.clickValidate();
     const isValid = await wizard.isValidationSuccess();
@@ -94,7 +102,8 @@ test.describe("Provision flow", () => {
   test("config can be downloaded from review step", async () => {
     await wizard.goto();
     await wizard.clickGetStarted();
-    await wizard.clickNext(); // skip flavor
+    await wizard.selectFlavor("VMaaS");
+    await wizard.clickNext();
 
     await wizard.fillLandingZone({
       disconnected: false,
@@ -110,6 +119,10 @@ test.describe("Provision flow", () => {
 
     await wizard.fillHubCluster(minimalHubConfig);
     await wizard.clickNext();
+
+    await wizard.fillOsac({});
+    await wizard.clickNext();
+    await wizard.clickNext(); // VMaaS sub-step
 
     // Verify YAML tab content (downloads may not work in headless mode)
     const tabContent = await wizard.getYamlContent("global.yaml");

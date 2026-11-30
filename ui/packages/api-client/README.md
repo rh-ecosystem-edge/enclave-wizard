@@ -57,6 +57,11 @@ All URIs are relative to *http://localhost*
 *ConfigApi* | [**validateConfig**](docs/ConfigApi.md#validateconfig) | **POST** /api/v1/config/validate | Validate configuration
 *ConfigApi* | [**writeConfig**](docs/ConfigApi.md#writeconfig) | **PUT** /api/v1/config | Write configuration to disk
 *DefaultsApi* | [**getDefaults**](docs/DefaultsApi.md#getdefaults) | **GET** /api/v1/defaults | Get default configuration values
+*DeploymentsApi* | [**cancelDeployment**](docs/DeploymentsApi.md#canceldeployment) | **DELETE** /api/v1/deployments/{id} | Cancel deployment
+*DeploymentsApi* | [**getCurrentDeployment**](docs/DeploymentsApi.md#getcurrentdeployment) | **GET** /api/v1/deployments/current | Get current deployment
+*DeploymentsApi* | [**getDeploymentById**](docs/DeploymentsApi.md#getdeploymentbyid) | **GET** /api/v1/deployments/{id} | Get deployment by ID
+*DeploymentsApi* | [**getDeploymentProgressById**](docs/DeploymentsApi.md#getdeploymentprogressbyid) | **GET** /api/v1/deployments/{id}/progress | Get deployment progress
+*DeploymentsApi* | [**startDeployment**](docs/DeploymentsApi.md#startdeployment) | **POST** /api/v1/deployments | Start deployment
 *ExperiencesApi* | [**listExperiences**](docs/ExperiencesApi.md#listexperiences) | **GET** /api/v1/experiences | List available experiences
 *FilesApi* | [**uploadFile**](docs/FilesApi.md#uploadfile) | **POST** /api/v1/files | Upload a file
 *HostsApi* | [**getConfigHosts**](docs/HostsApi.md#getconfighosts) | **GET** /api/v1/config/hosts | Load Discovery hosts (cloud infrastructure)
@@ -96,6 +101,9 @@ All URIs are relative to *http://localhost*
 - [CloudInfraConfig](docs/CloudInfraConfig.md)
 - [ClusterConfig](docs/ClusterConfig.md)
 - [Defaults](docs/Defaults.md)
+- [Deployment](docs/Deployment.md)
+- [DeploymentPhase](docs/DeploymentPhase.md)
+- [DeploymentProgress](docs/DeploymentProgress.md)
 - [EnclaveConfig](docs/EnclaveConfig.md)
 - [ErrorDetail](docs/ErrorDetail.md)
 - [ErrorModel](docs/ErrorModel.md)

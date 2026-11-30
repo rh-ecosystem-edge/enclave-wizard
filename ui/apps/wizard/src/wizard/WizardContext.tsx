@@ -90,44 +90,47 @@ export function wizardReducer(
       return { ...state, currentStep: action.step };
     case "TOGGLE_FLAVOR": {
       const nextFlavors = toggleFlavor(state.selectedFlavors, action.flavor);
-      const allPlugins = new Set(
+
+      // Plugins owned by any flavor — must not be deleted via an unselected
+      // sibling flavor when they are still required by a selected one
+      // (caas/vmaas/bmaas share trust-manager, rhbk, aap, amq-streams, osac).
+      const allFlavorPlugins = new Set<string>();
+      for (const f of FLAVORS) {
+        for (const p of getFlavorPlugins(f, action.experiences)) {
+          allFlavorPlugins.add(p);
+        }
+      }
+
+      const existingPlugins =
         ((
           (state.configData as Record<string, unknown>).global as
             | Record<string, unknown>
             | undefined
-        )?.enabled_plugins as string[]) ?? [],
+        )?.enabled_plugins as string[]) ?? [];
+      const allPlugins = new Set(
+        existingPlugins.filter((p) => !allFlavorPlugins.has(p)),
       );
       for (const f of FLAVORS) {
+        if (!nextFlavors.has(f.id)) continue;
         for (const p of getFlavorPlugins(f, action.experiences)) {
-          if (nextFlavors.has(f.id)) allPlugins.add(p);
-          else allPlugins.delete(p);
+          allPlugins.add(p);
         }
       }
       const selected = FLAVORS.filter((f) => nextFlavors.has(f.id));
-      let osacProfile = "";
-      if (selected.length > 1) osacProfile = "development";
-      else if (selected.length === 1) osacProfile = selected[0].osacProfile;
+      const profilesList = selected.map((f) => f.id);
 
       let updated = setNestedField(
         { ...state.configData } as Record<string, unknown>,
         ["global", "enabled_plugins"],
         [...allPlugins],
       );
-      if (osacProfile) {
-        updated = setNestedField(
-          updated,
-          ["global", "osacProfile"],
-          osacProfile,
-        );
-      }
-      const profilesList = selected.map((f) => f.id);
-      if (profilesList.length > 0) {
-        updated = setNestedField(
-          updated,
-          ["global", "osacProfilesList"],
-          profilesList,
-        );
-      }
+      // Prefer osacProfilesList only; never write legacy osacProfile / development.
+      updated = setNestedField(updated, ["global", "osacProfile"], undefined);
+      updated = setNestedField(
+        updated,
+        ["global", "osacProfilesList"],
+        profilesList.length > 0 ? profilesList : undefined,
+      );
       return {
         ...state,
         selectedFlavors: nextFlavors,
@@ -152,12 +155,27 @@ export function wizardReducer(
     case "SET_SHOW_VALIDATION":
       return { ...state, showValidation: action.show };
     case "LOAD_CONFIG": {
-      const loadedPlugins = (
-        action.config.global as Record<string, unknown> | undefined
-      )?.enabled_plugins as string[] | undefined;
-      const derivedFlavors = loadedPlugins?.length
-        ? deriveFlavorsFromPlugins(loadedPlugins)
-        : state.selectedFlavors;
+      const global = action.config.global as
+        | Record<string, unknown>
+        | undefined;
+      const profiles = global?.osacProfilesList;
+      const knownIds = new Set(FLAVORS.map((f) => f.id));
+      let derivedFlavors: Set<FlavorId>;
+      if (Array.isArray(profiles) && profiles.length > 0) {
+        // Prefer explicit OSAC profile IDs — shared experience plugins can no
+        // longer distinguish caas/vmaas/bmaas via enabled_plugins alone.
+        derivedFlavors = new Set(
+          profiles.filter(
+            (id): id is FlavorId =>
+              typeof id === "string" && knownIds.has(id as FlavorId),
+          ),
+        );
+      } else {
+        const loadedPlugins = global?.enabled_plugins as string[] | undefined;
+        derivedFlavors = loadedPlugins?.length
+          ? deriveFlavorsFromPlugins(loadedPlugins)
+          : state.selectedFlavors;
+      }
       return {
         ...state,
         configData: action.config,

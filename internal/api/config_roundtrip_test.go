@@ -191,10 +191,10 @@ func TestConfigRoundTrip_OsacPlugin(t *testing.T) {
 	srv, enclaveDir := setupConfigAPI(t)
 	defer srv.Close()
 
-	profile := "caas"
+	profiles := []string{"caas"}
 	license := "/opt/enclave/config/plugins/manifest.zip"
 	cfg := validConfig()
-	cfg.Global.OsacProfile = &profile
+	cfg.Global.OsacProfilesList = profiles
 	cfg.Global.OsacAapLicenseFile = &license
 
 	putConfig(t, srv, cfg)
@@ -205,12 +205,21 @@ func TestConfigRoundTrip_OsacPlugin(t *testing.T) {
 	}
 
 	osac := readYAMLOnDisk(t, osacPath)
-	assertEqual(t, "osacProfile", "caas", osac["osacProfile"])
+	if _, ok := osac["osacProfile"]; ok {
+		t.Error("osacProfile must not appear in plugins/osac.yaml")
+	}
+	list, ok := osac["osacProfilesList"].([]any)
+	if !ok || len(list) != 1 || list[0] != "caas" {
+		t.Errorf("osacProfilesList: want [caas], got %v", osac["osacProfilesList"])
+	}
 	if osac["osacAapLicenseFile"] != license {
 		t.Errorf("osacAapLicenseFile: want %q, got %v", license, osac["osacAapLicenseFile"])
 	}
 
 	global := readYAMLOnDisk(t, filepath.Join(enclaveDir, "config", "global.yaml"))
+	if _, ok := global["osacProfilesList"]; ok {
+		t.Error("osacProfilesList should NOT leak into global.yaml")
+	}
 	if _, ok := global["osacProfile"]; ok {
 		t.Error("osacProfile should NOT leak into global.yaml")
 	}
@@ -342,13 +351,13 @@ func TestConfigRoundTrip_WriteAndReadBack(t *testing.T) {
 	srv, enclaveDir := setupConfigAPI(t)
 	defer srv.Close()
 
-	profile := "development"
+	profiles := []string{"vmaas"}
 	instances := 2
 	deployDb := true
 
 	cfg := validConfig()
 	cfg.Global.BaseDomain = "roundtrip.test"
-	cfg.Global.OsacProfile = &profile
+	cfg.Global.OsacProfilesList = profiles
 	cfg.Global.RhbkInstances = &instances
 	cfg.Global.RhbkDeployDatabase = &deployDb
 	cfg.Global.EnabledPlugins = []string{"lvms", "trust-manager", "rhbk", "osac"}
@@ -369,8 +378,8 @@ func TestConfigRoundTrip_WriteAndReadBack(t *testing.T) {
 	assertEqual(t, "storage_plugin", "lvms", got.Global.StoragePlugin)
 	assertEqual(t, "agent_hosts count", 3, len(got.Global.AgentHosts))
 
-	if got.Global.OsacProfile == nil || *got.Global.OsacProfile != "development" {
-		t.Errorf("OsacProfile: want development, got %v", got.Global.OsacProfile)
+	if len(got.Global.OsacProfilesList) != 1 || got.Global.OsacProfilesList[0] != "vmaas" {
+		t.Errorf("OsacProfilesList: want [vmaas], got %v", got.Global.OsacProfilesList)
 	}
 	if got.Global.RhbkInstances == nil || *got.Global.RhbkInstances != 2 {
 		t.Errorf("RhbkInstances: want 2, got %v", got.Global.RhbkInstances)

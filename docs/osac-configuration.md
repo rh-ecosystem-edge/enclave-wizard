@@ -2,28 +2,45 @@
 
 ## Experiences
 
-OSAC defines three service experiences, each with a specific set of plugins:
+OSAC defines three service experiences. The Wizard FALLBACK composition (used when
+`GET /api/v1/experiences` is unavailable) enables these plugins for each:
 
-| Experience | Profile | Plugins | Description |
+| Experience | Profile ID | Plugins | Description |
 |---|---|---|---|
-| **CaaS** | `caas` | trust-manager, rhbk, authorino, aap, osac | Self-service OpenShift cluster provisioning with Hosted Control Planes |
-| **VMaaS** | `vmaas` | trust-manager, rhbk, authorino, aap, gpu-passthrough*, osac | Self-service virtual machine provisioning on OpenShift Virtualization |
-| **BMaaS** | `bmaas` | trust-manager, rhbk, authorino, aap, osac | Self-service bare metal server provisioning and lifecycle management |
+| **CaaS** | `caas` | trust-manager, rhbk, aap, amq-streams, osac | Self-service OpenShift cluster provisioning with Hosted Control Planes on bare metal |
+| **VMaaS** | `vmaas` | trust-manager, rhbk, aap, amq-streams, osac | Self-service virtual machine provisioning on OpenShift Virtualization |
+| **BMaaS** | `bmaas` | trust-manager, rhbk, aap, amq-streams, osac | Self-service bare metal server provisioning and lifecycle management |
 
-\* `gpu-passthrough` is planned but not yet available. Use `cnv` for OpenShift Virtualization in the meantime.
+Selecting multiple experiences results in the union of their plugins.
 
-Selecting multiple experiences results in the union of their plugins. When both CaaS and VMaaS are selected, the `development` profile is used (enables all operator controllers).
+**Not in FALLBACK:** `authorino` is not part of these experiences. `gpu-passthrough`
+and `cnv` are not required plugins for this composition (CNV / OpenShift
+Virtualization work tracks separately, e.g. OSAC-7721). Live Enclave experience
+YAML from `GET /experiences` can still differ from FALLBACK.
 
-## OSAC Profiles
+A separate **GPU Compute** (`gpu`) experience maps to the `nvidia-gpu` plugin only.
 
-The `osacProfile` setting controls which controllers are enabled in the OSAC operator:
+### Flavor selection rules (OSAC-5255)
 
-| Profile | `clusterOrder` | `computeInstance` | `tenant` | `networking` | Use case |
-|---|---|---|---|---|---|
-| `development` | ✓ | ✓ | ✓ | ✓ | Full stack (CaaS + VMaaS) |
-| `caas` | ✓ | | ✓ | ✓ | Cluster provisioning only |
-| `vmaas` | | ✓ | ✓ | ✓ | VM provisioning only |
-| `bmaas` | | | ✓ | ✓ | Bare metal provisioning only |
+- At least one of `caas`, `vmaas`, or `bmaas` is required.
+- **CaaS requires VMaaS and/or BMaaS** as a companion. CaaS alone is invalid.
+- VMaaS-only and BMaaS-only are valid.
+
+## OSAC Profiles List
+
+The Enclave `osac` plugin schema uses **`osacProfilesList`** (array of
+`vmaas` | `caas` | `bmaas`), not a single `osacProfile` enum. There is no
+`development` profile: select every needed profile in the list.
+
+| Profile in list | Typical controllers enabled | Use case |
+|---|---|---|
+| `caas` | `clusterOrder`, `tenant`, `networking` | Cluster provisioning |
+| `vmaas` | `computeInstance`, `tenant`, `networking` | VM provisioning |
+| `bmaas` | `tenant`, `networking` | Bare metal provisioning |
+
+When multiple profiles are listed, the chart enables the union of their
+controllers. Example: `["caas", "vmaas"]` covers CaaS + VMaaS without a
+`development` shorthand.
 
 ## Plugin Configuration
 
@@ -32,9 +49,46 @@ The `osacProfile` setting controls which controllers are enabled in the OSAC ope
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `osacAapLicenseFile` | string | **Yes** | — | Path to AAP license manifest.zip on the landing zone |
-| `osacProfile` | enum | No | `development` | Deployment profile: `development`, `caas`, `vmaas`, `bmaas` |
+| `osacProfilesList` | array of enum | No* | — | Enabled profiles: `vmaas`, `caas`, `bmaas` (min 1 item when set; unique) |
 | `osacBYODatabase` | bool | No | `false` | Use external PostgreSQL instead of built-in dev postgres |
-| `osacDatabaseUrl` | string | No | — | PostgreSQL connection URL (required when `osacBYODatabase=true`) |
+| `osacDatabaseUrl` | string | No | — | PostgreSQL connection URL (used when `osacBYODatabase=true`) |
+| `osacNetworking` | object | No | — | Networking profile passed through to Helm `global.networking` (see below) |
+
+\* Schema requires `osacAapLicenseFile` only. The Wizard always writes
+`osacProfilesList` from the selected flavors. BCM / Metal3 inventory backends
+require `bmaas` in the list (Enclave schema constraint).
+
+### Networking (`osacNetworking`)
+
+Mirrors the osac-installer network manager contract (`fabricManager` /
+`k8sManager`). Fixed at installation.
+
+| Path | `fabricManager` | `k8sManager` | Notes |
+|---|---|---|---|
+| **None (no fabric)** | `""` | `""` | Wizard default. Does **not** seed `k8s_only` (removed from the Enclave schema). |
+| **Netris** | `netris` | `""` or `cudn_evpn` | Requires `netris` connection settings when provisioning is enabled. Allowed `k8sManager` values are only `""` and `cudn_evpn`. |
+
+```yaml
+# No-fabric path (Wizard "None")
+osacNetworking:
+  fabricManager: ""
+  k8sManager: ""
+```
+
+```yaml
+# Netris fabric (example)
+osacNetworking:
+  fabricManager: netris
+  k8sManager: ""   # or cudn_evpn when VMaaS needs the chart default
+  netris:
+    controllerUrl: "https://netris.example.com"
+    credentials:
+      username: netris
+      password: secret
+    siteId: "1"
+    tenantId: "1"
+    tenantName: Admin
+```
 
 ### RHBK Plugin (`config/plugins/rhbk.yaml`)
 
@@ -57,6 +111,11 @@ The `osacProfile` setting controls which controllers are enabled in the OSAC ope
 
 Installs the AAP operator only. The OSAC plugin's Helm chart manages the AAP instance.
 
+### AMQ Streams Plugin
+
+Part of the FALLBACK CaaS / VMaaS / BMaaS composition (`amq-streams`, order 104).
+See the Enclave plugin defaults for configuration details.
+
 ## OSAC Helm Chart Values
 
 The OSAC Helm chart (from `osac-installer`) exposes these key configuration areas:
@@ -66,8 +125,8 @@ The OSAC Helm chart (from `osac-installer`) exposes these key configuration area
 ```yaml
 operator:
   controllers:
-    clusterOrder: true      # Set by osacProfile
-    computeInstance: true    # Set by osacProfile
+    clusterOrder: true      # Driven by profiles in osacProfilesList
+    computeInstance: true   # Driven by profiles in osacProfilesList
     tenant: true            # Always enabled
     networking: true        # Always enabled
   aap:
@@ -155,42 +214,62 @@ bundledPostgres:
 
 ## Configuration Combinations
 
-### Minimal CaaS (development/testing)
+### CaaS with companion (VMaaS)
+
+CaaS alone is invalid. Pair it with VMaaS and/or BMaaS:
 
 ```yaml
 # config/plugins/osac.yaml
 osacAapLicenseFile: /path/to/manifest.zip
-osacProfile: caas
+osacProfilesList:
+  - caas
+  - vmaas
 ```
 
-Deploys: trust-manager → rhbk → authorino → aap → osac with cluster ordering enabled.
+Deploys FALLBACK plugins: trust-manager → rhbk → aap → amq-streams → osac.
 
 ### Minimal VMaaS
 
 ```yaml
 # config/plugins/osac.yaml
 osacAapLicenseFile: /path/to/manifest.zip
-osacProfile: vmaas
+osacProfilesList:
+  - vmaas
 ```
 
-Also requires CNV plugin in `enabled_plugins`. Deploys VM provisioning with OpenShift Virtualization.
-
-### Full Stack (CaaS + VMaaS)
+### Minimal BMaaS
 
 ```yaml
 # config/plugins/osac.yaml
 osacAapLicenseFile: /path/to/manifest.zip
-osacProfile: development
+osacProfilesList:
+  - bmaas
 ```
 
-Enables all operator controllers. Requires CNV in `enabled_plugins` for VM support.
+Deploys bare metal fulfillment for hardware lifecycle management. Optional BCM or
+Metal3 inventory backends require `bmaas` in `osacProfilesList`.
+
+### Full stack (CaaS + VMaaS + BMaaS)
+
+```yaml
+# config/plugins/osac.yaml
+osacAapLicenseFile: /path/to/manifest.zip
+osacProfilesList:
+  - caas
+  - vmaas
+  - bmaas
+```
+
+There is no `development` profile; list every needed profile explicitly.
 
 ### Production with External Database
 
 ```yaml
 # config/plugins/osac.yaml
 osacAapLicenseFile: /path/to/manifest.zip
-osacProfile: caas
+osacProfilesList:
+  - caas
+  - vmaas
 osacBYODatabase: true
 osacDatabaseUrl: "postgres://service:password@db.example.com:5432/fulfillment?sslmode=require"
 ```
@@ -203,25 +282,16 @@ rhbk_instances: 3
 rhbk_deploy_database: false    # Use external PostgreSQL for Keycloak
 ```
 
-### BMaaS Only
-
-```yaml
-# config/plugins/osac.yaml
-osacAapLicenseFile: /path/to/manifest.zip
-osacProfile: bmaas
-```
-
-Deploys bare metal fulfillment operator for hardware lifecycle management.
-
 ## Deployment Order
 
-Following enclave's plugin deployment model, plugins are deployed sequentially:
+Following Enclave's plugin deployment model, FALLBACK plugins deploy in order:
 
 1. `trust-manager` (order 100) — cert-manager ClusterIssuer + CA bundle
 2. `rhbk` (order 101) — Red Hat Build of Keycloak
-3. `authorino` (order 102) — gRPC authorization
-4. `aap` (order 103) — AAP operator (CRDs only)
-5. `cnv` (order 104) — OpenShift Virtualization (VMaaS/development only)
-6. `osac` (order 200) — OSAC Helm chart + AAP instance + fulfillment service
+3. `aap` (order 103) — AAP operator (CRDs only)
+4. `amq-streams` (order 104) — AMQ Streams
+5. `osac` (order 200) — OSAC Helm chart + AAP instance + fulfillment service
 
-Each plugin is deployed via `make deploy-plugin PLUGIN=<name>` from the enclave directory. The wizard automates this by chaining `deploy-plugin.yaml` playbook runs after the main deployment completes.
+Each plugin is deployed via `make deploy-plugin PLUGIN=<name>` from the Enclave
+directory. The Wizard automates this by chaining `deploy-plugin.yaml` playbook
+runs after the main deployment completes.

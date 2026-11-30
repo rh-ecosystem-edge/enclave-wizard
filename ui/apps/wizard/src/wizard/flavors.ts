@@ -7,7 +7,6 @@ export interface FlavorDefinition {
   title: string;
   subtitle: string;
   description: string;
-  osacProfile: string;
   experienceId: string;
 }
 
@@ -19,7 +18,6 @@ export const FALLBACK_FLAVORS: FlavorDefinition[] = [
     subtitle: "Containers as a Service",
     description:
       "Self-service OpenShift cluster provisioning with Hosted Control Planes on bare metal infrastructure.",
-    osacProfile: "caas",
     experienceId: "caas",
   },
   {
@@ -28,7 +26,6 @@ export const FALLBACK_FLAVORS: FlavorDefinition[] = [
     subtitle: "VMs as a Service",
     description:
       "Self-service virtual machine provisioning on OpenShift Virtualization. Migrate existing VM workloads to a cloud-native platform.",
-    osacProfile: "vmaas",
     experienceId: "vmaas",
   },
   {
@@ -37,7 +34,6 @@ export const FALLBACK_FLAVORS: FlavorDefinition[] = [
     subtitle: "Bare Metal as a Service",
     description:
       "Self-service bare metal server provisioning and lifecycle management via Metal3 and Ironic.",
-    osacProfile: "bmaas",
     experienceId: "bmaas",
   },
 ];

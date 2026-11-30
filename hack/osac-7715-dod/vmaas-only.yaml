@@ -1,0 +1,5 @@
+# Representative Wizard output: VMaaS-only (osacProfilesList: [vmaas])
+# Networking omitted — optional; empty managers / k8s_only are invalid.
+osacAapLicenseFile: "/opt/enclave/config/plugins/manifest.zip"
+osacProfilesList:
+  - vmaas

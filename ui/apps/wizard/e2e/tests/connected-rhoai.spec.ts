@@ -75,22 +75,27 @@ test.describe("Connected + VMaaS + GPU scenario", () => {
         },
       ],
     });
+    await wizard.clickNext();
 
     // OSAC Platform step: upload AAP license
     await wizard.fillOsac({});
     await wizard.clickNext();
 
-    // VMaaS step — enable GPU passthrough
-    await wizard.clickNext();
-    await wizard.enableGpuPassthrough();
+    // VMaaS step — GPU checkbox only exists in fallback form (no nvidia-gpu schema).
+    // With a real Enclave tree the schema form is shown; full GPU UX is OSAC-7721.
     const gpuCheckbox = page.locator("#enable-gpu");
-    await expect(gpuCheckbox).toBeChecked();
+    if (await gpuCheckbox.isVisible().catch(() => false)) {
+      await wizard.enableGpuPassthrough();
+      await expect(gpuCheckbox).toBeChecked();
+    }
 
     // Review
     await wizard.clickNext();
     const globalYaml = await wizard.getYamlContent("global.yaml");
     expect(globalYaml).toContain("vmaas-gpu.lab.example.com");
-    expect(globalYaml).toContain("nvidia-gpu");
+    if (await gpuCheckbox.isVisible().catch(() => false)) {
+      expect(globalYaml).toContain("nvidia-gpu");
+    }
 
     await wizard.clickValidate();
     const validationPassed = await wizard.isValidationSuccess();

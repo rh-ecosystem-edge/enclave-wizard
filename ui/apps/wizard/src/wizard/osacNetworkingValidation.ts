@@ -15,10 +15,10 @@ export type OsacNetworkingData = {
   };
 };
 
-/** Matches Enclave plugins/osac/defaults.yaml (installer k8s_only profile). */
+/** No-fabric path: empty k8sManager (k8s_only was removed from the Enclave schema). */
 export const DEFAULT_OSAC_NETWORKING: OsacNetworkingData = {
   fabricManager: "",
-  k8sManager: "k8s_only",
+  k8sManager: "",
 };
 
 export function getOsacNetworking(
@@ -40,6 +40,27 @@ export function isOsacNetworkingUnset(
     n.k8sManager === undefined &&
     n.netris === undefined
   );
+}
+
+/**
+ * Seed empty managers when unset, or strip legacy `k8s_only` (removed from the
+ * Enclave schema). Returns null when no change is required.
+ */
+export function normalizeOsacNetworkingIfNeeded(
+  globalData: Record<string, unknown>,
+): OsacNetworkingData | null {
+  if (isOsacNetworkingUnset(globalData)) {
+    return DEFAULT_OSAC_NETWORKING;
+  }
+  const n = getOsacNetworking(globalData);
+  if (n.k8sManager !== "k8s_only") {
+    return null;
+  }
+  return {
+    ...n,
+    fabricManager: n.fabricManager === "netris" ? "netris" : "",
+    k8sManager: "",
+  };
 }
 
 export function isNetrisFabricManager(networking: OsacNetworkingData): boolean {

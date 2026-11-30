@@ -34,7 +34,7 @@ describe("buildFinalConfig", () => {
     const wire = buildWireConfig({
       global: {
         baseDomain: "test.local",
-        osacProfile: "caas",
+        osacProfilesList: ["caas"],
         osacAapLicenseFile: "/path/to/manifest.zip",
         osacBYODatabase: false,
         osacDnsClass: "dns.route53.dns",
@@ -43,15 +43,15 @@ describe("buildFinalConfig", () => {
           "lvms",
           "trust-manager",
           "rhbk",
-          "authorino",
           "aap",
+          "amq-streams",
           "osac",
         ],
       },
       certificates: {},
       cloudInfra: { discovery_hosts: [] },
     });
-    expect(wire.global.osacProfile).toBe("caas");
+    expect(wire.global.osacProfilesList).toEqual(["caas"]);
     expect(wire.global.osacAapLicenseFile).toBe("/path/to/manifest.zip");
     expect(wire.global.osacBYODatabase).toBe(false);
     expect(wire.global.osacDnsClass).toBe("dns.route53.dns");
@@ -60,8 +60,8 @@ describe("buildFinalConfig", () => {
       "lvms",
       "trust-manager",
       "rhbk",
-      "authorino",
       "aap",
+      "amq-streams",
       "osac",
     ]);
   });
