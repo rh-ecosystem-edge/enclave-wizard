@@ -70,6 +70,9 @@ test.describe("Deploy flow (demo mode)", () => {
     await wizard.fillOsac({ rhbkInstances: 3, rhbkDbSize: "10Gi" });
     await wizard.clickNext();
 
+    // VMaaS sub-step (present because companion flavor is selected)
+    await wizard.clickNext();
+
     await wizard.fillCaas({ dnsZone: "deploy-demo.lab.local" });
     await wizard.clickNext();
 
