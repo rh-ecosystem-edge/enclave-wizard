@@ -26,11 +26,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useFileUpload } from "../../api/useFileUpload.ts";
 import { CertificateField } from "../components/CertificateField.tsx";
 import {
-  DEFAULT_OSAC_NETWORKING,
   getOsacNetworking,
   isNetrisFabricManager,
-  isOsacNetworkingUnset,
   isValidNetrisControllerUrl,
+  normalizeOsacNetworkingIfNeeded,
   type OsacNetworkingData,
 } from "../osacNetworkingValidation.ts";
 import { useWizard } from "../WizardContext.tsx";
@@ -155,8 +154,11 @@ export const OsacStep: React.FC = () => {
   );
 
   useEffect(() => {
-    if (isOsacNetworkingUnset({ osacNetworking: globalData.osacNetworking })) {
-      setNetworking(DEFAULT_OSAC_NETWORKING);
+    const normalized = normalizeOsacNetworkingIfNeeded({
+      osacNetworking: globalData.osacNetworking,
+    });
+    if (normalized) {
+      setNetworking(normalized);
     }
   }, [globalData.osacNetworking, setNetworking]);
 

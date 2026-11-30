@@ -42,6 +42,27 @@ export function isOsacNetworkingUnset(
   );
 }
 
+/**
+ * Seed empty managers when unset, or strip legacy `k8s_only` (removed from the
+ * Enclave schema). Returns null when no change is required.
+ */
+export function normalizeOsacNetworkingIfNeeded(
+  globalData: Record<string, unknown>,
+): OsacNetworkingData | null {
+  if (isOsacNetworkingUnset(globalData)) {
+    return DEFAULT_OSAC_NETWORKING;
+  }
+  const n = getOsacNetworking(globalData);
+  if (n.k8sManager !== "k8s_only") {
+    return null;
+  }
+  return {
+    ...n,
+    fabricManager: n.fabricManager === "netris" ? "netris" : "",
+    k8sManager: "",
+  };
+}
+
 export function isNetrisFabricManager(networking: OsacNetworkingData): boolean {
   return networking.fabricManager === "netris";
 }

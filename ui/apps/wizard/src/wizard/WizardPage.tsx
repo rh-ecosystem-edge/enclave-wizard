@@ -34,8 +34,7 @@ import { isValidFlavorSelection } from "./flavorConstraints.ts";
 import { useWizardInit } from "./hooks/useWizardInit.ts";
 import { validateOsacInventoryBackends } from "./osacBcmValidation.ts";
 import {
-  DEFAULT_OSAC_NETWORKING,
-  isOsacNetworkingUnset,
+  normalizeOsacNetworkingIfNeeded,
   validateOsacNetworking,
 } from "./osacNetworkingValidation.ts";
 import { STEP_REQUIRED_FIELDS } from "./stepFields.ts";
@@ -392,11 +391,14 @@ function WizardContent(): React.ReactElement {
               value: [d.storagePlugin ?? "lvms"],
             });
           }
-          if (isOsacNetworkingUnset({ osacNetworking: g.osacNetworking })) {
+          const normalizedNetworking = normalizeOsacNetworkingIfNeeded({
+            osacNetworking: g.osacNetworking,
+          });
+          if (normalizedNetworking) {
             dispatch({
               type: "SET_FIELD",
               path: "global.osacNetworking",
-              value: DEFAULT_OSAC_NETWORKING,
+              value: normalizedNetworking,
             });
           }
         }
