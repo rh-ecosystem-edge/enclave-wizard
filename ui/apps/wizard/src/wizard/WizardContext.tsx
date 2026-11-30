@@ -155,12 +155,27 @@ export function wizardReducer(
     case "SET_SHOW_VALIDATION":
       return { ...state, showValidation: action.show };
     case "LOAD_CONFIG": {
-      const loadedPlugins = (
-        action.config.global as Record<string, unknown> | undefined
-      )?.enabled_plugins as string[] | undefined;
-      const derivedFlavors = loadedPlugins?.length
-        ? deriveFlavorsFromPlugins(loadedPlugins)
-        : state.selectedFlavors;
+      const global = action.config.global as
+        | Record<string, unknown>
+        | undefined;
+      const profiles = global?.osacProfilesList;
+      const knownIds = new Set(FLAVORS.map((f) => f.id));
+      let derivedFlavors: Set<FlavorId>;
+      if (Array.isArray(profiles) && profiles.length > 0) {
+        // Prefer explicit OSAC profile IDs — shared experience plugins can no
+        // longer distinguish caas/vmaas/bmaas via enabled_plugins alone.
+        derivedFlavors = new Set(
+          profiles.filter(
+            (id): id is FlavorId =>
+              typeof id === "string" && knownIds.has(id as FlavorId),
+          ),
+        );
+      } else {
+        const loadedPlugins = global?.enabled_plugins as string[] | undefined;
+        derivedFlavors = loadedPlugins?.length
+          ? deriveFlavorsFromPlugins(loadedPlugins)
+          : state.selectedFlavors;
+      }
       return {
         ...state,
         configData: action.config,

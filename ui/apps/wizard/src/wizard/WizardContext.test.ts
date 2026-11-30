@@ -205,6 +205,39 @@ describe("wizardReducer", () => {
     expect(state.configData.global?.baseDomain).toBe("test.com");
   });
 
+  it("LOAD_CONFIG prefers osacProfilesList over shared enabled_plugins", () => {
+    const sharedOsacPlugins = [
+      "trust-manager",
+      "rhbk",
+      "aap",
+      "amq-streams",
+      "osac",
+    ];
+    const state = wizardReducer(initialWizardState, {
+      type: "LOAD_CONFIG",
+      config: {
+        global: {
+          osacProfilesList: ["caas", "bmaas"],
+          enabled_plugins: sharedOsacPlugins,
+        },
+      } as never,
+    });
+    expect([...state.selectedFlavors].sort()).toEqual(["bmaas", "caas"]);
+  });
+
+  it("LOAD_CONFIG falls back to plugin inference when profiles are absent", () => {
+    const state = wizardReducer(initialWizardState, {
+      type: "LOAD_CONFIG",
+      config: {
+        global: {
+          enabled_plugins: ["nvidia-gpu"],
+        },
+      } as never,
+    });
+    // gpu is not a caas/vmaas/bmaas flavor card — empty set from plugin inference
+    expect(state.selectedFlavors.size).toBe(0);
+  });
+
   it("sets validation errors", () => {
     const errors = [{ field: "global.baseDomain", message: "Required" }];
     const state = wizardReducer(initialWizardState, {
