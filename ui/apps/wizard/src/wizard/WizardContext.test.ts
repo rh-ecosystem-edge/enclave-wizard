@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FALLBACK_EXPERIENCES } from "./experiences.ts";
 import { initialWizardState, wizardReducer } from "./WizardContext.tsx";
 
 describe("wizardReducer", () => {
@@ -19,6 +20,69 @@ describe("wizardReducer", () => {
     const global = state.configData.global as Record<string, unknown>;
     expect(global.osacProfilesList).toEqual(["caas"]);
     expect(global.osacProfile).toBeUndefined();
+  });
+
+  it("keeps shared OSAC plugins when only one flavor is selected", () => {
+    let state = wizardReducer(initialWizardState, {
+      type: "SET_FIELD",
+      path: "global.enabled_plugins",
+      value: ["lvms"],
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: FALLBACK_EXPERIENCES,
+    });
+    const plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).toEqual(
+      expect.arrayContaining([
+        "lvms",
+        "trust-manager",
+        "rhbk",
+        "aap",
+        "amq-streams",
+        "osac",
+      ]),
+    );
+    expect(plugins).not.toContain("authorino");
+  });
+
+  it("keeps shared plugins when an unselected sibling also lists them", () => {
+    const liveExperiences = FALLBACK_EXPERIENCES.map((exp) =>
+      exp.id === "vmaas"
+        ? {
+            ...exp,
+            plugins: [
+              ...exp.plugins,
+              { name: "gpu-passthrough", order: 105 },
+            ],
+          }
+        : exp,
+    );
+    let state = wizardReducer(initialWizardState, {
+      type: "SET_FIELD",
+      path: "global.enabled_plugins",
+      value: ["lvms"],
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: liveExperiences,
+    });
+    const plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).toEqual(
+      expect.arrayContaining([
+        "lvms",
+        "trust-manager",
+        "rhbk",
+        "aap",
+        "amq-streams",
+        "osac",
+        "gpu-passthrough",
+      ]),
+    );
   });
 
   it("toggles a flavor off", () => {

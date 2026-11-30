@@ -90,17 +90,30 @@ export function wizardReducer(
       return { ...state, currentStep: action.step };
     case "TOGGLE_FLAVOR": {
       const nextFlavors = toggleFlavor(state.selectedFlavors, action.flavor);
-      const allPlugins = new Set(
+
+      // Plugins owned by any flavor — must not be deleted via an unselected
+      // sibling flavor when they are still required by a selected one
+      // (caas/vmaas/bmaas share trust-manager, rhbk, aap, amq-streams, osac).
+      const allFlavorPlugins = new Set<string>();
+      for (const f of FLAVORS) {
+        for (const p of getFlavorPlugins(f, action.experiences)) {
+          allFlavorPlugins.add(p);
+        }
+      }
+
+      const existingPlugins =
         ((
           (state.configData as Record<string, unknown>).global as
             | Record<string, unknown>
             | undefined
-        )?.enabled_plugins as string[]) ?? [],
+        )?.enabled_plugins as string[]) ?? [];
+      const allPlugins = new Set(
+        existingPlugins.filter((p) => !allFlavorPlugins.has(p)),
       );
       for (const f of FLAVORS) {
+        if (!nextFlavors.has(f.id)) continue;
         for (const p of getFlavorPlugins(f, action.experiences)) {
-          if (nextFlavors.has(f.id)) allPlugins.add(p);
-          else allPlugins.delete(p);
+          allPlugins.add(p);
         }
       }
       const selected = FLAVORS.filter((f) => nextFlavors.has(f.id));

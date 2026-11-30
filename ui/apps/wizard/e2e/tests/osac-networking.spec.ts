@@ -89,5 +89,67 @@ test.describe("OSAC networking default seed", () => {
     expect(osacYaml).toMatch(/fabricManager:\s*[""]{2}|fabricManager:\s*''/);
     expect(osacYaml).toMatch(/osacProfilesList:[\s\S]*caas[\s\S]*vmaas|osacProfilesList:[\s\S]*vmaas[\s\S]*caas/);
     expect(osacYaml).not.toContain("osacProfile:");
+
+    // Path B / OSAC-7715: enabled_plugins keep the OSAC stack; no authorino
+    const globalYaml = await wizard.getYamlContent("global.yaml");
+    for (const plugin of [
+      "trust-manager",
+      "rhbk",
+      "aap",
+      "amq-streams",
+      "osac",
+    ]) {
+      expect(globalYaml).toContain(plugin);
+    }
+    expect(globalYaml).not.toContain("authorino");
+  });
+});
+
+test.describe("OSAC-7715 Path C — BMaaS only", () => {
+  test("writes osacProfilesList with bmaas only", async ({ page }) => {
+    const wizard = new WizardPage(page);
+    await wizard.goto();
+    await wizard.clickGetStarted();
+    await wizard.selectFlavor("BMaaS");
+    await wizard.clickNext();
+
+    await wizard.fillLandingZone({
+      disconnected: false,
+      lzBmcIP: "10.10.50.1",
+    });
+    await wizard.clickNext();
+
+    await wizard.fillStorage({
+      quayUser: "admin",
+      quayPassword: "quaypass",
+    });
+    await wizard.clickNext();
+
+    await wizard.fillHubCluster(hub);
+    await wizard.clickNext();
+
+    await expect(page.locator("#osac-fabric-none")).toBeChecked();
+    await wizard.fillOsac({});
+    await wizard.clickNext();
+
+    // BMaaS-only: no VMaaS/CaaS sub-steps — Review next
+    const osacYaml = await wizard.getYamlContent("plugins/osac.yaml");
+    expect(osacYaml).toMatch(/osacProfilesList:[\s\S]*- bmaas/);
+    expect(osacYaml).not.toContain("caas");
+    expect(osacYaml).not.toContain("vmaas");
+    expect(osacYaml).not.toContain("osacProfile:");
+    expect(osacYaml).not.toContain("k8s_only");
+
+    const globalYaml = await wizard.getYamlContent("global.yaml");
+    for (const plugin of [
+      "trust-manager",
+      "rhbk",
+      "aap",
+      "amq-streams",
+      "osac",
+    ]) {
+      expect(globalYaml).toContain(plugin);
+    }
+    expect(globalYaml).not.toContain("authorino");
   });
 });
