@@ -73,8 +73,31 @@ export const OSAC_PLUGIN_KEYS = [
   "osacMetal3Enabled",
   "osacMetal3Namespace",
   "osacMetal3HostClass",
+  "osacNetboxEnabled",
+  "osacNetboxUrl",
+  "osacNetboxBmhNamespace",
+  "osacNetboxTokenSecret",
+  "osacNetboxTokenSecretKey",
+  "osacNetboxTokenValue",
+  "osacNetboxCaCert",
+  "osacNetboxCaSecret",
+  "osacNetboxAllowInsecureHTTP",
   "clusterFulfillmentConfig",
 ];
+
+/** Review/copy/download view — never mutate the persist object. */
+export function redactOsacPluginForReview(
+  osacPlugin: Record<string, unknown>,
+): Record<string, unknown> {
+  const redacted = { ...osacPlugin };
+  if (
+    typeof redacted.osacNetboxTokenValue === "string" &&
+    redacted.osacNetboxTokenValue.length > 0
+  ) {
+    redacted.osacNetboxTokenValue = "***";
+  }
+  return redacted;
+}
 
 const RHBK_PLUGIN_KEYS = [
   "rhbk_instances",
@@ -147,12 +170,20 @@ export const ReviewStep: React.FC = () => {
 
   const { configFiles, yamlContents } = useMemo(() => {
     const globalData = (wireConfig.global ?? {}) as Record<string, unknown>;
-    const osacPlugin = extractPluginConfig(globalData, OSAC_PLUGIN_KEYS);
+    // Persist model (Landing Zone write / validate use finalConfig → toWireConfig).
+    const osacPluginToPersist = extractPluginConfig(
+      globalData,
+      OSAC_PLUGIN_KEYS,
+    );
+    // Separate clone for Review tabs + copy-all + download (redacted secrets).
+    const osacPluginRedacted = osacPluginToPersist
+      ? redactOsacPluginForReview(osacPluginToPersist)
+      : null;
     const rhbkPlugin = extractPluginConfig(globalData, RHBK_PLUGIN_KEYS);
     const strippedGlobal = stripPluginKeys(globalData);
 
     const files: ConfigFile[] = [...BASE_CONFIG_FILES];
-    if (osacPlugin) {
+    if (osacPluginToPersist) {
       files.push({ key: "osac", label: "plugins/osac.yaml", path: "osac" });
     }
     if (rhbkPlugin) {
@@ -165,7 +196,7 @@ export const ReviewStep: React.FC = () => {
         file.key === "global" ? strippedGlobal : wireConfig[file.path];
       contents[file.key] = configToYaml(data);
     }
-    if (osacPlugin) contents.osac = configToYaml(osacPlugin);
+    if (osacPluginRedacted) contents.osac = configToYaml(osacPluginRedacted);
     if (rhbkPlugin) contents.rhbk = configToYaml(rhbkPlugin);
 
     return { configFiles: files, yamlContents: contents };

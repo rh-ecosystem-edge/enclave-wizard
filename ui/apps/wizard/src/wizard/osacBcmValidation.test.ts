@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   validateOsacBcmFields,
+  validateOsacExclusiveInventoryBackend,
   validateOsacInventoryBackends,
   validateOsacMetal3Fields,
+  validateOsacNetboxFields,
 } from "./osacBcmValidation.ts";
 
 describe("validateOsacBcmFields", () => {
@@ -54,6 +56,124 @@ describe("validateOsacMetal3Fields", () => {
   });
 });
 
+describe("validateOsacNetboxFields", () => {
+  const baseNetbox = {
+    osacNetboxEnabled: true,
+    osacProfilesList: ["bmaas"],
+  };
+
+  it("returns no errors when NetBox is disabled", () => {
+    expect(
+      validateOsacNetboxFields({ osacNetboxEnabled: false }, true),
+    ).toEqual([]);
+  });
+
+  it("requires URL and BMH namespace when enabled", () => {
+    const errors = validateOsacNetboxFields({ ...baseNetbox }, true);
+    expect(errors.map((e) => e.path)).toEqual([
+      "global.osacNetboxUrl",
+      "global.osacNetboxBmhNamespace",
+    ]);
+  });
+
+  it("rejects HTTP URL when allowInsecureHTTP is unset", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "HTTP://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+      },
+      true,
+    );
+    expect(errors.some((e) => e.path === "global.osacNetboxUrl")).toBe(true);
+  });
+
+  it("accepts case-insensitive HTTPS without allow flag", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "HTTPS://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+      },
+      true,
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("accepts http URL when allowInsecureHTTP is true", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "http://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxAllowInsecureHTTP: true,
+      },
+      true,
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("validates token Secret key pattern when non-empty", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenSecretKey: "bad key!",
+      },
+      true,
+    );
+    expect(errors.map((e) => e.path)).toContain(
+      "global.osacNetboxTokenSecretKey",
+    );
+  });
+
+  it("allows Path B and Path C both set (no XOR)", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenValue: "plaintext-token",
+        osacNetboxTokenSecret: "osac-netbox-token",
+        osacNetboxTokenSecretKey: "token",
+      },
+      true,
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("errors when bmaas is missing from profiles", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        osacNetboxEnabled: true,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacProfilesList: ["vmaas"],
+      },
+      true,
+    );
+    expect(errors.map((e) => e.path)).toContain("global.osacProfilesList");
+  });
+});
+
+describe("validateOsacExclusiveInventoryBackend", () => {
+  it("errors when more than one backend is enabled", () => {
+    const errors = validateOsacExclusiveInventoryBackend({
+      osacBcmEnabled: true,
+      osacNetboxEnabled: true,
+    });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.path).toBe("global.osacBcmEnabled");
+  });
+
+  it("allows a single backend", () => {
+    expect(
+      validateOsacExclusiveInventoryBackend({ osacNetboxEnabled: true }),
+    ).toEqual([]);
+  });
+});
+
 describe("validateOsacInventoryBackends", () => {
   it("requires Metal3 namespace on navigation even when UI has not shown errors yet", () => {
     const errors = validateOsacInventoryBackends({
@@ -71,5 +191,26 @@ describe("validateOsacInventoryBackends", () => {
       "global.osacBcmKey",
       "global.osacBcmBmhNamespace",
     ]);
+  });
+
+  it("includes NetBox required fields when NetBox is enabled", () => {
+    const errors = validateOsacInventoryBackends({
+      osacNetboxEnabled: true,
+      osacProfilesList: ["bmaas"],
+    });
+    expect(errors.map((e) => e.path)).toEqual([
+      "global.osacNetboxUrl",
+      "global.osacNetboxBmhNamespace",
+    ]);
+  });
+
+  it("surfaces multi-enable before field checks", () => {
+    const errors = validateOsacInventoryBackends({
+      osacBcmEnabled: true,
+      osacMetal3Enabled: true,
+      osacNetboxEnabled: true,
+      osacProfilesList: ["bmaas"],
+    });
+    expect(errors[0]?.message).toMatch(/Only one inventory backend/);
   });
 });

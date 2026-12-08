@@ -140,6 +140,33 @@ func buildOsacConfig(pc *models.PluginsConfig) *osacPluginConfig {
 	if pc.OsacMetal3HostClass != nil {
 		cfg.OsacMetal3HostClass = *pc.OsacMetal3HostClass
 	}
+	if pc.OsacNetboxEnabled != nil {
+		cfg.OsacNetboxEnabled = pc.OsacNetboxEnabled
+	}
+	if pc.OsacNetboxUrl != nil {
+		cfg.OsacNetboxUrl = *pc.OsacNetboxUrl
+	}
+	if pc.OsacNetboxBmhNamespace != nil {
+		cfg.OsacNetboxBmhNamespace = *pc.OsacNetboxBmhNamespace
+	}
+	if pc.OsacNetboxTokenSecret != nil {
+		cfg.OsacNetboxTokenSecret = *pc.OsacNetboxTokenSecret
+	}
+	if pc.OsacNetboxTokenSecretKey != nil {
+		cfg.OsacNetboxTokenSecretKey = *pc.OsacNetboxTokenSecretKey
+	}
+	if pc.OsacNetboxTokenValue != nil {
+		cfg.OsacNetboxTokenValue = *pc.OsacNetboxTokenValue
+	}
+	if pc.OsacNetboxCaCert != nil {
+		cfg.OsacNetboxCaCert = *pc.OsacNetboxCaCert
+	}
+	if pc.OsacNetboxCaSecret != nil {
+		cfg.OsacNetboxCaSecret = *pc.OsacNetboxCaSecret
+	}
+	if pc.OsacNetboxAllowInsecureHTTP != nil {
+		cfg.OsacNetboxAllowInsecureHTTP = pc.OsacNetboxAllowInsecureHTTP
+	}
 	if len(pc.ClusterFulfillmentConfig) > 0 {
 		cfg.ClusterFulfillmentConfig = pc.ClusterFulfillmentConfig
 	}
@@ -165,6 +192,15 @@ func pluginsConfigHasOsacYAML(pc *models.PluginsConfig) bool {
 		pc.OsacMetal3Enabled != nil ||
 		pc.OsacMetal3Namespace != nil ||
 		pc.OsacMetal3HostClass != nil ||
+		pc.OsacNetboxEnabled != nil ||
+		pc.OsacNetboxUrl != nil ||
+		pc.OsacNetboxBmhNamespace != nil ||
+		pc.OsacNetboxTokenSecret != nil ||
+		pc.OsacNetboxTokenSecretKey != nil ||
+		pc.OsacNetboxTokenValue != nil ||
+		pc.OsacNetboxCaCert != nil ||
+		pc.OsacNetboxCaSecret != nil ||
+		pc.OsacNetboxAllowInsecureHTTP != nil ||
 		len(pc.ClusterFulfillmentConfig) > 0
 }
 

@@ -312,6 +312,60 @@ export interface GlobalConfig {
      */
     osacMetal3Namespace?: string;
     /**
+     * Enable NetBox BMaaS integration
+     * @type {boolean}
+     * @memberof GlobalConfig
+     */
+    osacNetboxEnabled?: boolean;
+    /**
+     * NetBox base URL (HTTPS required unless allowInsecureHTTP is true)
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxUrl?: string;
+    /**
+     * Target namespace for BareMetalHosts created from NetBox
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxBmhNamespace?: string;
+    /**
+     * Existing Kubernetes Secret name that holds the NetBox API token
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxTokenSecret?: string;
+    /**
+     * Key inside the token Secret that holds the NetBox API token
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxTokenSecretKey?: string;
+    /**
+     * NetBox API token value (wizard creates a Secret from this)
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxTokenValue?: string;
+    /**
+     * PEM-encoded CA certificate for verifying NetBox TLS
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxCaCert?: string;
+    /**
+     * Existing Kubernetes Secret name that holds the NetBox CA certificate
+     * @type {string}
+     * @memberof GlobalConfig
+     */
+    osacNetboxCaSecret?: string;
+    /**
+     * Allow connecting to NetBox over plain HTTP (not recommended)
+     * @type {boolean}
+     * @memberof GlobalConfig
+     */
+    osacNetboxAllowInsecureHTTP?: boolean;
+    /**
      * High-level networking profile passed through to Helm global.networking
      * @type {OsacNetworkingConfig}
      * @memberof GlobalConfig
@@ -547,6 +601,15 @@ export function GlobalConfigFromJSONTyped(json: any, ignoreDiscriminator: boolea
         'osacMetal3Enabled': json['osacMetal3Enabled'] == null ? undefined : json['osacMetal3Enabled'],
         'osacMetal3HostClass': json['osacMetal3HostClass'] == null ? undefined : json['osacMetal3HostClass'],
         'osacMetal3Namespace': json['osacMetal3Namespace'] == null ? undefined : json['osacMetal3Namespace'],
+        'osacNetboxEnabled': json['osacNetboxEnabled'] == null ? undefined : json['osacNetboxEnabled'],
+        'osacNetboxUrl': json['osacNetboxUrl'] == null ? undefined : json['osacNetboxUrl'],
+        'osacNetboxBmhNamespace': json['osacNetboxBmhNamespace'] == null ? undefined : json['osacNetboxBmhNamespace'],
+        'osacNetboxTokenSecret': json['osacNetboxTokenSecret'] == null ? undefined : json['osacNetboxTokenSecret'],
+        'osacNetboxTokenSecretKey': json['osacNetboxTokenSecretKey'] == null ? undefined : json['osacNetboxTokenSecretKey'],
+        'osacNetboxTokenValue': json['osacNetboxTokenValue'] == null ? undefined : json['osacNetboxTokenValue'],
+        'osacNetboxCaCert': json['osacNetboxCaCert'] == null ? undefined : json['osacNetboxCaCert'],
+        'osacNetboxCaSecret': json['osacNetboxCaSecret'] == null ? undefined : json['osacNetboxCaSecret'],
+        'osacNetboxAllowInsecureHTTP': json['osacNetboxAllowInsecureHTTP'] == null ? undefined : json['osacNetboxAllowInsecureHTTP'],
         'osacNetworking': json['osacNetworking'] == null ? undefined : OsacNetworkingConfigFromJSON(json['osacNetworking']),
         'osacProfilesList': json['osacProfilesList'] == null ? undefined : json['osacProfilesList'],
         'pullSecret': json['pullSecret'],
@@ -619,6 +682,15 @@ export function GlobalConfigToJSONTyped(value?: GlobalConfig | null, ignoreDiscr
         'osacMetal3Enabled': value['osacMetal3Enabled'],
         'osacMetal3HostClass': value['osacMetal3HostClass'],
         'osacMetal3Namespace': value['osacMetal3Namespace'],
+        'osacNetboxEnabled': value['osacNetboxEnabled'],
+        'osacNetboxUrl': value['osacNetboxUrl'],
+        'osacNetboxBmhNamespace': value['osacNetboxBmhNamespace'],
+        'osacNetboxTokenSecret': value['osacNetboxTokenSecret'],
+        'osacNetboxTokenSecretKey': value['osacNetboxTokenSecretKey'],
+        'osacNetboxTokenValue': value['osacNetboxTokenValue'],
+        'osacNetboxCaCert': value['osacNetboxCaCert'],
+        'osacNetboxCaSecret': value['osacNetboxCaSecret'],
+        'osacNetboxAllowInsecureHTTP': value['osacNetboxAllowInsecureHTTP'],
         'osacNetworking': OsacNetworkingConfigToJSON(value['osacNetworking']),
         'osacProfilesList': value['osacProfilesList'],
         'pullSecret': value['pullSecret'],
