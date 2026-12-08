@@ -39,9 +39,45 @@ const BCM_PRODUCT_DOC =
   "https://docs.nvidia.com/base-command-manager/base-command-manager-user-guide/latest/overview.html";
 const METAL3_DOC =
   "https://github.com/metal3-io/bare-metal-operator/blob/main/README.md";
+const NETBOX_DOC = "https://netboxlabs.com/docs/netbox/en/stable/";
 
 const INVENTORY_BACKEND_INTRO =
   "Connect an external inventory source so bare metal as a service can discover servers and provision them. Only one source can be enabled at a time.";
+
+const NETBOX_TOKEN_HELPER =
+  "Leave the token empty to let Enclave create osac-netbox-token at deploy time (requires Enclave-managed NetBox). Or create the Secret yourself and set name/key. Or paste a token (stored in plain text on the Landing Zone) — use this for external NetBox when generation is not available.";
+
+const NETBOX_BOTH_PATHS_WARNING =
+  "Plaintext token is set; Enclave will not call NetBox token generation. The Secret name/key identify the Secret the chart will create or use.";
+
+/** Payload keys cleared when leaving NetBox (field-clear contract). */
+const NETBOX_PAYLOAD_FIELDS = [
+  "osacNetboxUrl",
+  "osacNetboxBmhNamespace",
+  "osacNetboxTokenValue",
+  "osacNetboxTokenSecret",
+  "osacNetboxTokenSecretKey",
+  "osacNetboxCaCert",
+  "osacNetboxCaSecret",
+  "osacNetboxAllowInsecureHTTP",
+] as const;
+
+const BCM_PAYLOAD_FIELDS = [
+  "osacBcmUrl",
+  "osacBcmCert",
+  "osacBcmKey",
+  "osacBcmCaCert",
+  "osacBcmInsecureSkipVerify",
+  "osacBcmHostClass",
+  "osacBcmBmhNamespace",
+] as const;
+
+const METAL3_PAYLOAD_FIELDS = [
+  "osacMetal3Namespace",
+  "osacMetal3HostClass",
+] as const;
+
+type InventoryBackend = "none" | "bcm" | "metal3" | "netbox";
 
 function InventoryBackendRadio({
   id,
@@ -127,6 +163,19 @@ export const OsacStep: React.FC = () => {
   const metal3Namespace = (globalData.osacMetal3Namespace as string) ?? "";
   const metal3HostClass = (globalData.osacMetal3HostClass as string) ?? "";
 
+  const netboxEnabled = (globalData.osacNetboxEnabled as boolean) ?? false;
+  const netboxUrl = (globalData.osacNetboxUrl as string) ?? "";
+  const netboxBmhNamespace =
+    (globalData.osacNetboxBmhNamespace as string) ?? "";
+  const netboxTokenValue = (globalData.osacNetboxTokenValue as string) ?? "";
+  const netboxTokenSecret = (globalData.osacNetboxTokenSecret as string) ?? "";
+  const netboxTokenSecretKey =
+    (globalData.osacNetboxTokenSecretKey as string) ?? "";
+  const netboxCaCert = (globalData.osacNetboxCaCert as string) ?? "";
+  const netboxCaSecret = (globalData.osacNetboxCaSecret as string) ?? "";
+  const netboxAllowInsecureHTTP =
+    (globalData.osacNetboxAllowInsecureHTTP as boolean) ?? false;
+
   const networking = getOsacNetworking(globalData);
   const netrisSelected = isNetrisFabricManager(networking);
   const netris = networking.netris ?? {};
@@ -139,6 +188,7 @@ export const OsacStep: React.FC = () => {
   const netrisTenantName = netris.tenantName ?? "";
 
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [netboxAdvancedOpen, setNetboxAdvancedOpen] = useState(false);
   const [uploadFilename, setUploadFilename] = useState("");
   const { upload, uploading, error: uploadError } = useFileUpload();
 
@@ -243,9 +293,20 @@ export const OsacStep: React.FC = () => {
   }, [setField]);
 
   const setInventoryBackend = useCallback(
-    (backend: "none" | "bcm" | "metal3") => {
-      setField("osacBcmEnabled", backend === "bcm");
-      setField("osacMetal3Enabled", backend === "metal3");
+    (backend: InventoryBackend) => {
+      const clearFields = (fields: readonly string[]) => {
+        for (const field of fields) {
+          setField(field, undefined);
+        }
+      };
+
+      setField("osacBcmEnabled", backend === "bcm" ? true : undefined);
+      setField("osacMetal3Enabled", backend === "metal3" ? true : undefined);
+      setField("osacNetboxEnabled", backend === "netbox" ? true : undefined);
+
+      if (backend !== "bcm") clearFields(BCM_PAYLOAD_FIELDS);
+      if (backend !== "metal3") clearFields(METAL3_PAYLOAD_FIELDS);
+      if (backend !== "netbox") clearFields(NETBOX_PAYLOAD_FIELDS);
     },
     [setField],
   );
@@ -260,6 +321,25 @@ export const OsacStep: React.FC = () => {
     state.showValidation && bcmEnabled && !bcmBmhNamespace.trim();
   const metal3NsError =
     state.showValidation && metal3Enabled && !metal3Namespace.trim();
+
+  const netboxUrlError =
+    state.showValidation &&
+    netboxEnabled &&
+    (!netboxUrl.trim() ||
+      (netboxAllowInsecureHTTP
+        ? !/^https?:\/\//i.test(netboxUrl.trim())
+        : !/^https:\/\//i.test(netboxUrl.trim())));
+  const netboxNsError =
+    state.showValidation && netboxEnabled && !netboxBmhNamespace.trim();
+  const netboxTokenKeyError =
+    state.showValidation &&
+    netboxEnabled &&
+    !!netboxTokenSecretKey.trim() &&
+    !/^[A-Za-z0-9._-]+$/.test(netboxTokenSecretKey.trim());
+  const netboxBothTokenPaths =
+    netboxEnabled &&
+    !!netboxTokenValue.trim() &&
+    (!!netboxTokenSecret.trim() || !!netboxTokenSecretKey.trim());
 
   const netrisUrlError =
     state.showValidation &&
@@ -555,12 +635,41 @@ export const OsacStep: React.FC = () => {
                       </>
                     }
                   />
+                  <InventoryBackendRadio
+                    id="osac-inventory-netbox"
+                    name="osac-inventory-backend"
+                    label="NetBox"
+                    description="NetBox DCIM inventory for bare metal as a service"
+                    isChecked={netboxEnabled}
+                    onChange={() => setInventoryBackend("netbox")}
+                    helpAriaLabel="More information about NetBox inventory"
+                    headerContent="NetBox"
+                    bodyContent={
+                      <>
+                        <Content component="p">
+                          Discover and provision hosts from a NetBox instance
+                          using an API token (generate at deploy, BYO Secret, or
+                          paste a token).
+                        </Content>
+                        <Button
+                          variant="link"
+                          isInline
+                          component="a"
+                          href={NETBOX_DOC}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Learn more
+                        </Button>
+                      </>
+                    }
+                  />
                   <Radio
                     id="osac-inventory-none"
                     name="osac-inventory-backend"
                     label="None"
                     description="Do not connect an external inventory source in this wizard"
-                    isChecked={!bcmEnabled && !metal3Enabled}
+                    isChecked={!bcmEnabled && !metal3Enabled && !netboxEnabled}
                     onChange={() => setInventoryBackend("none")}
                   />
                 </Flex>
@@ -703,6 +812,184 @@ export const OsacStep: React.FC = () => {
                       placeholder="metal3"
                     />
                   </FormGroup>
+                </>
+              )}
+
+              {netboxEnabled && (
+                <>
+                  <FormGroup
+                    label="NetBox API URL"
+                    isRequired
+                    fieldId="osac-netbox-url"
+                  >
+                    <TextInput
+                      id="osac-netbox-url"
+                      value={netboxUrl}
+                      onChange={(_e, val) => setField("osacNetboxUrl", val)}
+                      placeholder="https://netbox.example.com"
+                      validated={netboxUrlError ? "error" : "default"}
+                    />
+                    <FormHelperText>
+                      <HelperText>
+                        <HelperTextItem>
+                          NetBox base URL (HTTPS required unless allow insecure
+                          HTTP is enabled)
+                        </HelperTextItem>
+                      </HelperText>
+                    </FormHelperText>
+                  </FormGroup>
+
+                  <FormGroup
+                    label="BareMetalHost namespace"
+                    isRequired
+                    fieldId="osac-netbox-bmh-namespace"
+                  >
+                    <TextInput
+                      id="osac-netbox-bmh-namespace"
+                      value={netboxBmhNamespace}
+                      onChange={(_e, val) =>
+                        setField("osacNetboxBmhNamespace", val)
+                      }
+                      placeholder="openshift-machine-api"
+                      validated={netboxNsError ? "error" : "default"}
+                    />
+                  </FormGroup>
+
+                  <FormGroup
+                    label="API token"
+                    fieldId="osac-netbox-token-value"
+                  >
+                    <TextInput
+                      id="osac-netbox-token-value"
+                      type="password"
+                      autoComplete="new-password"
+                      value={netboxTokenValue}
+                      onChange={(_e, val) =>
+                        setField(
+                          "osacNetboxTokenValue",
+                          val.trim() ? val : undefined,
+                        )
+                      }
+                      placeholder="Paste token (optional)"
+                    />
+                    <FormHelperText>
+                      <HelperText>
+                        <HelperTextItem>{NETBOX_TOKEN_HELPER}</HelperTextItem>
+                      </HelperText>
+                    </FormHelperText>
+                  </FormGroup>
+
+                  <FormGroup
+                    label="Token Secret name"
+                    fieldId="osac-netbox-token-secret"
+                  >
+                    <TextInput
+                      id="osac-netbox-token-secret"
+                      value={netboxTokenSecret}
+                      onChange={(_e, val) =>
+                        setField(
+                          "osacNetboxTokenSecret",
+                          val.trim() ? val : undefined,
+                        )
+                      }
+                      placeholder="osac-netbox-token"
+                    />
+                  </FormGroup>
+
+                  <FormGroup
+                    label="Token Secret key"
+                    fieldId="osac-netbox-token-secret-key"
+                  >
+                    <TextInput
+                      id="osac-netbox-token-secret-key"
+                      value={netboxTokenSecretKey}
+                      onChange={(_e, val) =>
+                        setField(
+                          "osacNetboxTokenSecretKey",
+                          val.trim() ? val : undefined,
+                        )
+                      }
+                      placeholder="token"
+                      validated={netboxTokenKeyError ? "error" : "default"}
+                    />
+                    {netboxTokenKeyError && (
+                      <FormHelperText>
+                        <HelperText>
+                          <HelperTextItem variant="error">
+                            Key must match ^[A-Za-z0-9._-]+$
+                          </HelperTextItem>
+                        </HelperText>
+                      </FormHelperText>
+                    )}
+                  </FormGroup>
+
+                  {netboxBothTokenPaths && (
+                    <FormHelperText>
+                      <HelperText>
+                        <HelperTextItem variant="warning">
+                          {NETBOX_BOTH_PATHS_WARNING}
+                        </HelperTextItem>
+                      </HelperText>
+                    </FormHelperText>
+                  )}
+
+                  <ExpandableSection
+                    toggleText={
+                      netboxAdvancedOpen
+                        ? "Hide NetBox advanced options"
+                        : "NetBox advanced options"
+                    }
+                    isExpanded={netboxAdvancedOpen}
+                    onToggle={(_e, expanded) => setNetboxAdvancedOpen(expanded)}
+                  >
+                    <CertificateField
+                      label="NetBox CA certificate (optional)"
+                      description="PEM CA used for pre-Helm TLS probes (wins over CA Secret when both are set)"
+                      value={netboxCaCert}
+                      onChange={(v) =>
+                        setField("osacNetboxCaCert", v.trim() ? v : undefined)
+                      }
+                    />
+
+                    <FormGroup
+                      label="CA Secret name"
+                      fieldId="osac-netbox-ca-secret"
+                    >
+                      <TextInput
+                        id="osac-netbox-ca-secret"
+                        value={netboxCaSecret}
+                        onChange={(_e, val) =>
+                          setField(
+                            "osacNetboxCaSecret",
+                            val.trim() ? val : undefined,
+                          )
+                        }
+                        placeholder="osac-netbox-ca"
+                      />
+                    </FormGroup>
+
+                    <FormGroup fieldId="osac-netbox-allow-http">
+                      <Switch
+                        id="osac-netbox-allow-http"
+                        label="Allow insecure HTTP"
+                        isChecked={netboxAllowInsecureHTTP}
+                        onChange={(_e, checked) =>
+                          setField(
+                            "osacNetboxAllowInsecureHTTP",
+                            checked ? true : undefined,
+                          )
+                        }
+                      />
+                      <FormHelperText>
+                        <HelperText>
+                          <HelperTextItem>
+                            When enabled, http:// URLs are allowed (not
+                            recommended)
+                          </HelperTextItem>
+                        </HelperText>
+                      </FormHelperText>
+                    </FormGroup>
+                  </ExpandableSection>
                 </>
               )}
             </FormSection>

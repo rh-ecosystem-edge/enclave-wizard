@@ -4,6 +4,7 @@ package schema
 // PluginConfigTypes maps plugin names to constructors for their config types.
 var PluginConfigTypes = map[string]func() any{
 	"lvms":     func() any { return &LvmsConfig{} },
+	"netbox":   func() any { return &NetboxConfig{} },
 	"odf":      func() any { return &OdfConfig{} },
 	"osac":     func() any { return &OsacConfig{} },
 	"rhbk":     func() any { return &RhbkConfig{} },

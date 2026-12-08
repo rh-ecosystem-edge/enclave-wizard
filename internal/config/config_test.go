@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -616,6 +617,85 @@ func TestWriteAllThenReadAll_OsacMetal3FieldsRoundTrip(t *testing.T) {
 	}
 	if got.Global.OsacMetal3HostClass == nil || *got.Global.OsacMetal3HostClass != hostClass {
 		t.Errorf("OsacMetal3HostClass: want %q, got %v", hostClass, got.Global.OsacMetal3HostClass)
+	}
+}
+
+func TestWriteAllThenReadAll_OsacNetboxFieldsRoundTrip(t *testing.T) {
+	root := t.TempDir()
+	enabled := true
+	allowHTTP := false
+	url := "https://netbox.example.com"
+	ns := "openshift-machine-api"
+	tokenSecret := "osac-netbox-token"
+	tokenKey := "token"
+	tokenValue := "placeholder-netbox-token"
+	caCert := "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----"
+	caSecret := "osac-netbox-ca"
+	profiles := []string{"bmaas"}
+
+	licensePath := "/opt/manifest.zip"
+	want := &models.EnclaveConfig{}
+	want.Global.OsacAapLicenseFile = &licensePath
+	want.Global.OsacProfilesList = profiles
+	want.Global.OsacNetboxEnabled = &enabled
+	want.Global.OsacNetboxUrl = &url
+	want.Global.OsacNetboxBmhNamespace = &ns
+	want.Global.OsacNetboxTokenSecret = &tokenSecret
+	want.Global.OsacNetboxTokenSecretKey = &tokenKey
+	want.Global.OsacNetboxTokenValue = &tokenValue
+	want.Global.OsacNetboxCaCert = &caCert
+	want.Global.OsacNetboxCaSecret = &caSecret
+	want.Global.OsacNetboxAllowInsecureHTTP = &allowHTTP
+
+	if err := NewWriter(root).WriteAll(want); err != nil {
+		t.Fatalf("WriteAll: %v", err)
+	}
+
+	raw, err := os.ReadFile(filepath.Join(root, "config", "plugins", "osac.yaml"))
+	if err != nil {
+		t.Fatalf("read osac.yaml: %v", err)
+	}
+	for _, key := range []string{
+		"osacNetboxEnabled",
+		"osacNetboxUrl",
+		"osacNetboxBmhNamespace",
+		"osacNetboxTokenSecret",
+		"osacNetboxTokenSecretKey",
+		"osacNetboxTokenValue",
+		"osacNetboxCaCert",
+		"osacNetboxCaSecret",
+		"osacNetboxAllowInsecureHTTP",
+	} {
+		if !bytes.Contains(raw, []byte(key)) {
+			t.Errorf("osac.yaml missing key %q; content:\n%s", key, raw)
+		}
+	}
+	if bytes.Contains(raw, []byte("osacNetboxHostClass")) {
+		t.Errorf("osac.yaml must not contain osacNetboxHostClass")
+	}
+
+	got, err := NewReader(root).ReadAll()
+	if err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+
+	if got.Global.OsacNetboxEnabled == nil || !*got.Global.OsacNetboxEnabled {
+		t.Errorf("OsacNetboxEnabled: want true, got %v", got.Global.OsacNetboxEnabled)
+	}
+	if got.Global.OsacNetboxUrl == nil || *got.Global.OsacNetboxUrl != url {
+		t.Errorf("OsacNetboxUrl: want %q, got %v", url, got.Global.OsacNetboxUrl)
+	}
+	if got.Global.OsacNetboxBmhNamespace == nil || *got.Global.OsacNetboxBmhNamespace != ns {
+		t.Errorf("OsacNetboxBmhNamespace: want %q, got %v", ns, got.Global.OsacNetboxBmhNamespace)
+	}
+	if got.Global.OsacNetboxTokenValue == nil || *got.Global.OsacNetboxTokenValue != tokenValue {
+		t.Errorf("OsacNetboxTokenValue: want %q, got %v", tokenValue, got.Global.OsacNetboxTokenValue)
+	}
+	if got.Global.OsacNetboxCaCert == nil || *got.Global.OsacNetboxCaCert != caCert {
+		t.Errorf("OsacNetboxCaCert: want %q, got %v", caCert, got.Global.OsacNetboxCaCert)
+	}
+	if got.Global.OsacNetboxAllowInsecureHTTP == nil || *got.Global.OsacNetboxAllowInsecureHTTP != allowHTTP {
+		t.Errorf("OsacNetboxAllowInsecureHTTP: want %v, got %v", allowHTTP, got.Global.OsacNetboxAllowInsecureHTTP)
 	}
 }
 

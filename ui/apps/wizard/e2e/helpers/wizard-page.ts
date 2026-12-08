@@ -57,6 +57,19 @@ export interface OsacNetrisConfig {
   tenantName: string;
 }
 
+export type InventoryBackend = "none" | "bcm" | "metal3" | "netbox";
+
+export interface OsacNetboxConfig {
+  url: string;
+  bmhNamespace: string;
+  tokenValue?: string;
+  tokenSecret?: string;
+  tokenSecretKey?: string;
+  caCert?: string;
+  caSecret?: string;
+  allowInsecureHTTP?: boolean;
+}
+
 export interface OsacConfig {
   aapLicenseFilePath?: string;
   aapLicenseFilename?: string;
@@ -67,6 +80,9 @@ export interface OsacConfig {
   rhbkDbSize?: string;
   /** When set, selects Netris fabric manager and fills connection fields. */
   netris?: OsacNetrisConfig;
+  /** BMaaS inventory backend (visible when BMaaS flavor is selected). */
+  inventoryBackend?: InventoryBackend;
+  netbox?: OsacNetboxConfig;
 }
 
 export interface CaasConfig {
@@ -315,6 +331,76 @@ export class WizardPage {
         "#osac-netris-tenant-name",
         config.netris.tenantName,
       );
+    }
+
+    if (config.inventoryBackend) {
+      await this.selectInventoryBackend(config.inventoryBackend);
+    }
+    if (config.netbox) {
+      await this.fillNetbox(config.netbox);
+    }
+  }
+
+  /** Select BMaaS inventory backend radio (BCM | Metal3 | NetBox | None). */
+  async selectInventoryBackend(backend: InventoryBackend) {
+    const ids: Record<InventoryBackend, string> = {
+      bcm: "#osac-inventory-bcm",
+      metal3: "#osac-inventory-metal3",
+      netbox: "#osac-inventory-netbox",
+      none: "#osac-inventory-none",
+    };
+    await this.page.locator(ids[backend]).click();
+  }
+
+  async fillNetbox(config: OsacNetboxConfig) {
+    await this.page.fill("#osac-netbox-url", config.url);
+    await this.page.fill("#osac-netbox-bmh-namespace", config.bmhNamespace);
+
+    if (config.tokenValue != null) {
+      await this.page.fill("#osac-netbox-token-value", config.tokenValue);
+    }
+    if (config.tokenSecret != null) {
+      await this.page.fill("#osac-netbox-token-secret", config.tokenSecret);
+    }
+    if (config.tokenSecretKey != null) {
+      await this.page.fill(
+        "#osac-netbox-token-secret-key",
+        config.tokenSecretKey,
+      );
+    }
+
+    const needsAdvanced =
+      config.caCert != null ||
+      config.caSecret != null ||
+      config.allowInsecureHTTP === true;
+    if (needsAdvanced) {
+      const advancedToggle = this.page.getByText("NetBox advanced options", {
+        exact: true,
+      });
+      if (await advancedToggle.isVisible().catch(() => false)) {
+        await advancedToggle.click();
+      }
+      if (config.caCert != null) {
+        // CertificateField uses a textarea; prefer role/label if id differs
+        const ca = this.page.getByLabel(/NetBox CA certificate/i);
+        if (await ca.isVisible().catch(() => false)) {
+          await ca.fill(config.caCert);
+        } else {
+          await this.page.locator("textarea").last().fill(config.caCert);
+        }
+      }
+      if (config.caSecret != null) {
+        await this.page.fill("#osac-netbox-ca-secret", config.caSecret);
+      }
+      if (config.allowInsecureHTTP === true) {
+        const allow = this.page.locator("#osac-netbox-allow-http");
+        if (!(await allow.isChecked())) {
+          // PF Switch: the toggle span intercepts clicks on the input.
+          await this.page
+            .locator('label[for="osac-netbox-allow-http"]')
+            .click();
+        }
+      }
     }
   }
 

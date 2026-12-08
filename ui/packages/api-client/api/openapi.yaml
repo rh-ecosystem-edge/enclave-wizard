@@ -694,6 +694,41 @@ components:
           description: Namespace where BareMetalHost CRs are located
           minLength: 1
           type: string
+        osacNetboxAllowInsecureHTTP:
+          description: Allow NetBox endpoint URLs that use HTTP (maps to bmf.netbox.allowInsecureHTTP; default false)
+          type: boolean
+        osacNetboxBmhNamespace:
+          description: Namespace containing Metal3 BareMetalHosts and BMC credential Secrets
+          minLength: 1
+          type: string
+        osacNetboxCaCert:
+          description: Optional PEM CA certificate for the NetBox endpoint
+          minLength: 1
+          type: string
+        osacNetboxCaSecret:
+          description: "Optional Secret name for the NetBox CA certificate (default: osac-netbox-ca)"
+          minLength: 1
+          type: string
+        osacNetboxEnabled:
+          description: Enable NetBox inventory backend for bare metal fulfillment
+          type: boolean
+        osacNetboxTokenSecret:
+          description: "Name of the NetBox API token Secret (default: osac-netbox-token)"
+          minLength: 1
+          type: string
+        osacNetboxTokenSecretKey:
+          description: "Key within the NetBox token Secret that holds the API token (default: token)"
+          minLength: 1
+          pattern: ^[A-Za-z0-9._-]+$
+          type: string
+        osacNetboxTokenValue:
+          description: Optional plaintext NetBox API token (maps to bmf.netbox.tokenValue)
+          minLength: 1
+          type: string
+        osacNetboxUrl:
+          description: NetBox API endpoint URL (maps to bmf.netbox.url). Must use https:// unless osacNetboxAllowInsecureHTTP is true.
+          minLength: 1
+          type: string
         osacNetworking:
           $ref: "#/components/schemas/OsacNetworkingConfig"
           description: High-level networking profile passed through to Helm global.networking
@@ -1251,6 +1286,41 @@ components:
           type: string
         osacMetal3Namespace:
           description: Namespace where BareMetalHost CRs are located
+          minLength: 1
+          type: string
+        osacNetboxAllowInsecureHTTP:
+          description: Allow NetBox endpoint URLs that use HTTP (maps to bmf.netbox.allowInsecureHTTP; default false)
+          type: boolean
+        osacNetboxBmhNamespace:
+          description: Namespace containing Metal3 BareMetalHosts and BMC credential Secrets
+          minLength: 1
+          type: string
+        osacNetboxCaCert:
+          description: Optional PEM CA certificate for the NetBox endpoint
+          minLength: 1
+          type: string
+        osacNetboxCaSecret:
+          description: "Optional Secret name for the NetBox CA certificate (default: osac-netbox-ca)"
+          minLength: 1
+          type: string
+        osacNetboxEnabled:
+          description: Enable NetBox inventory backend for bare metal fulfillment
+          type: boolean
+        osacNetboxTokenSecret:
+          description: "Name of the NetBox API token Secret (default: osac-netbox-token)"
+          minLength: 1
+          type: string
+        osacNetboxTokenSecretKey:
+          description: "Key within the NetBox token Secret that holds the API token (default: token)"
+          minLength: 1
+          pattern: ^[A-Za-z0-9._-]+$
+          type: string
+        osacNetboxTokenValue:
+          description: Optional plaintext NetBox API token (maps to bmf.netbox.tokenValue)
+          minLength: 1
+          type: string
+        osacNetboxUrl:
+          description: NetBox API endpoint URL (maps to bmf.netbox.url). Must use https:// unless osacNetboxAllowInsecureHTTP is true.
           minLength: 1
           type: string
         osacNetworking:

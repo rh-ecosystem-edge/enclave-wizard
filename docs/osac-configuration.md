@@ -53,10 +53,38 @@ controllers. Example: `["caas", "vmaas"]` covers CaaS + VMaaS without a
 | `osacBYODatabase` | bool | No | `false` | Use external PostgreSQL instead of built-in dev postgres |
 | `osacDatabaseUrl` | string | No | — | PostgreSQL connection URL (used when `osacBYODatabase=true`) |
 | `osacNetworking` | object | No | — | Networking profile passed through to Helm `global.networking` (see below) |
+| `osacBcmEnabled` | bool | No | — | Enable NVIDIA BCM inventory (mutually exclusive with Metal3 / NetBox) |
+| `osacMetal3Enabled` | bool | No | — | Enable Metal3 BareMetalHost inventory (mutually exclusive) |
+| `osacNetboxEnabled` | bool | No | — | Enable NetBox BMaaS inventory (mutually exclusive with BCM / Metal3) |
+| `osacNetboxUrl` | string | when NetBox on | — | NetBox API base URL; must match case-insensitive `^https://` unless `osacNetboxAllowInsecureHTTP` (then `http://` and `https://` are OK) |
+| `osacNetboxBmhNamespace` | string | when NetBox on | — | Namespace for BareMetalHosts / BMC credential Secrets |
+| `osacNetboxTokenValue` | string | No | — | Plaintext API token (Path C; Wizard Review redacts as `***`) |
+| `osacNetboxTokenSecret` | string | No | chart default `osac-netbox-token` | Existing or target Secret name (Path B) |
+| `osacNetboxTokenSecretKey` | string | No | chart default `token` | Key inside the token Secret (`^[A-Za-z0-9._-]+$`) |
+| `osacNetboxCaCert` | string | No | — | Optional PEM CA (wins over CA Secret for pre-Helm TLS probe) |
+| `osacNetboxCaSecret` | string | No | chart default `osac-netbox-ca` | Optional Secret name holding the NetBox CA |
+| `osacNetboxAllowInsecureHTTP` | bool | No | `false` | Allow `http://` NetBox URLs |
 
 \* Schema requires `osacAapLicenseFile` only. The Wizard always writes
-`osacProfilesList` from the selected flavors. BCM / Metal3 inventory backends
-require `bmaas` in the list (Enclave schema constraint).
+`osacProfilesList` from the selected flavors. BCM / Metal3 / NetBox inventory
+backends require `bmaas` in the list (Enclave schema constraint). At most one
+of `osacBcmEnabled`, `osacMetal3Enabled`, or `osacNetboxEnabled` may be true.
+
+#### NetBox token paths (Paths A / B / C)
+
+When `osacNetboxEnabled: true`, token handling at deploy time depends on what
+the Wizard wrote:
+
+| Path | Wizard fields | Deploy behavior |
+|---|---|---|
+| **A** | Token value and Secret name/key omitted | Enclave may generate `osac-netbox-token` (needs Enclave-managed NetBox + superuser Secret) |
+| **B** | Secret name/key set (or omitted → chart defaults); no `osacNetboxTokenValue` | Use / probe existing Secret; generation only if missing and generation is possible |
+| **C** | `osacNetboxTokenValue` set | Skip API generation; chart create-on-missing uses the plaintext value |
+
+There is no Wizard hard XOR between Path B and Path C. Prefer one path; if both
+are set, Enclave still skips generation because `tokenValue` is non-empty.
+
+There is **no** `osacNetboxHostClass` field (upstream hardcodes `metal3`).
 
 ### Networking (`osacNetworking`)
 
@@ -246,8 +274,31 @@ osacProfilesList:
   - bmaas
 ```
 
-Deploys bare metal fulfillment for hardware lifecycle management. Optional BCM or
-Metal3 inventory backends require `bmaas` in `osacProfilesList`.
+Deploys bare metal fulfillment for hardware lifecycle management. Optional BCM,
+Metal3, or NetBox inventory backends require `bmaas` in `osacProfilesList`
+(exactly one backend enabled).
+
+Example with NetBox (Path C plaintext token — Landing Zone file is sensitive):
+
+```yaml
+# config/plugins/osac.yaml
+osacAapLicenseFile: /path/to/manifest.zip
+osacProfilesList:
+  - bmaas
+osacNetboxEnabled: true
+osacNetboxUrl: https://netbox.example.com
+osacNetboxBmhNamespace: openshift-machine-api
+osacNetboxTokenValue: "<token>"
+# Path B alternative (omit tokenValue):
+# osacNetboxTokenSecret: osac-netbox-token
+# osacNetboxTokenSecretKey: token
+# Optional advanced:
+# osacNetboxCaCert: |
+#   -----BEGIN CERTIFICATE-----
+#   ...
+# osacNetboxCaSecret: osac-netbox-ca
+# osacNetboxAllowInsecureHTTP: false
+```
 
 ### Full stack (CaaS + VMaaS + BMaaS)
 
