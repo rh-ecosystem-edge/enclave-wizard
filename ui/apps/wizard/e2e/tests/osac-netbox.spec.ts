@@ -111,10 +111,33 @@ test.describe("OSAC-7716 NetBox inventory", () => {
     expect(osacYaml).toContain("osacNetboxUrl: https://netbox.example.com");
     expect(osacYaml).toContain("osacNetboxBmhNamespace: openshift-machine-api");
     expect(osacYaml).toMatch(/osacProfilesList:[\s\S]*- bmaas/);
-    // Path C sets tokenValue; Secret/CA optional keys may be omitted when empty
+    // Paste path sets tokenValue; Secret keys omitted when cleared by XOR
     expect(osacYaml).toMatch(/osacNetboxTokenValue:\s*['"]?\*\*\*['"]?/);
+    expect(osacYaml).not.toContain("osacNetboxTokenSecret");
     expect(osacYaml).not.toContain(NETBOX_TOKEN);
     expect(osacYaml).not.toContain("osacNetboxHostClass");
+  });
+
+  test("Secret path writes name/key and omits tokenValue", async ({ page }) => {
+    const wizard = new WizardPage(page);
+    await reachOsacStep(wizard, page);
+
+    await wizard.fillOsac({
+      inventoryBackend: "netbox",
+      netbox: {
+        url: "https://netbox.example.com",
+        bmhNamespace: "openshift-machine-api",
+        tokenSecret: "my-netbox-token",
+        tokenSecretKey: "api-token",
+      },
+    });
+    await wizard.clickNext();
+
+    const osacYaml = await wizard.getYamlContent("plugins/osac.yaml");
+    expect(osacYaml).toContain("osacNetboxEnabled: true");
+    expect(osacYaml).toContain("osacNetboxTokenSecret: my-netbox-token");
+    expect(osacYaml).toContain("osacNetboxTokenSecretKey: api-token");
+    expect(osacYaml).not.toContain("osacNetboxTokenValue");
   });
 
   test("switching away from NetBox clears NetBox payload keys", async ({
@@ -194,7 +217,7 @@ test.describe("OSAC-7716 NetBox inventory", () => {
     expect(osacYaml).toContain("osacNetboxAllowInsecureHTTP: true");
   });
 
-  test("Path C: Review shows *** while Write persists raw token", async ({
+  test("Paste path: Review shows *** while Write persists raw token", async ({
     page,
     request,
     context,

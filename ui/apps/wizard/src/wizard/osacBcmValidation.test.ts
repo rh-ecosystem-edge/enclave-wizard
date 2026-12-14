@@ -128,7 +128,7 @@ describe("validateOsacNetboxFields", () => {
     );
   });
 
-  it("allows Path B and Path C both set (no XOR)", () => {
+  it("rejects plaintext token and Secret name/key together (XOR)", () => {
     const errors = validateOsacNetboxFields(
       {
         ...baseNetbox,
@@ -137,6 +137,33 @@ describe("validateOsacNetboxFields", () => {
         osacNetboxTokenValue: "plaintext-token",
         osacNetboxTokenSecret: "osac-netbox-token",
         osacNetboxTokenSecretKey: "token",
+      },
+      true,
+    );
+    expect(errors.map((e) => e.path)).toContain("global.osacNetboxTokenValue");
+  });
+
+  it("allows Secret path with name/key and no plaintext token", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenSecret: "osac-netbox-token",
+        osacNetboxTokenSecretKey: "token",
+      },
+      true,
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("allows paste path with plaintext token only", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenValue: "plaintext-token",
       },
       true,
     );

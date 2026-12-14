@@ -108,6 +108,14 @@ export function validateOsacNetboxFields(
     }
   }
 
+  const tokenValue =
+    typeof globalData.osacNetboxTokenValue === "string"
+      ? globalData.osacNetboxTokenValue.trim()
+      : "";
+  const tokenSecret =
+    typeof globalData.osacNetboxTokenSecret === "string"
+      ? globalData.osacNetboxTokenSecret.trim()
+      : "";
   const tokenSecretKey =
     typeof globalData.osacNetboxTokenSecretKey === "string"
       ? globalData.osacNetboxTokenSecretKey.trim()
@@ -117,6 +125,16 @@ export function validateOsacNetboxFields(
       path: "global.osacNetboxTokenSecretKey",
       label: "NetBox token Secret key",
       message: "Token Secret key must match ^[A-Za-z0-9._-]+$",
+    });
+  }
+
+  // External NetBox only: plaintext token XOR existing Secret name/key.
+  if (tokenValue && (tokenSecret || tokenSecretKey)) {
+    errors.push({
+      path: "global.osacNetboxTokenValue",
+      label: "NetBox API token",
+      message:
+        "Choose either a plaintext API token or an existing Secret name/key, not both",
     });
   }
 

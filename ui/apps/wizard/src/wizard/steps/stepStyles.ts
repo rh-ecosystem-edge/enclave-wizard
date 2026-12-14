@@ -59,10 +59,4 @@ export const stepStyles = {
     gap: 0.5rem;
     margin-bottom: 0.25rem;
   `,
-
-  radioLabelHelp: css`
-    display: inline-block;
-    margin-inline-start: var(--pf-t--global--spacer--xs);
-    vertical-align: middle;
-  `,
 };

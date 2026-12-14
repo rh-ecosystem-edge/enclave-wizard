@@ -57,7 +57,11 @@ export interface OsacNetrisConfig {
   tenantName: string;
 }
 
-export type InventoryBackend = "none" | "bcm" | "metal3" | "netbox";
+export type BareMetalProvisioningProvider =
+  | "none"
+  | "bcm"
+  | "metal3"
+  | "netbox";
 
 export interface OsacNetboxConfig {
   url: string;
@@ -80,8 +84,8 @@ export interface OsacConfig {
   rhbkDbSize?: string;
   /** When set, selects Netris fabric manager and fills connection fields. */
   netris?: OsacNetrisConfig;
-  /** BMaaS inventory backend (visible when BMaaS flavor is selected). */
-  inventoryBackend?: InventoryBackend;
+  /** BMaaS bare-metal provisioning provider (visible when BMaaS flavor is selected). */
+  inventoryBackend?: BareMetalProvisioningProvider;
   netbox?: OsacNetboxConfig;
 }
 
@@ -318,7 +322,7 @@ export class WizardPage {
 
     // Fabric manager (Netris) — always visible on OSAC step
     if (config.netris) {
-      await this.page.locator("#osac-fabric-netris").click();
+      await this.selectFabricManager("netris");
       await this.page.fill(
         "#osac-netris-controller-url",
         config.netris.controllerUrl,
@@ -341,32 +345,37 @@ export class WizardPage {
     }
   }
 
-  /** Select BMaaS inventory backend radio (BCM | Metal3 | NetBox | None). */
-  async selectInventoryBackend(backend: InventoryBackend) {
-    const ids: Record<InventoryBackend, string> = {
-      bcm: "#osac-inventory-bcm",
-      metal3: "#osac-inventory-metal3",
-      netbox: "#osac-inventory-netbox",
-      none: "#osac-inventory-none",
-    };
-    await this.page.locator(ids[backend]).click();
+  /** Select OSAC fabric manager (Netris | None). */
+  async selectFabricManager(manager: "none" | "netris") {
+    await this.page.locator("#osac-fabric-manager").selectOption(manager);
+  }
+
+  /** Select BMaaS bare-metal provisioning provider (BCM | Metal3 | NetBox | None). */
+  async selectInventoryBackend(backend: BareMetalProvisioningProvider) {
+    await this.page
+      .locator("#osac-bare-metal-provider")
+      .selectOption(backend);
   }
 
   async fillNetbox(config: OsacNetboxConfig) {
     await this.page.fill("#osac-netbox-url", config.url);
     await this.page.fill("#osac-netbox-bmh-namespace", config.bmhNamespace);
 
+    // Paste XOR Secret: select the matching radio, then fill visible fields.
     if (config.tokenValue != null) {
+      await this.page.locator("#osac-netbox-token-paste-path").click();
       await this.page.fill("#osac-netbox-token-value", config.tokenValue);
-    }
-    if (config.tokenSecret != null) {
-      await this.page.fill("#osac-netbox-token-secret", config.tokenSecret);
-    }
-    if (config.tokenSecretKey != null) {
-      await this.page.fill(
-        "#osac-netbox-token-secret-key",
-        config.tokenSecretKey,
-      );
+    } else {
+      await this.page.locator("#osac-netbox-token-secret-path").click();
+      if (config.tokenSecret != null) {
+        await this.page.fill("#osac-netbox-token-secret", config.tokenSecret);
+      }
+      if (config.tokenSecretKey != null) {
+        await this.page.fill(
+          "#osac-netbox-token-secret-key",
+          config.tokenSecretKey,
+        );
+      }
     }
 
     const needsAdvanced =
