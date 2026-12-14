@@ -9,6 +9,8 @@
 | golangci-lint | v2.13.2 | Same pin as PR CI; install with `make lint-install` |
 | Podman (or Docker) | latest | Used for UI builds, RPM packaging, and container-based cross-compilation |
 | make | any | GNU Make |
+| ansible-runner | 2.4.3+ | Required for `internal/runner` Go tests. Without it, those tests skip. Example: `uv tool install ansible-runner` |
+| ansible-core | 2.21.7+ | Provides `ansible-playbook`. ansible-runner needs it on PATH or playbook runs fail with exit 127. Example: `uv tool install ansible-core` |
 
 ### Git hooks and commit template
 
@@ -128,6 +130,8 @@ make test
 # or
 go test ./...
 ```
+
+`internal/runner` integration tests need both `ansible-runner` and `ansible-playbook` (from ansible-core) on PATH. If `ansible-runner` is missing, those tests skip. If only `ansible-playbook` is missing, they fail with exit status 127.
 
 ### Go lint
 
