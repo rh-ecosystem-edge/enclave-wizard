@@ -184,7 +184,8 @@ WIZARD_DEV_FLAGS := --no-auth --enclave-dir enclave-mock \
 
 ensure-dev-certs:
 	@mkdir -p hack/tls
-	@if [ ! -f $(WIZARD_TLS_CERT) ]; then \
+	@if [ ! -f $(WIZARD_TLS_CERT) ] || [ ! -f $(WIZARD_TLS_KEY) ] || \
+	! openssl x509 -in $(WIZARD_TLS_CERT) -noout -checkend 0 >/dev/null 2>&1; then \
 		$(GO) run . generate-cert --cert $(WIZARD_TLS_CERT) --key $(WIZARD_TLS_KEY); \
 	fi
 
