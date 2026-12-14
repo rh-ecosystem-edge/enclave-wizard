@@ -1,19 +1,41 @@
-export const BCM_PRODUCT_DOC =
-  "https://docs.nvidia.com/base-command-manager/base-command-manager-user-guide/latest/overview.html";
 export const METAL3_DOC =
   "https://github.com/metal3-io/bare-metal-operator/blob/main/README.md";
-export const NETBOX_DOC = "https://netboxlabs.com/docs/netbox/en/stable/";
 
 export const BARE_METAL_PROVISIONING_INTRO =
   "Connect an external inventory source so bare metal as a service can discover servers and provision them. Only one source can be enabled at a time.";
 
-export type NetboxTokenPath = "secret" | "paste";
+export type NetboxTokenSource = "secret" | "plaintext";
 
 export const NETBOX_TOKEN_SECRET_HELPER =
   "Create the Kubernetes Secret in the OSAC release namespace before deploy. Empty name/key use chart defaults (osac-netbox-token / token).";
 
-export const NETBOX_TOKEN_PASTE_HELPER =
+export const NETBOX_TOKEN_PLAINTEXT_HELPER =
   "Saved as plain text on the Landing Zone.";
+
+export type NetboxTokenSourceOption = {
+  value: NetboxTokenSource;
+  label: string;
+  description: string;
+};
+
+export const NETBOX_TOKEN_SOURCE_OPTIONS: NetboxTokenSourceOption[] = [
+  {
+    value: "secret",
+    label: "Existing Secret (Recommended)",
+    description: NETBOX_TOKEN_SECRET_HELPER,
+  },
+  {
+    value: "plaintext",
+    label: "Plaintext token",
+    description: NETBOX_TOKEN_PLAINTEXT_HELPER,
+  },
+];
+
+export function isNetboxTokenSource(
+  value: string,
+): value is NetboxTokenSource {
+  return value === "secret" || value === "plaintext";
+}
 
 /** Payload keys cleared when leaving NetBox (field-clear contract). */
 export const NETBOX_PAYLOAD_FIELDS = [
@@ -67,13 +89,11 @@ export const BARE_METAL_PROVISIONING_PROVIDERS: BareMetalProvisioningProviderOpt
       value: "bcm",
       label: "NVIDIA Base Command Manager (BCM)",
       description: "BCM head node API with client certificate authentication",
-      docUrl: BCM_PRODUCT_DOC,
     },
     {
       value: "netbox",
       label: "NetBox",
       description: "NetBox DCIM inventory for bare metal as a service",
-      docUrl: NETBOX_DOC,
     },
     {
       value: "none",

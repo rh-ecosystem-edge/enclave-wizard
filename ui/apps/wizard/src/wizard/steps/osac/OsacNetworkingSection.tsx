@@ -2,17 +2,17 @@ import {
   Content,
   Flex,
   FormGroup,
-  FormHelperText,
   FormSection,
-  FormSelect,
-  FormSelectOption,
-  HelperText,
-  HelperTextItem,
+  MenuToggle,
+  type MenuToggleElement,
+  Select,
+  SelectList,
+  SelectOption,
 } from "@patternfly/react-core";
 import { css as pfCss } from "@patternfly/react-styles";
 import formStyles from "@patternfly/react-styles/css/components/Form/form.mjs";
 import type React from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { normalizeOsacNetworkingIfNeeded } from "../../osacNetworkingValidation.ts";
 import { stepStyles } from "../stepStyles.ts";
 import { OsacNetrisProviderFields } from "./OsacNetrisProviderFields.tsx";
@@ -45,6 +45,7 @@ function FabricManagerFields({
 export const OsacNetworkingSection: React.FC = () => {
   const { globalData, netrisSelected, setNetworking, setFabricManager } =
     useOsacNetworking();
+  const [fabricManagerOpen, setFabricManagerOpen] = useState(false);
 
   useEffect(() => {
     const normalized = normalizeOsacNetworkingIfNeeded({
@@ -56,9 +57,9 @@ export const OsacNetworkingSection: React.FC = () => {
   }, [globalData.osacNetworking, setNetworking]);
 
   const fabricManager = getOsacFabricManager(netrisSelected);
-  const selectedOption = OSAC_FABRIC_MANAGERS.find(
-    (option) => option.value === fabricManager,
-  )!;
+  const selectedOption =
+    OSAC_FABRIC_MANAGERS.find((option) => option.value === fabricManager) ??
+    OSAC_FABRIC_MANAGERS[0];
 
   return (
     <FormSection aria-labelledby="osac-networking-title">
@@ -74,29 +75,43 @@ export const OsacNetworkingSection: React.FC = () => {
         </Content>
       </Flex>
       <FormGroup label="Fabric manager" fieldId="osac-fabric-manager">
-        <FormSelect
-          id="osac-fabric-manager"
-          aria-label="Fabric manager"
-          value={fabricManager}
-          onChange={(_e, value) => {
-            if (isOsacFabricManager(value)) {
+        <Select
+          id="osac-fabric-manager-select"
+          isOpen={fabricManagerOpen}
+          selected={fabricManager}
+          onSelect={(_e, value) => {
+            if (typeof value === "string" && isOsacFabricManager(value)) {
               setFabricManager(value);
             }
+            setFabricManagerOpen(false);
           }}
+          onOpenChange={setFabricManagerOpen}
+          toggle={(toggleRef: React.Ref<MenuToggleElement>) => (
+            <MenuToggle
+              ref={toggleRef}
+              id="osac-fabric-manager"
+              aria-label="Fabric manager"
+              onClick={() => setFabricManagerOpen((open) => !open)}
+              isExpanded={fabricManagerOpen}
+              isFullWidth
+            >
+              {selectedOption.label}
+            </MenuToggle>
+          )}
         >
-          {OSAC_FABRIC_MANAGERS.map((option) => (
-            <FormSelectOption
-              key={option.value}
-              value={option.value}
-              label={option.label}
-            />
-          ))}
-        </FormSelect>
-        <FormHelperText>
-          <HelperText>
-            <HelperTextItem>{selectedOption.description}</HelperTextItem>
-          </HelperText>
-        </FormHelperText>
+          <SelectList>
+            {OSAC_FABRIC_MANAGERS.map((option) => (
+              <SelectOption
+                key={option.value}
+                value={option.value}
+                description={option.description}
+                isSelected={fabricManager === option.value}
+              >
+                {option.label}
+              </SelectOption>
+            ))}
+          </SelectList>
+        </Select>
       </FormGroup>
 
       <FabricManagerFields fabricManager={fabricManager} />

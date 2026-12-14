@@ -111,7 +111,7 @@ test.describe("OSAC-7716 NetBox inventory", () => {
     expect(osacYaml).toContain("osacNetboxUrl: https://netbox.example.com");
     expect(osacYaml).toContain("osacNetboxBmhNamespace: openshift-machine-api");
     expect(osacYaml).toMatch(/osacProfilesList:[\s\S]*- bmaas/);
-    // Paste path sets tokenValue; Secret keys omitted when cleared by XOR
+    // Plaintext source sets tokenValue; Secret keys omitted when cleared by XOR
     expect(osacYaml).toMatch(/osacNetboxTokenValue:\s*['"]?\*\*\*['"]?/);
     expect(osacYaml).not.toContain("osacNetboxTokenSecret");
     expect(osacYaml).not.toContain(NETBOX_TOKEN);
@@ -217,7 +217,7 @@ test.describe("OSAC-7716 NetBox inventory", () => {
     expect(osacYaml).toContain("osacNetboxAllowInsecureHTTP: true");
   });
 
-  test("Paste path: Review shows *** while Write persists raw token", async ({
+  test("Plaintext source: Review shows *** while Write persists raw token", async ({
     page,
     request,
     context,

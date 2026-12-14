@@ -157,7 +157,7 @@ describe("validateOsacNetboxFields", () => {
     expect(errors).toEqual([]);
   });
 
-  it("allows paste path with plaintext token only", () => {
+  it("allows plaintext token source with token value only", () => {
     const errors = validateOsacNetboxFields(
       {
         ...baseNetbox,

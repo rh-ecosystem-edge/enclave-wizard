@@ -1,11 +1,14 @@
 import {
   ExpandableSection,
-  Flex,
   FormGroup,
   FormHelperText,
   HelperText,
   HelperTextItem,
-  Radio,
+  MenuToggle,
+  type MenuToggleElement,
+  Select,
+  SelectList,
+  SelectOption,
   Switch,
   TextInput,
 } from "@patternfly/react-core";
@@ -13,9 +16,9 @@ import type React from "react";
 import { useCallback, useState } from "react";
 import { CertificateField } from "../../components/CertificateField.tsx";
 import {
-  NETBOX_TOKEN_PASTE_HELPER,
-  NETBOX_TOKEN_SECRET_HELPER,
-  type NetboxTokenPath,
+  isNetboxTokenSource,
+  NETBOX_TOKEN_SOURCE_OPTIONS,
+  type NetboxTokenSource,
 } from "./bareMetalProvisioning.ts";
 import { useOsacGlobal } from "./useOsacGlobal.ts";
 
@@ -35,14 +38,20 @@ export const OsacNetboxProviderFields: React.FC = () => {
     (globalData.osacNetboxAllowInsecureHTTP as boolean) ?? false;
 
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [tokenPath, setTokenPath] = useState<NetboxTokenPath>(() =>
-    netboxTokenValue.trim() ? "paste" : "secret",
+  const [tokenSourceOpen, setTokenSourceOpen] = useState(false);
+  const [tokenSource, setTokenSource] = useState<NetboxTokenSource>(() =>
+    netboxTokenValue.trim() ? "plaintext" : "secret",
   );
 
-  const setTokenPathChoice = useCallback(
-    (path: NetboxTokenPath) => {
-      setTokenPath(path);
-      if (path === "paste") {
+  const selectedTokenSourceOption =
+    NETBOX_TOKEN_SOURCE_OPTIONS.find(
+      (option) => option.value === tokenSource,
+    ) ?? NETBOX_TOKEN_SOURCE_OPTIONS[0];
+
+  const setTokenSourceChoice = useCallback(
+    (source: NetboxTokenSource) => {
+      setTokenSource(source);
+      if (source === "plaintext") {
         setField("osacNetboxTokenSecret", undefined);
         setField("osacNetboxTokenSecretKey", undefined);
       } else {
@@ -61,14 +70,13 @@ export const OsacNetboxProviderFields: React.FC = () => {
   const netboxNsError = showValidation && !netboxBmhNamespace.trim();
   const netboxTokenKeyError =
     showValidation &&
-    tokenPath === "secret" &&
+    tokenSource === "secret" &&
     !!netboxTokenSecretKey.trim() &&
     !/^[A-Za-z0-9._-]+$/.test(netboxTokenSecretKey.trim());
   const netboxTokenValueError =
-    showValidation && tokenPath === "paste" && !netboxTokenValue.trim();
-  const netboxBothTokenPaths =
-    !!netboxTokenValue.trim() &&
-    (!!netboxTokenSecret.trim() || !!netboxTokenSecretKey.trim());
+    showValidation &&
+    tokenSource === "plaintext" &&
+    !netboxTokenValue.trim();
 
   return (
     <>
@@ -83,9 +91,7 @@ export const OsacNetboxProviderFields: React.FC = () => {
         <FormHelperText>
           <HelperText>
             <HelperTextItem>
-              External NetBox base URL. Wizard expects https:// unless allow
-              insecure HTTP is enabled (chart / installer own final scheme
-              policy)
+              External NetBox base URL. Wizard expects https:// unless allowInsecureHTTP is enabled.
             </HelperTextItem>
           </HelperText>
         </FormHelperText>
@@ -107,33 +113,48 @@ export const OsacNetboxProviderFields: React.FC = () => {
 
       <FormGroup
         label="API token source"
-        fieldId="osac-netbox-token-path"
-        isRequired
+        fieldId="osac-netbox-token-source"
       >
-        <Flex
-          direction={{ default: "column" }}
-          spaceItems={{ default: "spaceItemsSm" }}
+        <Select
+          id="osac-netbox-token-source-select"
+          isOpen={tokenSourceOpen}
+          selected={tokenSource}
+          onSelect={(_e, value) => {
+            if (typeof value === "string" && isNetboxTokenSource(value)) {
+              setTokenSourceChoice(value);
+            }
+            setTokenSourceOpen(false);
+          }}
+          onOpenChange={setTokenSourceOpen}
+          toggle={(toggleRef: React.Ref<MenuToggleElement>) => (
+            <MenuToggle
+              ref={toggleRef}
+              id="osac-netbox-token-source"
+              aria-label="API token source"
+              onClick={() => setTokenSourceOpen((open) => !open)}
+              isExpanded={tokenSourceOpen}
+              isFullWidth
+            >
+              {selectedTokenSourceOption.label}
+            </MenuToggle>
+          )}
         >
-          <Radio
-            id="osac-netbox-token-secret-path"
-            name="osac-netbox-token-path"
-            label="Existing Secret (Recommended)"
-            description="Reference a Secret you created in the OSAC release namespace"
-            isChecked={tokenPath === "secret"}
-            onChange={() => setTokenPathChoice("secret")}
-          />
-          <Radio
-            id="osac-netbox-token-paste-path"
-            name="osac-netbox-token-path"
-            label="Paste token"
-            description="Store a plaintext token on the Landing Zone"
-            isChecked={tokenPath === "paste"}
-            onChange={() => setTokenPathChoice("paste")}
-          />
-        </Flex>
+          <SelectList>
+            {NETBOX_TOKEN_SOURCE_OPTIONS.map((option) => (
+              <SelectOption
+                key={option.value}
+                value={option.value}
+                description={option.description}
+                isSelected={tokenSource === option.value}
+              >
+                {option.label}
+              </SelectOption>
+            ))}
+          </SelectList>
+        </Select>
       </FormGroup>
 
-      {tokenPath === "secret" && (
+      {tokenSource === "secret" ? (
         <>
           <FormGroup
             label="Token Secret name"
@@ -150,11 +171,6 @@ export const OsacNetboxProviderFields: React.FC = () => {
               }
               placeholder="osac-netbox-token"
             />
-            <FormHelperText>
-              <HelperText>
-                <HelperTextItem>{NETBOX_TOKEN_SECRET_HELPER}</HelperTextItem>
-              </HelperText>
-            </FormHelperText>
           </FormGroup>
 
           <FormGroup
@@ -184,9 +200,7 @@ export const OsacNetboxProviderFields: React.FC = () => {
             )}
           </FormGroup>
         </>
-      )}
-
-      {tokenPath === "paste" && (
+      ) : (
         <FormGroup
           label="API token"
           isRequired
@@ -200,32 +214,19 @@ export const OsacNetboxProviderFields: React.FC = () => {
             onChange={(_e, val) =>
               setField("osacNetboxTokenValue", val.trim() ? val : undefined)
             }
-            placeholder="Paste token"
+            placeholder="Enter token"
             validated={netboxTokenValueError ? "error" : "default"}
           />
-          <FormHelperText>
-            <HelperText>
-              <HelperTextItem
-                variant={netboxTokenValueError ? "error" : "default"}
-              >
-                {netboxTokenValueError
-                  ? "API token is required when pasting a token"
-                  : NETBOX_TOKEN_PASTE_HELPER}
-              </HelperTextItem>
-            </HelperText>
-          </FormHelperText>
+          {netboxTokenValueError && (
+            <FormHelperText>
+              <HelperText>
+                <HelperTextItem variant="error">
+                  API token is required when using a plaintext token
+                </HelperTextItem>
+              </HelperText>
+            </FormHelperText>
+          )}
         </FormGroup>
-      )}
-
-      {netboxBothTokenPaths && (
-        <FormHelperText>
-          <HelperText>
-            <HelperTextItem variant="error">
-              Choose either a plaintext API token or an existing Secret
-              name/key, not both
-            </HelperTextItem>
-          </HelperText>
-        </FormHelperText>
       )}
 
       <ExpandableSection

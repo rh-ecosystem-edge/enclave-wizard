@@ -347,26 +347,40 @@ export class WizardPage {
 
   /** Select OSAC fabric manager (Netris | None). */
   async selectFabricManager(manager: "none" | "netris") {
-    await this.page.locator("#osac-fabric-manager").selectOption(manager);
+    const label = manager === "netris" ? /Netris/i : /^None\b/i;
+    await this.page.locator("#osac-fabric-manager").click();
+    await this.page.getByRole("option", { name: label }).click();
   }
 
   /** Select BMaaS bare-metal provisioning provider (BCM | Metal3 | NetBox | None). */
   async selectInventoryBackend(backend: BareMetalProvisioningProvider) {
+    const labelByBackend: Record<BareMetalProvisioningProvider, RegExp> = {
+      metal3: /Metal3 \(BareMetalHost\)/i,
+      bcm: /NVIDIA Base Command Manager \(BCM\)/i,
+      netbox: /^NetBox/i,
+      none: /^None\b/i,
+    };
+    await this.page.locator("#osac-bare-metal-provider").click();
     await this.page
-      .locator("#osac-bare-metal-provider")
-      .selectOption(backend);
+      .getByRole("option", { name: labelByBackend[backend] })
+      .click();
   }
 
   async fillNetbox(config: OsacNetboxConfig) {
     await this.page.fill("#osac-netbox-url", config.url);
     await this.page.fill("#osac-netbox-bmh-namespace", config.bmhNamespace);
 
-    // Paste XOR Secret: select the matching radio, then fill visible fields.
+    // Plaintext XOR Secret: open the source select, pick an option, then fill fields.
+    const tokenSourceToggle = this.page.locator("#osac-netbox-token-source");
     if (config.tokenValue != null) {
-      await this.page.locator("#osac-netbox-token-paste-path").click();
+      await tokenSourceToggle.click();
+      await this.page.getByRole("option", { name: /Plaintext token/i }).click();
       await this.page.fill("#osac-netbox-token-value", config.tokenValue);
     } else {
-      await this.page.locator("#osac-netbox-token-secret-path").click();
+      await tokenSourceToggle.click();
+      await this.page
+        .getByRole("option", { name: /Existing Secret/i })
+        .click();
       if (config.tokenSecret != null) {
         await this.page.fill("#osac-netbox-token-secret", config.tokenSecret);
       }

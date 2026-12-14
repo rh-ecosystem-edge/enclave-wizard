@@ -71,7 +71,7 @@ test.describe("OSAC networking default seed", () => {
     await wizard.fillHubCluster(hub);
     await wizard.clickNext();
 
-    await expect(page.locator("#osac-fabric-manager")).toHaveValue("none");
+    await expect(page.locator("#osac-fabric-manager")).toHaveText("None");
 
     await wizard.fillOsac({});
     await wizard.clickNext();
@@ -129,7 +129,7 @@ test.describe("OSAC-7715 Path C — BMaaS only", () => {
     await wizard.fillHubCluster(hub);
     await wizard.clickNext();
 
-    await expect(page.locator("#osac-fabric-manager")).toHaveValue("none");
+    await expect(page.locator("#osac-fabric-manager")).toHaveText("None");
     await wizard.fillOsac({});
     await wizard.clickNext();
 
