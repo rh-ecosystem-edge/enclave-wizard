@@ -122,4 +122,21 @@ describe("buildFinalConfig", () => {
     });
     expect(wire.global.workingDir).toBe("/custom/path");
   });
+
+  it("strips wizard-session osacNetboxTokenSource before write", () => {
+    const wire = buildWireConfig({
+      global: {
+        baseDomain: "test.local",
+        osacNetboxEnabled: true,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenSource: "plaintext",
+        osacNetboxTokenValue: "secret-token",
+      },
+      certificates: {},
+      cloudInfra: { discovery_hosts: [] },
+    });
+    expect(wire.global.osacNetboxTokenValue).toBe("secret-token");
+    expect(wire.global).not.toHaveProperty("osacNetboxTokenSource");
+  });
 });

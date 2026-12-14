@@ -44,6 +44,8 @@ export const NETBOX_PAYLOAD_FIELDS = [
   "osacNetboxTokenValue",
   "osacNetboxTokenSecret",
   "osacNetboxTokenSecretKey",
+  /** Wizard-session only; not in OSAC_PLUGIN_KEYS / schema (stripped on write). */
+  "osacNetboxTokenSource",
   "osacNetboxCaCert",
   "osacNetboxCaSecret",
   "osacNetboxAllowInsecureHTTP",

@@ -39,9 +39,16 @@ export const OsacNetboxProviderFields: React.FC = () => {
 
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [tokenSourceOpen, setTokenSourceOpen] = useState(false);
-  const [tokenSource, setTokenSource] = useState<NetboxTokenSource>(() =>
-    netboxTokenValue.trim() ? "plaintext" : "secret",
-  );
+
+  const storedTokenSource =
+    typeof globalData.osacNetboxTokenSource === "string"
+      ? globalData.osacNetboxTokenSource
+      : "";
+  const tokenSource: NetboxTokenSource = isNetboxTokenSource(storedTokenSource)
+    ? storedTokenSource
+    : netboxTokenValue.trim()
+      ? "plaintext"
+      : "secret";
 
   const selectedTokenSourceOption =
     NETBOX_TOKEN_SOURCE_OPTIONS.find(
@@ -50,7 +57,7 @@ export const OsacNetboxProviderFields: React.FC = () => {
 
   const setTokenSourceChoice = useCallback(
     (source: NetboxTokenSource) => {
-      setTokenSource(source);
+      setField("osacNetboxTokenSource", source);
       if (source === "plaintext") {
         setField("osacNetboxTokenSecret", undefined);
         setField("osacNetboxTokenSecretKey", undefined);

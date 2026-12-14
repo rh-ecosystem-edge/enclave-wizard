@@ -120,11 +120,27 @@ export function validateOsacNetboxFields(
     typeof globalData.osacNetboxTokenSecretKey === "string"
       ? globalData.osacNetboxTokenSecretKey.trim()
       : "";
+  // Wizard-session only (stripped before write). Secret path may omit name/key
+  // and use chart defaults; plaintext path must supply a token.
+  const tokenSource =
+    globalData.osacNetboxTokenSource === "plaintext" ||
+    globalData.osacNetboxTokenSource === "secret"
+      ? globalData.osacNetboxTokenSource
+      : undefined;
+
   if (tokenSecretKey && !NETBOX_TOKEN_SECRET_KEY_PATTERN.test(tokenSecretKey)) {
     errors.push({
       path: "global.osacNetboxTokenSecretKey",
       label: "NetBox token Secret key",
       message: "Token Secret key must match ^[A-Za-z0-9._-]+$",
+    });
+  }
+
+  if (tokenSource === "plaintext" && !tokenValue) {
+    errors.push({
+      path: "global.osacNetboxTokenValue",
+      label: "NetBox API token",
+      message: "API token is required when using a plaintext token",
     });
   }
 

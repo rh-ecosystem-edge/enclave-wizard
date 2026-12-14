@@ -163,7 +163,40 @@ describe("validateOsacNetboxFields", () => {
         ...baseNetbox,
         osacNetboxUrl: "https://netbox.example",
         osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenSource: "plaintext",
         osacNetboxTokenValue: "plaintext-token",
+      },
+      true,
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("requires plaintext token when token source is plaintext", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenSource: "plaintext",
+      },
+      true,
+    );
+    expect(errors).toEqual([
+      {
+        path: "global.osacNetboxTokenValue",
+        label: "NetBox API token",
+        message: "API token is required when using a plaintext token",
+      },
+    ]);
+  });
+
+  it("allows Secret path with omitted name/key (chart defaults)", () => {
+    const errors = validateOsacNetboxFields(
+      {
+        ...baseNetbox,
+        osacNetboxUrl: "https://netbox.example",
+        osacNetboxBmhNamespace: "openshift-machine-api",
+        osacNetboxTokenSource: "secret",
       },
       true,
     );
@@ -229,6 +262,17 @@ describe("validateOsacInventoryBackends", () => {
       "global.osacNetboxUrl",
       "global.osacNetboxBmhNamespace",
     ]);
+  });
+
+  it("blocks Continue when plaintext token source has an empty token", () => {
+    const errors = validateOsacInventoryBackends({
+      osacNetboxEnabled: true,
+      osacProfilesList: ["bmaas"],
+      osacNetboxUrl: "https://netbox.example",
+      osacNetboxBmhNamespace: "openshift-machine-api",
+      osacNetboxTokenSource: "plaintext",
+    });
+    expect(errors.map((e) => e.path)).toContain("global.osacNetboxTokenValue");
   });
 
   it("surfaces multi-enable before field checks", () => {
