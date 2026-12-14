@@ -13,9 +13,8 @@ import {
   Provider as DependencyInjectionProvider,
 } from "@y0n1/react-ioc";
 import React, { useCallback, useMemo } from "react";
-import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
-import { AuthProvider, useAuth } from "../auth/AuthContext.tsx";
+import { useAuth } from "../auth/AuthContext.tsx";
 import { router } from "./Router.tsx";
 import { Symbols } from "./Symbols.ts";
 
@@ -23,7 +22,7 @@ function getApiBasePath(): string {
   return window.location.origin;
 }
 
-function AuthenticatedApp(): React.ReactElement {
+export const App = (): React.ReactElement => {
   const { token, logout } = useAuth();
 
   const handleUnauthorized = useCallback(() => {
@@ -61,22 +60,4 @@ function AuthenticatedApp(): React.ReactElement {
       </React.Suspense>
     </DependencyInjectionProvider>
   );
-}
-
-function main(): void {
-  const root = document.getElementById("root");
-  if (!root) {
-    throw new Error("Root element not found.");
-  }
-
-  root.style.height = "inherit";
-  ReactDOM.createRoot(root).render(
-    <React.StrictMode>
-      <AuthProvider>
-        <AuthenticatedApp />
-      </AuthProvider>
-    </React.StrictMode>,
-  );
-}
-
-main();
+};
