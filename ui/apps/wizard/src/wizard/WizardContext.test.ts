@@ -153,6 +153,37 @@ describe("wizardReducer", () => {
     expect([...withBmaas.selectedFlavors].sort()).toEqual(["bmaas", "caas"]);
   });
 
+  it("clears bare-metal inventory fields when BMaaS is deselected", () => {
+    let state = wizardReducer(initialWizardState, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "bmaas",
+    });
+    state = wizardReducer(state, {
+      type: "SET_FIELD",
+      path: "global.osacNetboxEnabled",
+      value: true,
+    });
+    state = wizardReducer(state, {
+      type: "SET_FIELD",
+      path: "global.osacNetboxUrl",
+      value: "https://netbox.example",
+    });
+    state = wizardReducer(state, {
+      type: "SET_FIELD",
+      path: "global.osacNetboxTokenSource",
+      value: "plaintext",
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "bmaas",
+    });
+    const global = state.configData.global as Record<string, unknown>;
+    expect(state.selectedFlavors.has("bmaas")).toBe(false);
+    expect(global.osacNetboxEnabled).toBeUndefined();
+    expect(global.osacNetboxUrl).toBeUndefined();
+    expect(global.osacNetboxTokenSource).toBeUndefined();
+  });
+
   it("sets a top-level config field via dot path", () => {
     const state = wizardReducer(initialWizardState, {
       type: "SET_FIELD",

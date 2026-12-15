@@ -64,6 +64,16 @@ export const METAL3_PAYLOAD_FIELDS = [
   "osacMetal3HostClass",
 ] as const;
 
+/** Enable flags + payload keys cleared when BMaaS is deselected. */
+export const BARE_METAL_INVENTORY_FIELDS = [
+  "osacBcmEnabled",
+  "osacMetal3Enabled",
+  "osacNetboxEnabled",
+  ...BCM_PAYLOAD_FIELDS,
+  ...METAL3_PAYLOAD_FIELDS,
+  ...NETBOX_PAYLOAD_FIELDS,
+] as const;
+
 export type BareMetalProvisioningProvider =
   | "none"
   | "bcm"
