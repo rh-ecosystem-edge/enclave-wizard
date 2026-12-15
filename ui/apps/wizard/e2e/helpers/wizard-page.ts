@@ -57,6 +57,23 @@ export interface OsacNetrisConfig {
   tenantName: string;
 }
 
+export type BareMetalProvisioningProvider =
+  | "none"
+  | "bcm"
+  | "metal3"
+  | "netbox";
+
+export interface OsacNetboxConfig {
+  url: string;
+  bmhNamespace: string;
+  tokenValue?: string;
+  tokenSecret?: string;
+  tokenSecretKey?: string;
+  caCert?: string;
+  caSecret?: string;
+  allowInsecureHTTP?: boolean;
+}
+
 export interface OsacConfig {
   aapLicenseFilePath?: string;
   aapLicenseFilename?: string;
@@ -67,6 +84,9 @@ export interface OsacConfig {
   rhbkDbSize?: string;
   /** When set, selects Netris fabric manager and fills connection fields. */
   netris?: OsacNetrisConfig;
+  /** BMaaS bare-metal provisioning provider (visible when BMaaS flavor is selected). */
+  inventoryBackend?: BareMetalProvisioningProvider;
+  netbox?: OsacNetboxConfig;
 }
 
 export interface CaasConfig {
@@ -302,7 +322,7 @@ export class WizardPage {
 
     // Fabric manager (Netris) — always visible on OSAC step
     if (config.netris) {
-      await this.page.locator("#osac-fabric-netris").click();
+      await this.selectFabricManager("netris");
       await this.page.fill(
         "#osac-netris-controller-url",
         config.netris.controllerUrl,
@@ -315,6 +335,93 @@ export class WizardPage {
         "#osac-netris-tenant-name",
         config.netris.tenantName,
       );
+    }
+
+    if (config.inventoryBackend) {
+      await this.selectInventoryBackend(config.inventoryBackend);
+    }
+    if (config.netbox) {
+      await this.fillNetbox(config.netbox);
+    }
+  }
+
+  /** Select OSAC fabric manager (Netris | None). */
+  async selectFabricManager(manager: "none" | "netris") {
+    const label = manager === "netris" ? /Netris/i : /^None\b/i;
+    await this.page.locator("#osac-fabric-manager").click();
+    await this.page.getByRole("option", { name: label }).click();
+  }
+
+  /** Select BMaaS bare-metal provisioning provider (BCM | Metal3 | NetBox | None). */
+  async selectInventoryBackend(backend: BareMetalProvisioningProvider) {
+    const labelByBackend: Record<BareMetalProvisioningProvider, RegExp> = {
+      metal3: /Metal3 \(BareMetalHost\)/i,
+      bcm: /NVIDIA Base Command Manager \(BCM\)/i,
+      netbox: /^NetBox/i,
+      none: /^None\b/i,
+    };
+    await this.page.locator("#osac-bare-metal-provider").click();
+    await this.page
+      .getByRole("option", { name: labelByBackend[backend] })
+      .click();
+  }
+
+  async fillNetbox(config: OsacNetboxConfig) {
+    await this.page.fill("#osac-netbox-url", config.url);
+    await this.page.fill("#osac-netbox-bmh-namespace", config.bmhNamespace);
+
+    // Plaintext XOR Secret: open the source select, pick an option, then fill fields.
+    const tokenSourceToggle = this.page.locator("#osac-netbox-token-source");
+    if (config.tokenValue != null) {
+      await tokenSourceToggle.click();
+      await this.page.getByRole("option", { name: /Plaintext token/i }).click();
+      await this.page.fill("#osac-netbox-token-value", config.tokenValue);
+    } else {
+      await tokenSourceToggle.click();
+      await this.page.getByRole("option", { name: /Existing Secret/i }).click();
+      if (config.tokenSecret != null) {
+        await this.page.fill("#osac-netbox-token-secret", config.tokenSecret);
+      }
+      if (config.tokenSecretKey != null) {
+        await this.page.fill(
+          "#osac-netbox-token-secret-key",
+          config.tokenSecretKey,
+        );
+      }
+    }
+
+    const needsAdvanced =
+      config.caCert != null ||
+      config.caSecret != null ||
+      config.allowInsecureHTTP === true;
+    if (needsAdvanced) {
+      const advancedToggle = this.page.getByText("NetBox advanced options", {
+        exact: true,
+      });
+      if (await advancedToggle.isVisible().catch(() => false)) {
+        await advancedToggle.click();
+      }
+      if (config.caCert != null) {
+        // CertificateField uses a textarea; prefer role/label if id differs
+        const ca = this.page.getByLabel(/NetBox CA certificate/i);
+        if (await ca.isVisible().catch(() => false)) {
+          await ca.fill(config.caCert);
+        } else {
+          await this.page.locator("textarea").last().fill(config.caCert);
+        }
+      }
+      if (config.caSecret != null) {
+        await this.page.fill("#osac-netbox-ca-secret", config.caSecret);
+      }
+      if (config.allowInsecureHTTP === true) {
+        const allow = this.page.locator("#osac-netbox-allow-http");
+        if (!(await allow.isChecked())) {
+          // PF Switch: the toggle span intercepts clicks on the input.
+          await this.page
+            .locator('label[for="osac-netbox-allow-http"]')
+            .click();
+        }
+      }
     }
   }
 

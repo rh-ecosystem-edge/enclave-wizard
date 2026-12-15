@@ -3,6 +3,7 @@ import { createContext, useContext, useReducer } from "react";
 import type { Experience } from "./experiences.ts";
 import { FALLBACK_EXPERIENCES } from "./experiences.ts";
 import { FLAVORS, type FlavorId, getFlavorPlugins } from "./flavors.ts";
+import { BARE_METAL_INVENTORY_FIELDS } from "./steps/osac/bareMetalProvisioning.ts";
 
 function deriveFlavorsFromPlugins(enabledPlugins: string[]): Set<FlavorId> {
   const enabled = new Set(enabledPlugins);
@@ -131,6 +132,12 @@ export function wizardReducer(
         ["global", "osacProfilesList"],
         profilesList.length > 0 ? profilesList : undefined,
       );
+      // Bare-metal inventory UI is BMaaS-only; clear stale backends on deselect.
+      if (!nextFlavors.has("bmaas")) {
+        for (const field of BARE_METAL_INVENTORY_FIELDS) {
+          updated = setNestedField(updated, ["global", field], undefined);
+        }
+      }
       return {
         ...state,
         selectedFlavors: nextFlavors,

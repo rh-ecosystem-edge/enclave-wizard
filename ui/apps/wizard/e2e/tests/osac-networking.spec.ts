@@ -45,7 +45,7 @@ const hub = {
 };
 
 test.describe("OSAC networking default seed", () => {
-  test("writes empty k8sManager osacNetworking without clicking the radio", async ({
+  test("writes empty k8sManager osacNetworking without changing the fabric manager", async ({
     page,
   }) => {
     const wizard = new WizardPage(page);
@@ -71,8 +71,7 @@ test.describe("OSAC networking default seed", () => {
     await wizard.fillHubCluster(hub);
     await wizard.clickNext();
 
-    await expect(page.locator("#osac-fabric-none")).toBeChecked();
-    await expect(page.locator("#osac-fabric-netris")).not.toBeChecked();
+    await expect(page.locator("#osac-fabric-manager")).toHaveText("None");
 
     await wizard.fillOsac({});
     await wizard.clickNext();
@@ -130,7 +129,7 @@ test.describe("OSAC-7715 Path C — BMaaS only", () => {
     await wizard.fillHubCluster(hub);
     await wizard.clickNext();
 
-    await expect(page.locator("#osac-fabric-none")).toBeChecked();
+    await expect(page.locator("#osac-fabric-manager")).toHaveText("None");
     await wizard.fillOsac({});
     await wizard.clickNext();
 

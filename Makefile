@@ -176,16 +176,32 @@ run-mock: build
 	./$(BINARY) --enclave-dir enclave-mock \
 		--tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
-WIZARD_TLS_CERT ?= hack/tls/server.crt
-WIZARD_TLS_KEY ?= hack/tls/server.key
+WIZARD_TLS_CERT_DEFAULT := hack/tls/server.crt
+WIZARD_TLS_KEY_DEFAULT := hack/tls/server.key
+WIZARD_TLS_CERT ?= $(WIZARD_TLS_CERT_DEFAULT)
+WIZARD_TLS_KEY ?= $(WIZARD_TLS_KEY_DEFAULT)
 WIZARD_DEV_FLAGS := --no-auth --enclave-dir enclave-mock \
 	--password-file /tmp/enclave-wizard-dev-pass \
 	--tls-cert $(WIZARD_TLS_CERT) --tls-key $(WIZARD_TLS_KEY)
 
+# Requires openssl on PATH for expiry checks. Missing openssl never overwrites an
+# existing cert/key pair. Overridden WIZARD_TLS_* paths are never regenerated.
 ensure-dev-certs:
 	@mkdir -p hack/tls
-	@if [ ! -f $(WIZARD_TLS_CERT) ]; then \
-		$(GO) run . generate-cert --cert $(WIZARD_TLS_CERT) --key $(WIZARD_TLS_KEY); \
+	@cert="$(WIZARD_TLS_CERT)"; key="$(WIZARD_TLS_KEY)"; \
+	default_cert="$(WIZARD_TLS_CERT_DEFAULT)"; default_key="$(WIZARD_TLS_KEY_DEFAULT)"; \
+	if [ ! -f "$$cert" ] || [ ! -f "$$key" ]; then \
+		$(GO) run . generate-cert --cert "$$cert" --key "$$key"; \
+	elif ! command -v openssl >/dev/null 2>&1; then \
+		echo "warning: openssl not found; skipping TLS expiry check for $$cert" >&2; \
+	elif ! openssl x509 -in "$$cert" -noout -checkend 0 >/dev/null 2>&1; then \
+		if [ "$$cert" = "$$default_cert" ] && [ "$$key" = "$$default_key" ]; then \
+			$(GO) run . generate-cert --cert "$$cert" --key "$$key"; \
+		else \
+			echo "error: overridden TLS certificate has expired: $$cert" >&2; \
+			echo "Renew it, or unset WIZARD_TLS_CERT/WIZARD_TLS_KEY to use generated defaults." >&2; \
+			exit 1; \
+		fi; \
 	fi
 
 VITE_PORT ?= 3080
