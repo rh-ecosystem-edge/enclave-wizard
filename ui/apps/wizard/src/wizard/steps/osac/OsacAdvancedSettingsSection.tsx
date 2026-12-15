@@ -27,9 +27,7 @@ export const OsacAdvancedSettingsSection: React.FC = () => {
 
   return (
     <ExpandableSection
-      toggleText={
-        advancedOpen ? "Hide advanced settings" : "Advanced settings"
-      }
+      toggleText={advancedOpen ? "Hide advanced settings" : "Advanced settings"}
       isExpanded={advancedOpen}
       onToggle={(_e, expanded) => setAdvancedOpen(expanded)}
     >

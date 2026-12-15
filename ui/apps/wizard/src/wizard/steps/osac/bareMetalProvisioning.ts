@@ -31,9 +31,7 @@ export const NETBOX_TOKEN_SOURCE_OPTIONS: NetboxTokenSourceOption[] = [
   },
 ];
 
-export function isNetboxTokenSource(
-  value: string,
-): value is NetboxTokenSource {
+export function isNetboxTokenSource(value: string): value is NetboxTokenSource {
   return value === "secret" || value === "plaintext";
 }
 
@@ -100,8 +98,7 @@ export const BARE_METAL_PROVISIONING_PROVIDERS: BareMetalProvisioningProviderOpt
     {
       value: "none",
       label: "None",
-      description:
-        "Do not connect an external inventory source in this wizard",
+      description: "Do not connect an external inventory source in this wizard",
     },
   ];
 

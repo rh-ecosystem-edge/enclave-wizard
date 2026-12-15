@@ -378,9 +378,7 @@ export class WizardPage {
       await this.page.fill("#osac-netbox-token-value", config.tokenValue);
     } else {
       await tokenSourceToggle.click();
-      await this.page
-        .getByRole("option", { name: /Existing Secret/i })
-        .click();
+      await this.page.getByRole("option", { name: /Existing Secret/i }).click();
       if (config.tokenSecret != null) {
         await this.page.fill("#osac-netbox-token-secret", config.tokenSecret);
       }

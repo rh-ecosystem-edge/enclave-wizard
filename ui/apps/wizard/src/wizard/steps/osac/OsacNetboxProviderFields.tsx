@@ -81,9 +81,7 @@ export const OsacNetboxProviderFields: React.FC = () => {
     !!netboxTokenSecretKey.trim() &&
     !/^[A-Za-z0-9._-]+$/.test(netboxTokenSecretKey.trim());
   const netboxTokenValueError =
-    showValidation &&
-    tokenSource === "plaintext" &&
-    !netboxTokenValue.trim();
+    showValidation && tokenSource === "plaintext" && !netboxTokenValue.trim();
 
   return (
     <>
@@ -98,7 +96,8 @@ export const OsacNetboxProviderFields: React.FC = () => {
         <FormHelperText>
           <HelperText>
             <HelperTextItem>
-              External NetBox base URL. Wizard expects https:// unless allowInsecureHTTP is enabled.
+              External NetBox base URL. Wizard expects https:// unless
+              allowInsecureHTTP is enabled.
             </HelperTextItem>
           </HelperText>
         </FormHelperText>
@@ -118,10 +117,7 @@ export const OsacNetboxProviderFields: React.FC = () => {
         />
       </FormGroup>
 
-      <FormGroup
-        label="API token source"
-        fieldId="osac-netbox-token-source"
-      >
+      <FormGroup label="API token source" fieldId="osac-netbox-token-source">
         <Select
           id="osac-netbox-token-source-select"
           isOpen={tokenSourceOpen}
@@ -171,10 +167,7 @@ export const OsacNetboxProviderFields: React.FC = () => {
               id="osac-netbox-token-secret"
               value={netboxTokenSecret}
               onChange={(_e, val) =>
-                setField(
-                  "osacNetboxTokenSecret",
-                  val.trim() ? val : undefined,
-                )
+                setField("osacNetboxTokenSecret", val.trim() ? val : undefined)
               }
               placeholder="osac-netbox-token"
             />

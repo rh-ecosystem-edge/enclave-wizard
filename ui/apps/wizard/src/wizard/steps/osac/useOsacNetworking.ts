@@ -32,9 +32,7 @@ export const OSAC_FABRIC_MANAGERS: OsacFabricManagerOption[] = [
   },
 ];
 
-export function isOsacFabricManager(
-  value: string,
-): value is OsacFabricManager {
+export function isOsacFabricManager(value: string): value is OsacFabricManager {
   return value === "none" || value === "netris";
 }
 
