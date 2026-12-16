@@ -14,16 +14,24 @@ LDFLAGS := -w -s -X main.wizardVersion=$(WIZARD_VERSION) -X main.enclaveVersion=
 .DEFAULT_GOAL := help
 .DELETE_ON_ERROR:
 
+# Help text colors (disabled when NO_COLOR is set).
+ifeq ($(NO_COLOR),)
+  C_CYAN  := $(shell printf '\033[36m')
+  C_BOLD  := $(shell printf '\033[1m')
+  C_RESET := $(shell printf '\033[0m')
+endif
+
 .PHONY: help
 ## Display this help.
 help:
-	@awk 'BEGIN {printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} \
+	@awk -v c='$(C_CYAN)' -v b='$(C_BOLD)' -v r='$(C_RESET)' \
+		'BEGIN { printf "\nUsage:\n  make %s<target>%s\n", c, r } \
 		/^##[^@]/ { desc = substr($$0, 3); next } \
-		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); desc = ""; next } \
+		/^##@/ { printf "\n%s%s%s\n", b, substr($$0, 5), r; desc = ""; next } \
 		/^[a-zA-Z_0-9\/-]+:/ { \
 			if (desc) { \
 				target = $$1; sub(/:.*/, "", target); \
-				printf "  \033[36m%-20s\033[0m %s\n", target, desc; \
+				printf "  %s%-20s%s %s\n", c, target, r, desc; \
 				desc = ""; \
 			} \
 		}' $(MAKEFILE_LIST)
