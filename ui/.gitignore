@@ -1,9 +1,11 @@
 node_modules/
 dist/
 .tmp/
+.cache/
 out/
 *.tgz
-.superpowers/
+e2e/test-results/
+playwright-report/
 
 # Yarn
 .yarn/*

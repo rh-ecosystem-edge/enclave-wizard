@@ -7,17 +7,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!**/dist/**",
-      "!**/node_modules/**",
-      "!**/.tmp/**",
-      "!**/.cache/**",
-      "!**/out/**",
-      "!**/packages/api-client/**",
-      "!**/test-results/**",
-      "!**/playwright-report/**"
-    ]
+    "includes": ["**", "!embed.go", "!packages/api-client"]
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "javascript": {
