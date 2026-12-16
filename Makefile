@@ -252,11 +252,11 @@ demo-build: build-ui _ensure_bin_dir
 
 ## Start demo in background. SPEED=10 PORT=3443 ENCLAVE_DIR=hack/enclave
 demo-start:
-	hack/demo-start.sh
+	hack/demo/start.sh
 
 ## Stop the background demo.
 demo-stop:
-	hack/demo-stop.sh
+	hack/demo/stop.sh
 
 ## Restart the demo.
 demo-restart: demo-stop demo-start

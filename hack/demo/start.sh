@@ -3,7 +3,7 @@ set -euo pipefail
 
 readonly PROGNAME="$(basename "$0")"
 readonly SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-readonly ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+readonly ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 readonly PID_FILE="/tmp/enclave-wizard-demo.pid"
 readonly LOG_FILE="/tmp/enclave-wizard-demo.log"
 

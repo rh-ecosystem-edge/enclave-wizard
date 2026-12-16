@@ -50,8 +50,8 @@ Example: `SPEED=0 PORT=4443 make demo`
 
 ### How it works
 
-- `hack/demo-start.sh` — starts the wizard in background, writes PID to `/tmp/enclave-wizard-demo.pid`, waits for health check
-- `hack/demo-stop.sh` — reads PID file, kills the process, cleans up
+- `hack/demo/start.sh` — starts the wizard in background, writes PID to `/tmp/enclave-wizard-demo.pid`, waits for health check
+- `hack/demo/stop.sh` — reads PID file, kills the process, cleans up
 - Logs go to `/tmp/enclave-wizard-demo.log`
 - TLS certs are auto-generated if missing (`hack/tls/`)
 - Demo recordings live in `fixtures/recordings/`
