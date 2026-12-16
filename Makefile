@@ -15,8 +15,18 @@ LDFLAGS := -w -s -X main.wizardVersion=$(WIZARD_VERSION) -X main.enclaveVersion=
 .DELETE_ON_ERROR:
 
 .PHONY: help
-help: ## Display this help.
-	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_0-9\/-]+:.*?##/ { printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+## Display this help.
+help:
+	@awk 'BEGIN {printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} \
+		/^##[^@]/ { desc = substr($$0, 3); next } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5); desc = ""; next } \
+		/^[a-zA-Z_0-9\/-]+:/ { \
+			if (desc) { \
+				target = $$1; sub(/:.*/, "", target); \
+				printf "  \033[36m%-20s\033[0m %s\n", target, desc; \
+				desc = ""; \
+			} \
+		}' $(MAKEFILE_LIST)
 
 .PHONY: build build-go build-linux build-ui run test lint lint-install clean tidy deploy teardown generate generate-schema enclave-mock clean-enclave-mock run-mock preview deploy-preview bm-emulation bm-emulation-config bm-teardown test-config demo-build demo-start demo-stop demo-restart demo dev-ui _ensure_bin_dir
 
@@ -26,15 +36,18 @@ help: ## Display this help.
 _ensure_bin_dir:
 	mkdir -p $(BIN_DIR)
 
-build-ui: ## Build the frontend (Vite).
+## Build the frontend (Vite).
+build-ui:
 	$(CONTAINER_RUNTIME) run --rm $(BUILD_UI_DNS_FLAGS) -v $(PWD)/ui:/app:z -w /app node:24-alpine \
 		sh -c "corepack enable && yarn install && \
 		yarn workspace @enclave-wizard-ui/wizard run -T vite build"
 
-build-go: _ensure_bin_dir ## Build Go binary only (skip UI). TAGS=dev for demo/recording.
+## Build Go binary only (skip UI). TAGS=dev for demo/recording.
+build-go: _ensure_bin_dir
 	$(GO) build -ldflags="$(LDFLAGS)" -tags "$(TAGS)" -o $(BINARY) .
 
-build: build-ui build-go ## Build UI + Go binary.
+## Build UI + Go binary.
+build: build-ui build-go
 
 build-linux: build-ui _ensure_bin_dir
 	rm -f $(BINARY)
@@ -43,10 +56,12 @@ build-linux: build-ui _ensure_bin_dir
 
 ##@ Run
 
-run: build ## Build and run against ../enclave.
+## Build and run against ../enclave.
+run: build
 	./$(BINARY) --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
-run-demo: build-ui _ensure_bin_dir ## Build and run in demo mode (foreground).
+## Build and run in demo mode (foreground).
+run-demo: build-ui _ensure_bin_dir
 	$(GO) build -ldflags="$(LDFLAGS)" -tags dev -o $(BINARY) .
 	./$(BINARY) --demo-deploy --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
@@ -57,46 +72,57 @@ preview: build-ui _ensure_bin_dir
 
 ##@ Test & Lint
 
-test: ## Run all Go tests with coverage.
+## Run all Go tests with coverage.
+test:
 	$(GO) test -cover ./...
 
-lint: ## Run golangci-lint.
+## Run golangci-lint.
+lint:
 	golangci-lint run ./...
 
-lint-install: ## Install golangci-lint (version matches PR CI).
+## Install golangci-lint (version matches PR CI).
+lint-install:
 	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $$(go env GOPATH)/bin $(GOLANGCI_LINT_VERSION)
 
 ##@ Maintenance
 
 .PHONY: setup-githooks
-setup-githooks: ## Enable hack/git hooks and commit template for this clone.
+## Enable hack/git hooks and commit template for this clone.
+setup-githooks:
 	git config core.hooksPath hack/git/hooks
 	git config commit.template hack/git/commit-template
 
-clean: ## Remove build artifacts.
+## Remove build artifacts.
+clean:
 	rm -f $(BINARY)
 	rm -rf ui/apps/wizard/dist
 
-tidy: ## Run go mod tidy.
+## Run go mod tidy.
+tidy:
 	$(GO) mod tidy
 
 ENCLAVE_DIR ?= ../enclave
 
-generate-schema: ## Generate Go types from enclave JSON schemas.
+## Generate Go types from enclave JSON schemas.
+generate-schema:
 	$(GO) run ./cmd/schemagen --enclave-dir $(ENCLAVE_DIR) --output internal/schema/
 
-generate: generate-schema ## Run all code generation.
+## Run all code generation.
+generate: generate-schema
 	$(GO) generate ./...
 
-rpm: build-linux ## Build the enclave-wizard RPM package.
+## Build the enclave-wizard RPM package.
+rpm: build-linux
 	hack/rpm/build-rpm.sh
 
-update-enclave-overrides: ## Sync plugin defaults from enclave repo into hack/enclave/.
+## Sync plugin defaults from enclave repo into hack/enclave/.
+update-enclave-overrides:
 	hack/update-enclave-overrides.sh
 
 ENCLAVE_REPO ?= https://github.com/rh-ecosystem-edge/enclave.git
 
-enclave-tarball: update-enclave-overrides ## Clone enclave at ENCLAVE_VERSION (branch/tag/sha) and package it for deployment.
+## Clone enclave at ENCLAVE_VERSION (branch/tag/sha) and package it for deployment.
+enclave-tarball: update-enclave-overrides
 	ENCLAVE_REPO='$(ENCLAVE_REPO)' ENCLAVE_VERSION='$(ENCLAVE_VERSION)' hack/fetch-enclave.sh
 
 ##@ Deploy
@@ -105,7 +131,8 @@ deploy-preview:
 	@test -n "$(TARGET)" || (echo "Usage: make deploy-preview TARGET=root@host [PORT=3443]" && exit 1)
 	hack/deploy-preview.sh $(TARGET) $(PORT)
 
-deploy: rpm enclave-tarball ## Build wizard RPM + enclave tarball, then deploy. TARGET=root@host [AUTH=none] [ENCLAVE_VERSION=<branch/tag/sha>]
+## Build wizard RPM + enclave tarball, then deploy. TARGET=root@host [AUTH=none] [ENCLAVE_VERSION=<branch/tag/sha>]
+deploy: rpm enclave-tarball
 	@test -n '$(TARGET)' || (echo "Usage: make deploy TARGET=root@host [AUTH=none]" && exit 1)
 	AUTH='$(AUTH)' hack/deploy-wizard '$(TARGET)'
 
@@ -207,7 +234,8 @@ ensure-dev-certs:
 VITE_PORT ?= 3080
 API_PROXY_TARGET ?= https://127.0.0.1:3443
 
-dev-ui: ensure-dev-certs ## Run API + Vite (HMR). UI: https://localhost:$(VITE_PORT)/wizard (hack/tls certs).
+## Run API + Vite (HMR). UI: https://localhost:$(VITE_PORT)/wizard (hack/tls certs).
+dev-ui: ensure-dev-certs
 	cd ui \
 	&& yarn install \
 	&& API_PROXY_TARGET=$(API_PROXY_TARGET) \
@@ -216,21 +244,27 @@ dev-ui: ensure-dev-certs ## Run API + Vite (HMR). UI: https://localhost:$(VITE_P
 		VITE_TLS_KEY=$(abspath $(WIZARD_TLS_KEY)) \
 		yarn run start
 
-dev: _ensure_bin_dir ## Build and run API (no-auth, enclave-mock); invoked by dev-ui for the API process.
+## Build and run API (no-auth, enclave-mock); invoked by dev-ui for the API process.
+dev: _ensure_bin_dir
 	$(GO) build -ldflags="$(LDFLAGS)" -tags dev -o $(BINARY) .
 	./$(BINARY) $(WIZARD_DEV_FLAGS)
 
 ##@ Demo Environment
 
-demo-build: build-ui _ensure_bin_dir ## Build the binary for demo mode.
+## Build the binary for demo mode.
+demo-build: build-ui _ensure_bin_dir
 	$(GO) build -ldflags="$(LDFLAGS)" -tags dev -o $(BINARY) .
 
-demo-start: ## Start demo in background. SPEED=10 PORT=3443 ENCLAVE_DIR=hack/enclave
+## Start demo in background. SPEED=10 PORT=3443 ENCLAVE_DIR=hack/enclave
+demo-start:
 	hack/demo-start.sh
 
-demo-stop: ## Stop the background demo.
+## Stop the background demo.
+demo-stop:
 	hack/demo-stop.sh
 
-demo-restart: demo-stop demo-start ## Restart the demo.
+## Restart the demo.
+demo-restart: demo-stop demo-start
 
-demo: demo-build demo-start ## Build and start demo (one command).
+## Build and start demo (one command).
+demo: demo-build demo-start
