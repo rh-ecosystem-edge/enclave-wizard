@@ -36,7 +36,11 @@ help:
 			} \
 		}' $(MAKEFILE_LIST)
 
-.PHONY: build build-go build-linux build-ui run test lint lint-install clean tidy deploy teardown generate generate-schema enclave-mock clean-enclave-mock run-mock preview deploy-preview bm-emulation bm-emulation-config bm-teardown test-config demo-build demo-start demo-stop demo-restart demo dev-ui _ensure_bin_dir
+.PHONY: build build-go build-linux build-ui run test lint lint-install clean \
+tidy deploy teardown generate generate-schema enclave-mock clean-enclave-mock \
+run-mock preview deploy-preview bm-emulation bm-emulation-config bm-teardown \
+test-config demo-build demo-start demo-stop demo-restart demo dev-ui \
+_ensure_bin_dir
 
 ##@ Build
 
