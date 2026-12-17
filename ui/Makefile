@@ -1,103 +1,75 @@
-CONTAINER_RUNTIME := $(shell command -v podman 2> /dev/null || echo docker)
-# Override or clear for networks that block public DNS (e.g. make build-dist BUILD_UI_DNS_FLAGS=).
-BUILD_UI_DNS_FLAGS ?= --dns=1.1.1.1 --dns=8.8.8.8 --dns-search=.
-IMAGE_OPENAPI_GEN := quay.io/jkilzi/openapi-generator-cli
-TAG_OPENAPI_GEN := 7.18.0
-ARGS :=
+CONTAINER_RUNTIME := $(shell command -v podman 2> /dev/null || command -v docker 2> /dev/null || echo container)
+CONTAINER_RUNTIME_BIN_NAME := $(notdir $(CONTAINER_RUNTIME))
+IMAGE_NODEJS ?= node:24-alpine
 
 .DEFAULT_GOAL := help
 
 .PHONY: help
-## Display this help.
+## Displays this help
 help:
 	@../hack/make/help.sh $(MAKEFILE_LIST)
 
-REPO_ROOT := $(abspath $(CURDIR)/..)
-VITE_PORT ?= 3080
-API_PROXY_TARGET ?= https://127.0.0.1:3443
-# Paths relative to repo root (or absolute).
-WIZARD_TLS_CERT ?= hack/tls/server.crt
-WIZARD_TLS_KEY ?= hack/tls/server.key
+.PHONY: build check test dev-server api-client
 
-.PHONY: build-dist dev-ui test test-watch api-client check clean check-fix \
-	openapi-generator-cli generate
-
-##@ Development
-
-## Vite HMR + API via yarn start (needs host Node; VITE_PORT default 3080).
-dev-ui:
-	$(MAKE) -C $(REPO_ROOT) ensure-dev-certs \
-		WIZARD_TLS_CERT="$(WIZARD_TLS_CERT)" \
-		WIZARD_TLS_KEY="$(WIZARD_TLS_KEY)"
-	yarn install
-	@cert="$(WIZARD_TLS_CERT)"; key="$(WIZARD_TLS_KEY)"; \
-	case "$$cert" in /*) ;; *) cert="$(REPO_ROOT)/$$cert" ;; esac; \
-	case "$$key" in /*) ;; *) key="$(REPO_ROOT)/$$key" ;; esac; \
-	API_PROXY_TARGET=$(API_PROXY_TARGET) \
-		VITE_PORT=$(VITE_PORT) \
-		VITE_TLS_CERT="$$cert" \
-		VITE_TLS_KEY="$$key" \
-		yarn run start
-
-##@ Build
-
-## Production Vite assets to apps/wizard/dist (wizard vite build).
-build-dist:
-	$(CONTAINER_RUNTIME) run --rm $(BUILD_UI_DNS_FLAGS) -v $(CURDIR):/app:z -w /app node:24-alpine \
-		sh -c "corepack enable && yarn install && \
-		yarn workspace @enclave-wizard-ui/wizard run -T vite build"
-
-##@ Test & lint
-
-## Unit tests (yarn test:all).
-test:
+## Builds the UI, assets are saved to apps/wizard/dist
+build:
 	$(CONTAINER_RUNTIME) run --rm \
-		-v $(CURDIR):/app:z -w /app node:24-alpine \
-		sh -c "corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard test"
+		--name wizard-fe_build \
+		-v $(CURDIR):/app:z -w /app $(IMAGE_NODEJS) \
+		sh -c "corepack enable && yarn install && yarn run build:all"
 
-## Unit tests in watch mode (wizard test:watch).
-test-watch:
-	$(CONTAINER_RUNTIME) run --rm -it \
-		-v $(CURDIR):/app:z -w /app node:24-alpine \
-		sh -c "corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard test --watch"
-
-## Biome lint (yarn check:all).
+## Runs Biome (linter & formatter)
 check:
 	$(CONTAINER_RUNTIME) run --rm \
-		-v $(CURDIR):/app:z -w /app node:24-alpine \
-		sh -c "corepack enable && yarn install && yarn check:all"
+		--name wizard-fe_check \
+		-v $(CURDIR):/app:z -w /app $(IMAGE_NODEJS) \
+		sh -c "corepack enable && yarn install && yarn run check:all"
 
-## Biome lint with auto-fix (yarn check:fix:all).
-check-fix:
+## Runs unit tests
+test:
 	$(CONTAINER_RUNTIME) run --rm \
-		-v $(CURDIR):/app:z -w /app node:24-alpine \
-		sh -c "corepack enable && yarn install && yarn check:fix:all"
+		--name wizard-fe_test \
+		-v $(CURDIR):/app:z -w /app $(IMAGE_NODEJS) \
+		sh -c "corepack enable && yarn install && yarn run test:all"
 
-##@ API client
+API_HOST := $(if $(filter docker,$(CONTAINER_RUNTIME_BIN_NAME)) \
+	,host.docker.internal \
+	,host.containers.internal)
+API_PORT ?= 3443
+API_URL ?= https://$(API_HOST):$(API_PORT)
+VITE_PORT ?= 3080
+VITE_TLS_CERT ?= $(CURDIR)/hack/tls/server.crt
+VITE_TLS_KEY ?= $(CURDIR)/hack/tls/server.key
 
-## Run openapi-generator-cli in a container (ARGS=...).
-openapi-generator-cli:
-	$(CONTAINER_RUNTIME) run \
-		--name openapi-generator-cli \
-		--rm \
-		-v $(CURDIR):/opt/app-root/src/workspace:z \
-		--userns=keep-id \
-		-u $$(id -u):$$(id -g) $(IMAGE_OPENAPI_GEN):$(TAG_OPENAPI_GEN) $(ARGS)
+## Starts the UI dev-server
+dev-server:
+	$(CONTAINER_RUNTIME) run -it --rm \
+		--name wizard-fe_dev-server \
+		-e CI=yes \
+		-e VITE_TLS_CERT=$(VITE_TLS_CERT) \
+		-e VITE_TLS_KEY=$(VITE_TLS_KEY) \
+		-e VITE_PORT=$(VITE_PORT) \
+		-e API_PROXY_TARGET=$(API_URL) \
+		-p $(VITE_PORT):$(VITE_PORT) \
+		-v $(CURDIR):/app:z -w /app $(IMAGE_NODEJS) \
+		sh -c "corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard start"
 
-## openapi-generator-cli generate (ARGS=...).
-generate:
-	$(MAKE) openapi-generator-cli ARGS="generate $(ARGS)"
 
 _clean-api-client:
 	rm -rf packages/api-client/src packages/api-client/docs
 
-## Regenerate TypeScript API client from OpenAPI.
+OPENAPI_GEN_IMAGE ?= quay.io/jkilzi/openapi-generator-cli
+OPENAPI_GEN_TAG ?= 7.18.0
+OPENAPI_GEN_ARGS ?= generate --generator-key api-client
+CONTAINER_EXTRA_ARGS := $(if $(filter podman,$(CONTAINER_RUNTIME_BIN_NAME)) \
+	,-u $$(id -u):$$(id -g) --userns=keep-id \
+	,-u $$(id -u):$$(id -g))
+
+## Generates the API client using the provided schema file
 api-client: _clean-api-client
-	$(MAKE) generate ARGS="--generator-key api-client"
+	$(CONTAINER_RUNTIME) run --rm \
+		--name openapi-generator \
+		-v $(CURDIR):/opt/app-root/src/workspace:z \
+		$(CONTAINER_EXTRA_ARGS) \
+		$(OPENAPI_GEN_IMAGE):$(OPENAPI_GEN_TAG) $(OPENAPI_GEN_ARGS)
 
-##@ Cleanup
-
-## Remove dist, out, and node_modules (yarn clean:all; needs host Yarn).
-clean:
-	rm -rf out node_modules apps/wizard/dist
-	yarn workspaces foreach --all -p run clean 2>/dev/null || true
