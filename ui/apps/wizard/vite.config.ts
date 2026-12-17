@@ -1,23 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-
-const repoRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../..",
-);
 
 function makeHttpsConfig(): { key: Buffer; cert: Buffer } | undefined {
   if (process.env.VITE_HTTP === "1") {
     return undefined;
   }
 
-  const certFile =
-    process.env.VITE_TLS_CERT ?? path.join(repoRoot, "hack/tls/server.crt");
-  const keyFile =
-    process.env.VITE_TLS_KEY ?? path.join(repoRoot, "hack/tls/server.key");
+  const certFile = process.env.VITE_TLS_CERT ?? path.resolve("certs/server.crt");
+  const keyFile = process.env.VITE_TLS_KEY ?? path.resolve("certs/server.key");
   if (!fs.existsSync(certFile) || !fs.existsSync(keyFile)) {
     return undefined;
   }
