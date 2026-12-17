@@ -19,7 +19,8 @@ problem in Context.
 | [ADR-011](ADR-011-vite-dev-optional-https.md) | Vite dev server optional HTTPS from local certs |
 | [ADR-012](ADR-012-contributor-isolated-toolchains.md) | Isolated toolchains for contributors who avoid host Node/Go |
 
-Status for ADR-002 through ADR-008: **Accepted** (documented from current
-practice on 2026-11-25). ADR-009: **Accepted** (2026-12-16); supersedes
-ADR-008 §4. ADR-010 through ADR-012: **Accepted** (2026-12-18). Demo/replay and
-e2e strategy ADRs are intentionally out of this baseline.
+## Notes
+
+- ADR-002 through ADR-008 were documented from current practice (2026-11-25).
+- ADR-009 supersedes ADR-008 §4.
+- Demo/replay and e2e strategy ADRs are intentionally out of this baseline.
