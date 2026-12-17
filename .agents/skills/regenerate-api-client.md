@@ -35,7 +35,9 @@ kill %1
 cd ui && make api-client
 ```
 
-This runs `openapi-generator-cli` configured in `ui/openapitools.json`. Generated code lands in `ui/packages/api-client/src/`.
+See [ADR-010](../../docs/decisions/ADR-010-ui-makefile-api-client.md). Runs
+`openapi-generator-cli` from `ui/openapitools.json`. Output:
+`ui/packages/api-client/src/`.
 
 ### 5. Verify
 

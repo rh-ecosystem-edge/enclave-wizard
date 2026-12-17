@@ -103,3 +103,9 @@ gate, forced password change in the UI when required.
   updated when mock/offline flows matter.
 - UI unit tests (Vitest / Testing Library) guard components; they do not
   replace Enclave validation or e2e against a deployed stack.
+
+## Superseded by
+
+| Clause | Superseding ADR |
+|--------|-----------------|
+| Decision § "API client and app structure" (generator workflow) | [ADR-010](ADR-010-ui-makefile-api-client.md) Decision §§1–3 |

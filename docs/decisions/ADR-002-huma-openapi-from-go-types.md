@@ -64,3 +64,9 @@ matches the current `main.go` / `internal/api` structure.
   how-to for API endpoints).
 - Switching frameworks or moving to spec-first OpenAPI would supersede this
   ADR and force client regeneration strategy changes.
+
+## Superseded by
+
+| Clause | Superseding ADR |
+|--------|-----------------|
+| Consequences (TypeScript client regeneration path) | [ADR-010](ADR-010-ui-makefile-api-client.md) Decision §3 |

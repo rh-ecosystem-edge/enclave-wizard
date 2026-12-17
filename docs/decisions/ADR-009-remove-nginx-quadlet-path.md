@@ -89,3 +89,9 @@ containers) is unrelated to production nginx/quadlet delivery.
 - Operators and e2e use `make rpm` + `make deploy` only.
 - Bringing back nginx/quadlet needs a new ADR with in-tree sources, packaging,
   and tests — not restoring `hack/provision.sh` as-is.
+
+## Superseded by
+
+| Clause | Superseding ADR |
+|--------|-----------------|
+| Context / out of scope (ephemeral Node UI Make targets) | [ADR-010](ADR-010-ui-makefile-api-client.md) Decision §§1 and 4 |

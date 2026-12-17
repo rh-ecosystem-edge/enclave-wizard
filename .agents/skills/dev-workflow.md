@@ -95,20 +95,14 @@ go test -race ./...        # with race detector
 
 ### Frontend tests
 
-Run inside a container (no Node.js on host):
-
 ```bash
-# Via the UI Makefile
-cd ui && make test
-
-# Or directly
-distrobox enter osac -- bash -c "cd ui && podman run --rm -v \$(pwd):/app:z -w /app node:24-alpine sh -c 'corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard test'"
+cd ui && yarn test
 ```
 
 ### TypeScript check
 
 ```bash
-distrobox enter osac -- bash -c "cd ui && podman run --rm -v \$(pwd):/app:z -w /app node:24-alpine sh -c 'corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard run -T tsc --noEmit'"
+cd ui && yarn build:all
 ```
 
 ## Key Directories

@@ -12,7 +12,7 @@ Run after modifying files under `ui/apps/wizard/src/`, after regenerating the AP
 ### 1. Run unit tests
 
 ```bash
-cd ui && make test
+cd ui && yarn test
 ```
 
 All tests must pass.
@@ -75,5 +75,5 @@ Stop the `make dev` and `make dev-ui` processes (Ctrl-C in each terminal).
 ## Quick check (tests only)
 
 ```bash
-cd ui && make test && echo "UNIT TESTS PASSED" || echo "UNIT TESTS FAILED"
+cd ui && yarn test && echo "UNIT TESTS PASSED" || echo "UNIT TESTS FAILED"
 ```

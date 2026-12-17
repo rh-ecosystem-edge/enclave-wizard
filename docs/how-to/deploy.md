@@ -100,7 +100,7 @@ TLS: self-signed cert generated at /etc/enclave-wizard/tls/
 make rpm
 ```
 
-1. Builds UI static assets (`make -C ui build-dist` → `ui/apps/wizard/dist`)
+1. Builds UI static assets (`cd ui && yarn build:all` → `ui/apps/wizard/dist`)
 2. Cross-compiles the Go binary for linux/amd64 (embeds the UI)
 3. Packages everything into an RPM with `rpmbuild`
 4. Generates a SHA256 checksum
@@ -135,7 +135,7 @@ rpm -e enclave-wizard
 |--------|-------------|
 | `make build` | Build UI assets + Go binary (requires local Go) |
 | `make build-linux` | Cross-compile Go binary for linux/amd64 |
-| `make -C ui build-dist` | Build Vite static assets into `ui/apps/wizard/dist` |
+| `cd ui && yarn build:all` | Build Vite static assets into `ui/apps/wizard/dist` |
 | `make rpm` | Build RPM package (runs build-linux first) |
 | `make deploy TARGET=user@host` | Deploy to target host in a VM |
 | `make teardown TARGET=user@host` | Tear down deployment |
