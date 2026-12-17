@@ -16,8 +16,9 @@ problem in Context.
 | [ADR-008](ADR-008-packaging-and-delivery.md) | Packaging and delivery on the Landing Zone |
 | [ADR-009](ADR-009-remove-nginx-quadlet-path.md) | Remove the nginx / Podman quadlet UI path |
 | [ADR-010](ADR-010-ui-makefile-api-client.md) | UI Makefile owns OpenAPI client generation |
+| [ADR-011](ADR-011-vite-dev-optional-https.md) | Vite dev server optional HTTPS from local certs |
 
 Status for ADR-002 through ADR-008: **Accepted** (documented from current
 practice on 2026-11-25). ADR-009: **Accepted** (2026-12-16); supersedes
-ADR-008 §4. ADR-010: **Accepted** (2026-12-18). Demo/replay and e2e strategy
-ADRs are intentionally out of this baseline.
+ADR-008 §4. ADR-010 and ADR-011: **Accepted** (2026-12-18). Demo/replay and
+e2e strategy ADRs are intentionally out of this baseline.

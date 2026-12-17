@@ -8,9 +8,11 @@ function makeHttpsConfig(): { key: Buffer; cert: Buffer } | undefined {
   if (process.env.VITE_HTTP === "1") {
     return undefined;
   }
-  
-  const wizardPackagePath = path.dirname(fileURLToPath(import.meta.url));
-  const certsPath = path.resolve(wizardPackagePath, "certs");
+
+  const certsPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "certs",
+  );
   const certFile =
     process.env.VITE_TLS_CERT ?? path.join(certsPath, "server.crt");
   const keyFile =
