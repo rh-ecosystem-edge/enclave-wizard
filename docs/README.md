@@ -2,11 +2,16 @@
 
 Docs are split by audience.
 
+## Architecture
+
+| Doc | Purpose |
+|-----|---------|
+| [Authentication](architecture/authentication.md) | Local admin auth, tokens, and TLS |
+
 ## Run / operate
 
 | Doc | Audience |
 |-----|----------|
-| [Authentication](authentication.md) | Operators and contributors who change auth |
 | [Deployment](deployment.md) | Operators who install or deploy the wizard |
 | [Enclave config reference](enclave-config.md) | Operators who edit Enclave config |
 | [OSAC configuration](osac-configuration.md) | Operators who configure OSAC |

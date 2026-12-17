@@ -2,7 +2,7 @@
 
 This document explains how Enclave Wizard authenticates users and protects its API.
 
-This document's audience is operators who run the wizard, and contributors who need to understand how the auth code works.
+Audience: operators who run the wizard, and contributors who change auth code.
 
 ## Summary
 
@@ -247,8 +247,7 @@ on a shared or production host.
 
 New `/api/v1/*` endpoints are protected by the same middleware unless you add
 them to the public-path list. See
-[how to add an API endpoint](contributing/how-to/add-api-endpoint.md)
-(contributor guide).
+[how to add an API endpoint](../contributing/how-to/add-api-endpoint.md).
 
 ## Automated checks
 
