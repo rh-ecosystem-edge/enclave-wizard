@@ -1,13 +1,22 @@
-# Enclave Wizard Deployment
+# How to Deploy Enclave Wizard
 
 ## Overview
 
-The enclave wizard consists of two components deployed inside a VM on a target host:
+The enclave wizard is deployed inside a VM on a target host as a single
+native systemd service:
 
-- **wizard-api** — Go binary running as a native systemd service, with full access to enclave configs and host tools (ansible, oc, make)
-- **wizard-ui** — nginx container (podman quadlet) serving the React UI and proxying API requests to the wizard-api
+- **enclave-wizard** — Go binary that serves the HTTP API and the embedded
+  React UI (`//go:embed` of `ui/apps/wizard/dist`), with full access to
+  enclave configs and host tools (ansible, oc, make)
 
-The deployment scripts handle the full lifecycle: build artifacts locally, boot a Fedora VM on the target host via libvirt, install everything via RPM, and set up port forwarding so the wizard is accessible externally.
+Delivery is the RPM + single systemd unit only
+([ADR-008](../decisions/ADR-008-packaging-and-delivery.md);
+[ADR-009](../decisions/ADR-009-remove-nginx-quadlet-path.md)
+supersedes ADR-008 §4).
+
+The deployment scripts handle the full lifecycle: build artifacts locally,
+boot a Fedora VM on the target host via libvirt, install everything via RPM,
+and set up port forwarding so the wizard is accessible externally.
 
 ## Prerequisites
 
@@ -24,7 +33,7 @@ The deployment scripts handle the full lifecycle: build artifacts locally, boot 
 ## Quick Start
 
 ```bash
-# Build everything (Go binary + UI container + RPM)
+# Build everything (UI assets + Go binary + RPM)
 make rpm
 
 # Deploy to a target host (boots VM, installs RPM, verifies)
@@ -42,8 +51,7 @@ make teardown TARGET=root@myserver.example.com
    - Installs ORAS
    - Pulls the enclave distribution from `quay.io/edge-infrastructure/enclave`
    - Extracts enclave to `/opt/enclave` and creates config files from examples
-   - Loads the wizard-ui container image
-   - Opens firewall ports and starts all services
+   - Opens firewall ports and starts `enclave-wizard.service`
 4. **Port forwarding** — iptables rules on the target host forward ports 3001 (HTTP) and 3443 (HTTPS) from the target to the VM
 5. **Verification** — The script checks that the API, HTTPS, HTTP→HTTPS redirect, and external access all work
 
@@ -73,15 +81,14 @@ The VM IP is shown in the deploy output.
 Your laptop                    Target host                      VM (enclave-wizard-lz)
 ─────────────                  ──────────────                   ──────────────────────
                                iptables forwards
-browser ──── :3443 ──────────► :3443 ─────────────────────────► nginx (HTTPS :3443)
-         (HTTPS)                                                  │
-                                                                  ├─► /api/v1/* → wizard-api (:8080)
-                                                                  └─► /*        → static UI files
-                               
-browser ──── :3001 ──────────► :3001 ─────────────────────────► nginx (:3001)
+browser ──── :3443 ──────────► :3443 ─────────────────────────► enclave-wizard (HTTPS :3443)
+         (HTTPS)                                                  ├─► /api/v1/* → API handlers
+                                                                  └─► /*        → embedded UI
+
+browser ──── :3001 ──────────► :3001 ─────────────────────────► enclave-wizard (:3001)
          (HTTP)                                                   └─► 301 redirect → HTTPS :3443
-                                                                
-                                                                wizard-api (native systemd)
+
+                                                                enclave-wizard (native systemd)
                                                                   └─► reads/writes /opt/enclave/config/
 
 TLS: self-signed cert generated at /etc/enclave-wizard/tls/
@@ -93,9 +100,8 @@ TLS: self-signed cert generated at /etc/enclave-wizard/tls/
 make rpm
 ```
 
-This runs inside containers (no local Go or Node.js needed):
-1. Cross-compiles the Go binary for linux/amd64
-2. Builds the wizard-ui container image (nginx + static files)
+1. Builds UI static assets (`make -C ui build-dist` → `ui/apps/wizard/dist`)
+2. Cross-compiles the Go binary for linux/amd64 (embeds the UI)
 3. Packages everything into an RPM with `rpmbuild`
 4. Generates a SHA256 checksum
 
@@ -115,7 +121,8 @@ scp out/enclave-wizard-*.rpm root@host:/tmp/
 ssh root@host "rpm -Uvh /tmp/enclave-wizard-*.rpm"
 ```
 
-The RPM handles everything: ORAS, enclave extraction, container image loading, firewall, and service startup.
+The RPM installs the binary, pulls/extracts enclave, configures firewall,
+and starts `enclave-wizard.service`.
 
 To uninstall:
 ```bash
@@ -126,10 +133,10 @@ rpm -e enclave-wizard
 
 | Target | Description |
 |--------|-------------|
-| `make build` | Build Go binary (requires local Go) |
-| `make build-linux` | Cross-compile Go binary for linux/amd64 (uses container) |
-| `make build-ui` | Build wizard-ui container image |
-| `make rpm` | Build RPM package (runs build-linux + build-ui first) |
+| `make build` | Build UI assets + Go binary (requires local Go) |
+| `make build-linux` | Cross-compile Go binary for linux/amd64 |
+| `make -C ui build-dist` | Build Vite static assets into `ui/apps/wizard/dist` |
+| `make rpm` | Build RPM package (runs build-linux first) |
 | `make deploy TARGET=user@host` | Deploy to target host in a VM |
 | `make teardown TARGET=user@host` | Tear down deployment |
 | `make test` | Run Go tests |
@@ -148,5 +155,5 @@ rpm -e enclave-wizard
 
 **Services not starting in the VM:**
 ```bash
-ssh -J root@target wizard@<vm-ip> "sudo journalctl -u enclave-wizard-api -u enclave-wizard-ui --no-pager -n 30"
+ssh -J root@target wizard@<vm-ip> "sudo journalctl -u enclave-wizard --no-pager -n 30"
 ```

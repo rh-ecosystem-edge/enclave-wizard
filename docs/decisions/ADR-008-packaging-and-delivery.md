@@ -15,7 +15,7 @@ on a Landing Zone (LZ) host (often inside a provisioned VM). The product
 includes a Go API and a React UI. Local `go run` / Vite flows are not enough
 for that install path.
 
-Operator-oriented steps also appear in [deployment.md](../../deployment.md);
+Operator-oriented steps also appear in [How to deploy](../how-to/deploy.md);
 where that guide and this ADR disagree, prefer the RPM/spec and
 `hack/deploy-wizard` behavior described here until the guide is updated.
 
@@ -73,7 +73,7 @@ where that guide and this ADR disagree, prefer the RPM/spec and
   path, RPM layout, enclave tarball coupling) affect deploy scripts and e2e
   assumptions.
 - Refactors that replace the embedded-UI RPM model must update this ADR and
-  align [deployment.md](../../deployment.md) (which may still describe the
+  align [How to deploy](../how-to/deploy.md) (which may still describe the
   nginx/quadlet layout).
 - Demo/replay and mock Enclave trees are development aids; they do not replace
   this delivery decision (out of scope for the first ADR baseline).

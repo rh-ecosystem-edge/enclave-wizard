@@ -54,7 +54,7 @@ containers) is unrelated to production nginx/quadlet delivery.
 ### Explicitly out of scope
 
 - Changing the embedded-UI RPM model itself (already decided in ADR-008).
-- Removing ephemeral Node containers used for `make build-ui` / UI tests.
+- Removing ephemeral Node containers used for `make -C ui build-dist` / UI tests.
 - Wizard “provision” e2e/config tests (`hack/e2e/test_provision*.sh`, UI
   bare-metal provisioning steps) — those names refer to Enclave provisioning
   flows, not `hack/provision.sh`.

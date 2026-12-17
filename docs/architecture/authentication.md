@@ -1,9 +1,5 @@
 # Authentication
 
-This document explains how Enclave Wizard authenticates users and protects its API.
-
-Audience: operators who run the wizard, and contributors who change auth code.
-
 ## Summary
 
 Enclave Wizard uses a single local admin account. There is no multi-user
@@ -243,11 +239,11 @@ on a shared or production host.
 |-------|----------|------|
 | Password and token store | `internal/auth/auth.go` | Hash load/create, verify, change, token create/validate. |
 | Auth HTTP handlers and middleware | `internal/api/auth.go` | Login, password change, auth mode, bearer middleware. |
-| Process wiring | `main.go` | Creates the store, prints the initial password, wraps the mux with middleware. |
+| Process wiring | `cmd/wizard/main.go` | Creates the store, prints the initial password, wraps the mux with middleware. |
 
 New `/api/v1/*` endpoints are protected by the same middleware unless you add
 them to the public-path list. See
-[how to add an API endpoint](../contributing/how-to/add-api-endpoint.md).
+[how to add an API endpoint](../how-to/add-api-endpoint.md).
 
 ## Automated checks
 

@@ -1,4 +1,4 @@
-# Recording Enclave Deployments
+# How to Record Enclave Deployments
 
 Record real ansible-runner output from a live enclave deployment for use with the wizard's replay mode.
 

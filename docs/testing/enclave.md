@@ -1,7 +1,5 @@
 # Enclave testing
 
-Enclave documents how Enclave is tested. This page only links there.
-
 Repository: [rh-ecosystem-edge/enclave](https://github.com/rh-ecosystem-edge/enclave)
 
 ## Enclave docs

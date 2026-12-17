@@ -9,5 +9,5 @@
 
 | If you need to... | Read... |
 |-------------------|---------|
-| Contribute | [docs/contributing/README.md](docs/contributing/README.md) |
+| Contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Test | [docs/testing/README.md](docs/testing/README.md) |

@@ -72,7 +72,7 @@ Every job is gated with `github.repository == 'rh-ecosystem-edge/enclave-wizard'
 - Cons: Slower and costlier for single-stack changes
 - Rejected: Path-scoped jobs match the “very simple but not wasteful” goal
 
-### Containerized UI build in CI (`make build-ui` / node image)
+### Containerized UI build in CI (`make -C ui build-dist` / node image)
 
 - Pros: Matches local Make target that uses Podman/Docker
 - Cons: Heavier runners; host commands preferred for these workflows

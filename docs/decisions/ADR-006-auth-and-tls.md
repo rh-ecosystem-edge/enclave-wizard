@@ -14,7 +14,7 @@ The wizard runs on a Landing Zone host on an operator LAN. It must keep
 casual or network-adjacent access from reading or writing Enclave config and
 starting deploys. It is a bootstrap tool, not a multi-tenant control plane.
 
-Operator-facing detail lives in [Authentication](../../architecture/authentication.md).
+Operator-facing detail lives in [Authentication](../architecture/authentication.md).
 This ADR records the architectural bets.
 
 ## Decision
