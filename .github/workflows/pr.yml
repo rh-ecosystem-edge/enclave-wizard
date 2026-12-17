@@ -72,12 +72,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
       - name: Lint (Biome)
-        # Root biome.json excludes packages/api-client (generated code).
-        run: yarn check:all
-      - name: Build (includes typecheck)
-        run: yarn build:all
+        run: yarn check
       - name: Unit tests
-        run: yarn workspace @enclave-wizard-ui/wizard test
+        run: yarn test
+      - name: Build (includes typechecking)
+        run: yarn build:all
 
   go:
     name: go

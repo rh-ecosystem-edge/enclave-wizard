@@ -9,10 +9,10 @@
   "scripts": {
     "build:all": "yarn workspaces foreach -t --all run build",
     "clean:all": "yarn workspaces foreach --all -p run clean",
-    "check:all": "biome check .",
-    "check:fix:all": "biome check --write .",
-    "test:all": "yarn workspace @enclave-wizard-ui/wizard test",
-    "start:all": "concurrently -k -n fe,be -c blue,green \"yarn workspace @enclave-wizard-ui/wizard start\" \"make -C .. dev\" "
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "test": "yarn workspace @enclave-wizard-ui/wizard test",
+    "start": "yarn workspace @enclave-wizard-ui/wizard start"
   },
   "engines": {
     "node": ">=24"
