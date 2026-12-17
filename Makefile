@@ -2,14 +2,13 @@ BIN_DIR := bin
 BINARY := $(BIN_DIR)/enclave-wizard
 GO := go
 CONTAINER_RUNTIME := $(shell command -v podman 2> /dev/null || echo docker)
-# Override or clear for networks that block public DNS (e.g. make build-ui BUILD_UI_DNS_FLAGS=).
-BUILD_UI_DNS_FLAGS ?= --dns=1.1.1.1 --dns=8.8.8.8 --dns-search=.
 # Keep in sync with .github/workflows/pr.yml (golangci-lint-action version).
 GOLANGCI_LINT_VERSION ?= v2.13.2
 WIZARD_VERSION ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 # Also used as the git ref (branch, tag, or commit SHA) to clone for deployment — see `make enclave-tarball`.
 ENCLAVE_VERSION ?= $(shell git -C ../enclave rev-parse --short HEAD 2>/dev/null || echo main)
 LDFLAGS := -w -s -X main.wizardVersion=$(WIZARD_VERSION) -X main.enclaveVersion=$(ENCLAVE_VERSION)
+TAGS := dev
 
 .DEFAULT_GOAL := help
 .DELETE_ON_ERROR:
@@ -19,35 +18,27 @@ LDFLAGS := -w -s -X main.wizardVersion=$(WIZARD_VERSION) -X main.enclaveVersion=
 help:
 	@hack/make/help.sh $(MAKEFILE_LIST)
 
-.PHONY: build build-go build-linux build-ui run test lint lint-install clean \
+.PHONY: build build-linux _build-ui run test lint lint-install clean \
 tidy deploy teardown generate generate-schema enclave-mock clean-enclave-mock \
 run-mock preview deploy-preview bm-emulation bm-emulation-config bm-teardown \
 test-config demo-build demo-start demo-stop demo-restart demo dev-ui \
-_ensure_bin_dir
+_ensure_bin_dir setup-githooks
 
 ##@ Build
 
-# Private: create $(BIN_DIR) before writing $(BINARY).
 _ensure_bin_dir:
 	mkdir -p $(BIN_DIR)
 
-## Build the frontend (Vite).
-build-ui:
-	$(CONTAINER_RUNTIME) run --rm $(BUILD_UI_DNS_FLAGS) -v $(PWD)/ui:/app:z -w /app node:24-alpine \
-		sh -c "corepack enable && yarn install && \
-		yarn workspace @enclave-wizard-ui/wizard run -T vite build"
-
-## Build Go binary only (skip UI). TAGS=dev for demo/recording.
-build-go: _ensure_bin_dir
-	$(GO) build -ldflags="$(LDFLAGS)" -tags "$(TAGS)" -o $(BINARY) .
+_build-ui:
+	$(MAKE) -C ui build-dist
 
 ## Build UI + Go binary.
-build: build-ui build-go
+build: _ensure_bin_dir _build-ui
+	$(GO) build -ldflags="$(LDFLAGS)" -tags "$(TAGS)" -o $(BINARY) ./cmd/wizard
 
-build-linux: build-ui _ensure_bin_dir
-	rm -f $(BINARY)
-	$(CONTAINER_RUNTIME) run --rm -v $(PWD):/app:z -w /app golang:latest \
-		sh -c "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags='$(LDFLAGS)' -tags '$(TAGS)' -o $(BINARY) ."
+build-linux: _ensure_bin_dir _build-ui
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+	$(GO) build -ldflags="$(LDFLAGS)" -tags "$(TAGS)" -o $(BINARY) ./cmd/wizard
 
 ##@ Run
 
@@ -56,13 +47,10 @@ run: build
 	./$(BINARY) --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
 ## Build and run in demo mode (foreground).
-run-demo: build-ui _ensure_bin_dir
-	$(GO) build -ldflags="$(LDFLAGS)" -tags dev -o $(BINARY) .
+run-demo: build
 	./$(BINARY) --demo-deploy --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
-preview: build-ui _ensure_bin_dir
-	$(CONTAINER_RUNTIME) run --rm -v $(PWD):/app:z -w /app golang:latest \
-		sh -c "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags='$(LDFLAGS)' -tags dev -o $(BINARY) ."
+preview: build-linux
 	hack/run-preview.sh $(PORT)
 
 ##@ Test & Lint
@@ -75,13 +63,13 @@ test:
 lint:
 	golangci-lint run ./...
 
-## Install golangci-lint (version matches PR CI).
-lint-install:
-	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $$(go env GOPATH)/bin $(GOLANGCI_LINT_VERSION)
-
 ##@ Maintenance
 
-.PHONY: setup-githooks
+## Install golangci-lint (version matches PR CI).
+lint-install:
+	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | \
+	sh -s -- -b $$(go env GOPATH)/bin $(GOLANGCI_LINT_VERSION)
+
 ## Enable hack/git hooks and commit template for this clone.
 setup-githooks:
 	git config core.hooksPath hack/git/hooks
@@ -213,12 +201,12 @@ ensure-dev-certs:
 	@cert="$(WIZARD_TLS_CERT)"; key="$(WIZARD_TLS_KEY)"; \
 	default_cert="$(WIZARD_TLS_CERT_DEFAULT)"; default_key="$(WIZARD_TLS_KEY_DEFAULT)"; \
 	if [ ! -f "$$cert" ] || [ ! -f "$$key" ]; then \
-		$(GO) run . generate-cert --cert "$$cert" --key "$$key"; \
+		$(GO) run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
 	elif ! command -v openssl >/dev/null 2>&1; then \
 		echo "warning: openssl not found; skipping TLS expiry check for $$cert" >&2; \
 	elif ! openssl x509 -in "$$cert" -noout -checkend 0 >/dev/null 2>&1; then \
 		if [ "$$cert" = "$$default_cert" ] && [ "$$key" = "$$default_key" ]; then \
-			$(GO) run . generate-cert --cert "$$cert" --key "$$key"; \
+			$(GO) run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
 		else \
 			echo "error: overridden TLS certificate has expired: $$cert" >&2; \
 			echo "Renew it, or unset WIZARD_TLS_CERT/WIZARD_TLS_KEY to use generated defaults." >&2; \
@@ -229,26 +217,22 @@ ensure-dev-certs:
 VITE_PORT ?= 3080
 API_PROXY_TARGET ?= https://127.0.0.1:3443
 
-## Run API + Vite (HMR). UI: https://localhost:$(VITE_PORT)/wizard (hack/tls certs).
-dev-ui: ensure-dev-certs
-	cd ui \
-	&& yarn install \
-	&& API_PROXY_TARGET=$(API_PROXY_TARGET) \
-		VITE_PORT=$(VITE_PORT) \
-		VITE_TLS_CERT=$(abspath $(WIZARD_TLS_CERT)) \
-		VITE_TLS_KEY=$(abspath $(WIZARD_TLS_KEY)) \
-		yarn run start
+## Run API + Vite (HMR); see ui/Makefile dev-ui.
+dev-ui:
+	$(MAKE) -C ui dev-ui \
+		VITE_PORT="$(VITE_PORT)" \
+		API_PROXY_TARGET="$(API_PROXY_TARGET)" \
+		WIZARD_TLS_CERT="$(WIZARD_TLS_CERT)" \
+		WIZARD_TLS_KEY="$(WIZARD_TLS_KEY)"
 
-## Build and run API (no-auth, enclave-mock); invoked by dev-ui for the API process.
-dev: _ensure_bin_dir
-	$(GO) build -ldflags="$(LDFLAGS)" -tags dev -o $(BINARY) .
+## Build and run API (no-auth, enclave-mock); started by ui yarn start / make -C ui dev-ui.
+dev: build
 	./$(BINARY) $(WIZARD_DEV_FLAGS)
 
 ##@ Demo Environment
 
 ## Build the binary for demo mode.
-demo-build: build-ui _ensure_bin_dir
-	$(GO) build -ldflags="$(LDFLAGS)" -tags dev -o $(BINARY) .
+demo-build: build
 
 ## Start demo in background. SPEED=10 PORT=3443 ENCLAVE_DIR=hack/enclave
 demo-start:

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"embed"
 	"flag"
 	"fmt"
 	"io/fs"
@@ -28,15 +27,14 @@ import (
 	"github.com/rh-ecosystem-edge/enclave-wizard/internal/runner"
 	"github.com/rh-ecosystem-edge/enclave-wizard/internal/tlscert"
 	"github.com/rh-ecosystem-edge/enclave-wizard/internal/validation"
+
+	"github.com/rh-ecosystem-edge/enclave-wizard/ui"
 )
 
 var (
 	wizardVersion  = "dev"
 	enclaveVersion = "dev"
 )
-
-//go:embed all:ui/apps/wizard/dist
-var uiFiles embed.FS
 
 type Options struct {
 	HTTPPort      int    `help:"HTTP port (redirects to HTTPS)" default:"3001"`
@@ -110,7 +108,7 @@ func SetupAPI(mux *http.ServeMux, enclaveDir string, authStore *auth.Store, opts
 }
 
 func setupUIHandler(mux *http.ServeMux) {
-	uiFS, err := fs.Sub(uiFiles, "ui/apps/wizard/dist")
+	uiFS, err := fs.Sub(ui.Bundle, "apps/wizard/dist")
 	if err != nil {
 		slog.Warn("embedded UI not available", "error", err)
 		return
