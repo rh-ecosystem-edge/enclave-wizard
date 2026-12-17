@@ -22,5 +22,4 @@ problem in Context.
 ## Notes
 
 - ADR-002 through ADR-008 were documented from current practice (2026-11-25).
-- ADR-009 supersedes ADR-008 §4.
 - Demo/replay and e2e strategy ADRs are intentionally out of this baseline.
