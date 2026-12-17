@@ -13,6 +13,10 @@
 | ansible-runner | 2.4.3+ | Required for `internal/runner` Go tests; otherwise those tests skip. Example: `uv tool install ansible-runner` |
 | ansible-core | 2.21.7+ | Provides `ansible-playbook` (Python 3.12+). Example: `uv tool install --python 3.12 'ansible-core>=2.21.7'` |
 
+You may install these on the host, or run them inside a **distrobox** or
+**devcontainer** with the same pinned versions. See
+[ADR-012](docs/decisions/ADR-012-contributor-isolated-toolchains.md).
+
 ### Git hooks and commit template
 
 ```bash
