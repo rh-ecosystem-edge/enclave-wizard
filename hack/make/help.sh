@@ -9,23 +9,23 @@ if [[ $# -lt 1 ]]; then
 	exit 1
 fi
 
-c=""
-b=""
-r=""
+cyan=""
+bold=""
+reset=""
 if [[ -z "${NO_COLOR:-}" ]]; then
-	c=$(printf '\033[36m')
-	b=$(printf '\033[1m')
-	r=$(printf '\033[0m')
+	cyan=$(printf '\033[36m')
+	bold=$(printf '\033[1m')
+	reset=$(printf '\033[0m')
 fi
 
-awk -v c="$c" -v b="$b" -v r="$r" '
-	BEGIN { printf "\nUsage:\n  make %s<target>%s\n", c, r }
+awk -v cyan="$cyan" -v bold="$bold" -v reset="$reset" '
+	BEGIN { printf "\nUsage:\n  make %s<target>%s\n\n", cyan, reset }
 	/^##[^@]/ { desc = substr($0, 3); next }
-	/^##@/ { printf "\n%s%s%s\n", b, substr($0, 5), r; desc = ""; next }
+	/^##@/ { printf "\n%s%s%s\n", bold, substr($0, 5), reset; desc = ""; next }
 	/^[a-zA-Z_0-9\/-]+:/ {
 		if (desc) {
 			target = $1; sub(/:.*/, "", target);
-			printf "  %s%-20s%s %s\n", c, target, r, desc;
+			printf "  %s%-20s%s %s\n", cyan, target, reset, desc;
 			desc = "";
 		}
 	}
