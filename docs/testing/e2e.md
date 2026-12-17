@@ -1,9 +1,9 @@
-# Testing
+# E2E tests
 
 End-to-end tests for the Enclave Configuration Wizard run against a
 CentOS Stream 9 VM deployed on a remote libvirt host. The VM runs the
-full wizard stack (Go API + nginx/UI container) installed via RPM, with
-iptables DNAT forwarding traffic from the host to the VM.
+wizard binary (API + embedded UI) installed via RPM, with iptables DNAT
+forwarding traffic from the host to the VM.
 
 ## Quick start
 
@@ -45,7 +45,7 @@ make e2e-full TARGET=root@myserver.example.com
 │  Target host (e.g. root@myserver.example.com)           │
 │                                                         │
 │  iptables DNAT:                                         │
-│    :3443 ──→ VM:3443 (HTTPS, nginx)                     │
+│    :3443 ──→ VM:3443 (HTTPS, enclave-wizard)            │
 │    :3001 ──→ VM:3001 (HTTP, redirects to HTTPS)         │
 │                                                         │
 │  ┌───────────────────────────────────────────────┐      │
@@ -54,15 +54,11 @@ make e2e-full TARGET=root@myserver.example.com
 │  │  User: wizard (sudo, SSH key auth)            │      │
 │  │                                               │      │
 │  │  ┌─────────────────────────────────────────┐  │      │
-│  │  │ enclave-wizard-api (systemd)            │  │      │
-│  │  │   Go binary on :8080                    │  │      │
+│  │  │ enclave-wizard (systemd)                │  │      │
+│  │  │   Go binary: API + embedded UI          │  │      │
 │  │  │   --enclave-dir /opt/enclave            │  │      │
-│  │  └─────────────────────────────────────────┘  │      │
-│  │  ┌─────────────────────────────────────────┐  │      │
-│  │  │ enclave-wizard-ui (podman quadlet)      │  │      │
-│  │  │   nginx container, host networking      │  │      │
-│  │  │   :3443 HTTPS → proxy /api/v1 → :8080   │  │      │
-│  │  │   :3001 HTTP  → 301 redirect to :3443   │  │      │
+│  │  │   :3443 HTTPS (API + UI)                │  │      │
+│  │  │   :3001 HTTP → 301 redirect to :3443    │  │      │
 │  │  │   Self-signed TLS cert                  │  │      │
 │  │  └─────────────────────────────────────────┘  │      │
 │  │                                               │      │
@@ -84,7 +80,7 @@ make e2e-full TARGET=root@myserver.example.com
 │                                      │
 │  Playwright tests:                   │
 │    https://host:3443/wizard          │
-│    → iptables DNAT → VM nginx        │
+│    → iptables DNAT → VM wizard       │
 └──────────────────────────────────────┘
 ```
 
@@ -362,5 +358,5 @@ ssh root@myserver "virsh domifaddr enclave-wizard-lz"
 **Service logs inside VM:**
 ```bash
 ssh -J root@myserver wizard@VM_IP \
-  "sudo journalctl -u enclave-wizard-api -u enclave-wizard-ui --no-pager -n 50"
+  "sudo journalctl -u enclave-wizard --no-pager -n 50"
 ```

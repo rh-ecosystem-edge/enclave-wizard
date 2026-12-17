@@ -215,8 +215,9 @@ the index only points at it.
 
 ## Other contributor docs
 
-- [Testing](testing.md) — how to run and write tests for this repo
-- [Testing patterns](enclave-testing-patterns.md) — Enclave lab test strategy and patterns
+- [Testing](../testing/README.md) — wizard vs Enclave test docs
+- [E2E tests](../testing/e2e.md) — remote libvirt e2e and Playwright
+- [Enclave testing](../testing/enclave.md) — links to Enclave lab/CI docs
 - [Recording deployments](recording-deployment.md) — recording ansible-runner output for demo mode
 - [Architecture Decision Records](decisions/README.md) — as-built baseline (ADR-001–008)
 - [ADR-001: GitHub Actions CI](decisions/ADR-001-github-actions-ci.md) — PR and release workflow decisions
