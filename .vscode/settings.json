@@ -1,7 +1,6 @@
 {
   "biome.enabled": true,
   "biome.requireConfiguration": true,
-  "biome.configurationPath": "./ui/biome.json",
   "biome.lsp.bin": {
     "darwin-arm64": "./ui/node_modules/@biomejs/cli-darwin-arm64/biome",
     "darwin-x64": "./ui/node_modules/@biomejs/cli-darwin-x64/biome",
