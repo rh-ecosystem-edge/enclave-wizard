@@ -67,7 +67,7 @@ enclave-wizard/
   hack/make/                       # Included Make fragments (build, run, …)
 ```
 
-Root [`Makefile`](Makefile) is a thin facade that includes named fragments under
+Root [`Makefile`](Makefile) includes named fragments under
 [`hack/make/`](hack/make/). Use `make help` for the live target list; do not
 invent targets.
 
