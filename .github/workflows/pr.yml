@@ -41,13 +41,12 @@ jobs:
               - 'enclave-mock/**'
             # Workflow YAML alone does not force go/ui. A release.yml stub
             # edit (or other .github-only change) should stay docs-like and
-            # skip stack jobs. Touch Makefile / .golangci.yml / hack / Containerfile
+            # skip stack jobs. Touch Makefile / .golangci.yml / hack
             # when a change should re-validate both stacks.
             shared:
               - 'Makefile'
               - '.golangci.yml'
               - 'hack/**'
-              - 'Containerfile'
 
   ui:
     name: ui

@@ -29,7 +29,7 @@ Use **two** GitHub Actions workflows only:
 |------------|------|
 | `ui/**` only | UI: Biome lint, build (includes typecheck), unit tests (host Node 24 + yarn) |
 | Go source (`*.go`, `go.mod` / `go.sum`, `enclave-mock/**`) | Go: golangci-lint, `make test`, Go build |
-| Shared/root (`Makefile`, `.golangci.yml`, `hack/**`, `Containerfile`) | Both job sets |
+| Shared/root (`Makefile`, `.golangci.yml`, `hack/**`) | Both job sets |
 | `.github/**` only (including `release.yml` / `pr.yml`) | Skip stack CI (`ci` aggregator still succeeds) |
 | `docs/**` only | Skip stack CI (`ci` aggregator still succeeds) |
 
