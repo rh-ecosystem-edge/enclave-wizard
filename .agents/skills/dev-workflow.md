@@ -8,7 +8,7 @@ description: Development workflow for enclave-wizard — building, running, test
 ## Quick Reference
 
 ```
-make help           # see all available targets (hack/make/*.mk fragments)
+make help           # see all available targets
 make demo           # build + start demo in background (one command)
 make demo-stop      # stop the demo
 make demo-restart   # restart the demo
@@ -76,11 +76,11 @@ The UI is embedded in the Go binary at build time via `//go:embed`. Changing UI 
 
 ```bash
 make build-go
-# optional: TAGS=dev make build-go   # default TAGS is already dev
 ```
 
 Skips Yarn. If `ui/apps/wizard/dist` is missing, `build-ui-stub` creates a
 minimal `index.html` so `//go:embed` succeeds (same idea as PR CI).
+Default `TAGS` is empty (production). Use `TAGS=dev` for demo/recording.
 
 ### Linux cross-compile (for deployment)
 
@@ -88,7 +88,9 @@ minimal `index.html` so `//go:embed` succeeds (same idea as PR CI).
 make build-linux
 ```
 
-Runs `build-ui` then a linux/amd64 `go build`. Used by `make rpm` and `make deploy`.
+Runs `build-ui` then a linux/amd64 `go build` without the `dev` tag.
+Used by `make rpm` and `make deploy`. For recording/preview builds, pass
+`TAGS=dev`.
 
 ## Testing
 

@@ -7,10 +7,12 @@ run: build
 	./$(BINARY) --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
 ## Build and run in demo mode (foreground).
-run-demo: build
+run-demo:
+	$(MAKE) build TAGS=dev
 	./$(BINARY) --demo-deploy --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
-preview: build-linux
+preview:
+	$(MAKE) build-linux TAGS=dev
 	hack/run-preview.sh $(PORT)
 
 run-mock: build
@@ -48,11 +50,12 @@ VITE_PORT ?= 3080
 API_PROXY_TARGET ?= https://127.0.0.1:3443
 
 ## Run Vite HMR (API: make dev or make dev-go in another terminal).
+## Pass absolute TLS paths: Yarn runs under ui/, so repo-relative hack/tls/* would miss.
 dev-ui: ensure-dev-certs
 	cd ui && \
 	API_PROXY_TARGET="$(API_PROXY_TARGET)" \
-	VITE_TLS_CERT="$(WIZARD_TLS_CERT)" \
-	VITE_TLS_KEY="$(WIZARD_TLS_KEY)" \
+	VITE_TLS_CERT="$(abspath $(WIZARD_TLS_CERT))" \
+	VITE_TLS_KEY="$(abspath $(WIZARD_TLS_KEY))" \
 	VITE_PORT="$(VITE_PORT)" \
 	yarn start
 

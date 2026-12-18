@@ -7,4 +7,6 @@ WIZARD_VERSION ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 # Also used as the git ref (branch, tag, or commit SHA) to clone for deployment — see `make enclave-tarball`.
 ENCLAVE_VERSION ?= $(shell git -C ../enclave rev-parse --short HEAD 2>/dev/null || echo main)
 LDFLAGS := -w -s -X main.wizardVersion=$(WIZARD_VERSION) -X main.enclaveVersion=$(ENCLAVE_VERSION)
-TAGS := dev
+# Empty by default so production builds (build-go, build-linux, rpm) omit the
+# `dev` tag. Pass TAGS=dev for demo/recording (see demo-build, run-demo, preview).
+TAGS ?=

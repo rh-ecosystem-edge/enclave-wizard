@@ -13,8 +13,9 @@ enclave-mock:
 clean-enclave-mock:
 	rm -rf enclave-mock
 
-## Build the binary for demo mode.
-demo-build: build
+## Build the binary for demo mode (requires the `dev` build tag).
+demo-build:
+	$(MAKE) build TAGS=dev
 
 ## Start demo in background. SPEED=10 PORT=3443 ENCLAVE_DIR=hack/enclave
 demo-start:
