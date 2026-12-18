@@ -3,7 +3,7 @@ CONTAINER_RUNTIME := $(shell command -v podman 2> /dev/null || command -v docker
 .DEFAULT_GOAL := help
 
 .PHONY: help
-## Displays this help
+## Display this help.
 help:
 	@../hack/make/help.sh $(MAKEFILE_LIST)
 
@@ -15,7 +15,7 @@ _clean-api-client:
 OPENAPI_GEN_IMAGE ?= quay.io/jkilzi/openapi-generator-cli:7.18.0
 OPENAPI_GEN_ARGS ?= generate --generator-key api-client
 
-## Generates the API client using the provided schema file
+## Generate the TypeScript API client.
 api-client: _clean-api-client
 	$(CONTAINER_RUNTIME) run --rm \
 		--name openapi-generator \
