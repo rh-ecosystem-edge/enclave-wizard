@@ -91,7 +91,6 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      # main.go embeds ui/apps/wizard/dist; stub before lint/test/compile.
       - name: Stub UI dist for go:embed
         run: make build-ui-stub
       # only-new-issues: pre-existing errcheck/staticcheck debt is #38;
@@ -105,7 +104,9 @@ jobs:
         run: make test
       - name: Build
         run: make build-go
-      - name: Make help (fragment wiring, smoke-test for the main Makefile facade)
+      # The following step checks that the root Makefile still loads by exercising
+      # the hack/make/*.mk includes; a bad path or fragment syntax makes `make help` fail.
+      - name: Make help
         run: make help
 
   # Single status for branch protection: passes when required jobs succeed or are skipped (e.g. docs-only).
