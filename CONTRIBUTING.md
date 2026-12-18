@@ -5,10 +5,10 @@
 | Tool | Version | Notes |
 |------|---------|-------|
 | Go | 1.25+ | Match `go.mod`. Newer host toolchains are fine; Go may download the module toolchain via `GOTOOLCHAIN=auto` |
-| Node | 24 | Required for Yarn UI work (`cd ui && yarn …`, Vite HMR via `make dev-ui`) |
+| Node | 24 | Required for Yarn UI work (`cd ui && yarn …`, Vite HMR via `make dev-ui` / `make dev-all`) |
 | golangci-lint | v2.13.2 | Same pin as PR CI; install with `make lint-install` |
 | Podman (or Docker) | latest | `cd ui && make api-client`, RPM packaging |
-| make | any | GNU Make |
+| make | any | GNU Make (`make help`; fragments under `hack/make/`) |
 | openssl | any | TLS cert expiry checks in `make ensure-dev-certs`. If missing, existing cert/key pairs are left unchanged |
 | ansible-runner | 2.4.3+ | Required for `internal/runner` Go tests; otherwise those tests skip. Example: `uv tool install ansible-runner` |
 | ansible-core | 2.21.7+ | Provides `ansible-playbook` (Python 3.12+). Example: `uv tool install --python 3.12 'ansible-core>=2.21.7'` |
@@ -64,11 +64,17 @@ enclave-wizard/
     packages/api-client/           # Generated TypeScript API client
   enclave-mock/                    # Fake enclave directory for local dev
   hack/                            # Deploy, RPM, e2e, infra, git hooks
+  hack/make/                       # Included Make fragments (build, run, …)
 ```
+
+Root [`Makefile`](Makefile) is a thin facade that includes named fragments under
+[`hack/make/`](hack/make/). Use `make help` for the live target list; do not
+invent targets.
 
 ## Running locally
 
-All three modes serve `https://localhost:3443`.
+API modes below serve `https://localhost:3443`. Vite HMR (when used) serves
+`https://localhost:3080` by default.
 
 ### Demo mode (recorded ansible-runner replay)
 
@@ -81,10 +87,14 @@ Builds with the `dev` tag and `--demo-deploy`. Background process; stop with `ma
 ### Dev mode (no auth, enclave-mock)
 
 ```bash
-make dev
+make dev                 # API only (full UI embed build + Go)
+make dev-go              # API only (Go compile; stubs dist if missing)
+make dev-all             # API + Vite HMR in one terminal (needs Yarn)
 ```
 
-Builds with the `dev` tag against `enclave-mock/` with `--no-auth`. Generates self-signed TLS certs if missing. Foreground — Ctrl-C to stop.
+`make dev` / `make dev-go` run against `enclave-mock/` with `--no-auth`.
+Foreground — Ctrl-C to stop. TLS defaults under `hack/tls/` via
+`make ensure-dev-certs`.
 
 ### Real mode (needs a real enclave directory)
 
@@ -97,14 +107,15 @@ Runs against `../enclave` (schemas, playbooks, and config required).
 ## UI development
 
 Yarn scripts in [`ui/package.json`](ui/package.json) are the source of truth for
-UI work. [`ui/Makefile`](ui/Makefile) regenerates the OpenAPI TypeScript client
-([ADR-010](docs/decisions/ADR-010-ui-makefile-api-client.md)); see
-`cd ui && make help`.
+day-to-day UI work. [`ui/Makefile`](ui/Makefile) regenerates the OpenAPI
+TypeScript client ([ADR-010](docs/decisions/ADR-010-ui-makefile-api-client.md));
+see `cd ui && make help`.
 
 | Goal | Command |
 |------|---------|
-| Vite HMR + API | `make dev-ui` |
-| Production UI assets | `cd ui && yarn build:all` |
+| Vite HMR + API (one terminal) | `make dev-all` |
+| Vite HMR only | `make dev-ui` (API: `make dev` or `make dev-go` in another terminal) |
+| Production UI assets | `cd ui && yarn build:all` or `make build-ui` |
 | UI lint / test | `cd ui && yarn check` / `yarn test` |
 | Regenerate API client | `cd ui && make api-client` |
 
@@ -124,11 +135,13 @@ Fork PRs that add new workflows may need a maintainer to **Approve and run workf
 ### Local commands that match PR CI
 
 ```bash
-# Go
+# Go (CI stubs dist with make build-ui-stub, then make build-go)
 make lint-install   # once
 make lint
 make test
-make build          # UI + Go → bin/enclave-wizard
+make build-ui-stub  # ensure ui/apps/wizard/dist for go:embed
+make build-go       # Go binary only
+make build          # full UI + Go → bin/enclave-wizard
 
 # UI — host Yarn (Node 24 on PATH; matches PR CI)
 cd ui && yarn install && yarn check && yarn build:all && yarn test
@@ -151,6 +164,7 @@ Details: [E2E tests](docs/testing/e2e.md).
 
 ```bash
 make build          # UI + Go binary (host arch)
+make build-go       # Go only (stubs dist if missing)
 make build-linux    # Cross-compile for linux/amd64
 make rpm            # RPM package (calls build-linux)
 make deploy TARGET=root@myhost            # with auth

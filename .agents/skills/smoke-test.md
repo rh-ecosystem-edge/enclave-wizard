@@ -19,12 +19,13 @@ All tests must pass.
 
 ### 2. Start the stack
 
-From the repo root (two terminals):
+From the repo root (preferred, one terminal):
 
 ```bash
-make dev      # API
-make dev-ui   # Vite HMR
+make dev-all   # API (build-go) + Vite HMR
 ```
+
+Or two terminals: `make dev-go` and `make dev-ui`.
 
 UI: `https://localhost:3080/wizard` — API: `https://127.0.0.1:3443`
 
@@ -70,7 +71,7 @@ Expected: at least 1.
 
 ### 8. Stop the stack
 
-Stop the `make dev` and `make dev-ui` processes (Ctrl-C in each terminal).
+Ctrl-C the `make dev-all` process (or both terminals if you used `dev-go` / `dev-ui`).
 
 ## Quick check (tests only)
 

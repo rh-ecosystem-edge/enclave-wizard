@@ -12,10 +12,10 @@ Run this whenever Go model structs or API endpoints change.
 ### 1. Start the backend
 
 ```bash
-make dev &
+make dev-go &
 ```
 
-Wait for "Listening on ..." message.
+Wait for "Listening on ..." message. (`dev-go` is enough for OpenAPI; no Vite.)
 
 ### 2. Download the updated OpenAPI spec
 

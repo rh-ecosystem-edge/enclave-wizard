@@ -1,0 +1,72 @@
+##@ Run
+
+.PHONY: run run-demo preview run-mock ensure-dev-certs dev-ui dev dev-go dev-all
+
+## Build and run against ../enclave.
+run: build
+	./$(BINARY) --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
+
+## Build and run in demo mode (foreground).
+run-demo: build
+	./$(BINARY) --demo-deploy --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
+
+preview: build-linux
+	hack/run-preview.sh $(PORT)
+
+run-mock: build
+	./$(BINARY) --enclave-dir enclave-mock \
+		--tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
+
+WIZARD_TLS_CERT_DEFAULT := hack/tls/server.crt
+WIZARD_TLS_KEY_DEFAULT := hack/tls/server.key
+WIZARD_TLS_CERT ?= $(WIZARD_TLS_CERT_DEFAULT)
+WIZARD_TLS_KEY ?= $(WIZARD_TLS_KEY_DEFAULT)
+WIZARD_DEV_FLAGS := --no-auth --enclave-dir enclave-mock \
+	--password-file /tmp/enclave-wizard-dev-pass \
+	--tls-cert $(WIZARD_TLS_CERT) --tls-key $(WIZARD_TLS_KEY)
+
+## Ensure local TLS cert/key exist (generate defaults; renew expired defaults only).
+ensure-dev-certs: build-ui-stub
+	@mkdir -p hack/tls
+	@cert="$(WIZARD_TLS_CERT)"; key="$(WIZARD_TLS_KEY)"; \
+	default_cert="$(WIZARD_TLS_CERT_DEFAULT)"; default_key="$(WIZARD_TLS_KEY_DEFAULT)"; \
+	if [ ! -f "$$cert" ] || [ ! -f "$$key" ]; then \
+		$(GO) run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
+	elif ! command -v openssl >/dev/null 2>&1; then \
+		echo "warning: openssl not found; skipping TLS expiry check for $$cert" >&2; \
+	elif ! openssl x509 -in "$$cert" -noout -checkend 0 >/dev/null 2>&1; then \
+		if [ "$$cert" = "$$default_cert" ] && [ "$$key" = "$$default_key" ]; then \
+			$(GO) run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
+		else \
+			echo "error: overridden TLS certificate has expired: $$cert" >&2; \
+			echo "Renew it, or unset WIZARD_TLS_CERT/WIZARD_TLS_KEY to use generated defaults." >&2; \
+			exit 1; \
+		fi; \
+	fi
+
+VITE_PORT ?= 3080
+API_PROXY_TARGET ?= https://127.0.0.1:3443
+
+## Run Vite HMR (API: make dev or make dev-go in another terminal).
+dev-ui: ensure-dev-certs
+	cd ui && \
+	API_PROXY_TARGET="$(API_PROXY_TARGET)" \
+	VITE_TLS_CERT="$(WIZARD_TLS_CERT)" \
+	VITE_TLS_KEY="$(WIZARD_TLS_KEY)" \
+	VITE_PORT="$(VITE_PORT)" \
+	yarn start
+
+## Build UI+Go and run API (no-auth, enclave-mock).
+dev: ensure-dev-certs
+	$(MAKE) build
+	./$(BINARY) $(WIZARD_DEV_FLAGS)
+
+## Build Go only and run API (no-auth, enclave-mock). Stubs dist if missing.
+dev-go: ensure-dev-certs
+	$(MAKE) build-go
+	./$(BINARY) $(WIZARD_DEV_FLAGS)
+
+## Run API + Vite HMR together (requires Node/Yarn). Uses build-go for the API.
+dev-all: ensure-dev-certs
+	cd ui && MAKE='$(MAKE)' yarn dev:all
+

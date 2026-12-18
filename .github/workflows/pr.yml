@@ -92,11 +92,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      # main.go embeds ui/apps/wizard/dist; create a stub before any go compile.
+      # main.go embeds ui/apps/wizard/dist; stub before lint/test/compile.
       - name: Stub UI dist for go:embed
-        run: |
-          mkdir -p ui/apps/wizard/dist
-          printf '%s\n' '<!DOCTYPE html><html></html>' > ui/apps/wizard/dist/index.html
+        run: make build-ui-stub
       # only-new-issues: pre-existing errcheck/staticcheck debt is #38;
       # fail the PR only on findings introduced by the diff.
       - name: golangci-lint
@@ -108,6 +106,8 @@ jobs:
         run: make test
       - name: Build
         run: make build-go
+      - name: Make help (fragment wiring, smoke-test for the main Makefile facade)
+        run: make help
 
   # Single status for branch protection: passes when required jobs succeed or are skipped (e.g. docs-only).
   ci:

@@ -48,7 +48,9 @@ No dedicated workflow on push to `main`. Quality is enforced on the PR; merge-to
 
 ### Go embed note
 
-`main.go` embeds `ui/apps/wizard/dist`. A Go-only CI job must ensure that directory exists (minimal stub file is enough) so `go build` succeeds without a full UI build.
+`main.go` embeds `ui/apps/wizard/dist`. A Go-only CI job runs
+`make build-ui-stub` (minimal `index.html` if missing) before lint/test, then
+`make build-go`, so compile succeeds without a full Yarn UI build.
 
 ### Required status check (post-merge)
 
@@ -89,5 +91,5 @@ Every job is gated with `github.repository == 'rh-ecosystem-edge/enclave-wizard'
 - Contributors get stack-specific CI feedback on PRs; docs-only PRs do not burn CI minutes on build/test.
 - Local Go lint aligns with CI via `make lint` (requires `golangci-lint` installed).
 - Release publishing stays a stub until a follow-up fills in build, e2e, and artifacts.
-- Go-only builds on a clean checkout need a stub `ui/apps/wizard/dist` for `//go:embed`.
+- Go-only builds on a clean checkout need `ui/apps/wizard/dist` for `//go:embed`; use `make build-ui-stub` (also a prerequisite of `make build-go`).
 - Biome must keep excluding `ui/packages/api-client` so generated code is not linted.

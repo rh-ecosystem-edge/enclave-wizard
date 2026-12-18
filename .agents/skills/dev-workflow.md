@@ -8,14 +8,19 @@ description: Development workflow for enclave-wizard — building, running, test
 ## Quick Reference
 
 ```
-make help           # see all available targets
+make help           # see all available targets (hack/make/*.mk fragments)
 make demo           # build + start demo in background (one command)
 make demo-stop      # stop the demo
 make demo-restart   # restart the demo
 make test           # run Go tests
 make build          # build UI + Go binary
-make build-go       # Go binary only (TAGS=dev for demo/recording)
-make lint           # run go vet
+make build-go       # Go binary only (stubs dist if missing)
+make build-ui-stub  # minimal ui/apps/wizard/dist for go:embed
+make lint           # golangci-lint
+make dev            # API only (full UI+Go build, enclave-mock, --no-auth)
+make dev-go         # API only (build-go, enclave-mock, --no-auth)
+make dev-ui         # Vite HMR only
+make dev-all        # API + Vite HMR together (yarn concurrently)
 ```
 
 ## Demo Environment
@@ -70,10 +75,12 @@ The UI is embedded in the Go binary at build time via `//go:embed`. Changing UI 
 ### Backend only (Go changes)
 
 ```bash
-TAGS=dev make build-go
+make build-go
+# optional: TAGS=dev make build-go   # default TAGS is already dev
 ```
 
-Skips the UI build. Use `TAGS=dev` when you need demo/recording features; omit it for a production-style binary.
+Skips Yarn. If `ui/apps/wizard/dist` is missing, `build-ui-stub` creates a
+minimal `index.html` so `//go:embed` succeeds (same idea as PR CI).
 
 ### Linux cross-compile (for deployment)
 
@@ -81,7 +88,7 @@ Skips the UI build. Use `TAGS=dev` when you need demo/recording features; omit i
 make build-linux
 ```
 
-Builds inside a container for linux/amd64. Used by `make rpm` and `make deploy`.
+Runs `build-ui` then a linux/amd64 `go build`. Used by `make rpm` and `make deploy`.
 
 ## Testing
 
@@ -155,8 +162,9 @@ An alternative to demo mode that runs against `enclave-mock/` — noop'd ansible
 
 | Mode | Command | Backend | Use for |
 |------|---------|---------|---------|
-| Demo | `make demo` | Recorded replays at 10x speed | UI dev, manual walkthrough |
-| Dev | `make dev` | Noop ansible tasks | Config write, validation flows |
+| Demo | `make demo` | Recorded replays at 10x speed | UI walkthrough without HMR |
+| Dev (API) | `make dev` / `make dev-go` | Noop ansible tasks | Config write, validation, OpenAPI |
+| Dev (HMR) | `make dev-all` | Same API + Vite | UI changes with live reload |
 | Real | `make run` | Real ansible (requires `../enclave`) | Full integration |
 
 ### Setup enclave-mock (first time)
@@ -174,14 +182,17 @@ make enclave-mock ENCLAVE_MOCK_BRANCH=<branch>
 ### Start dev mode
 
 ```bash
-make dev
+make dev        # API only; full embed build
+make dev-go     # API only; lighter Go compile
+make dev-all    # API + Vite HMR (one terminal; needs Node/Yarn)
 ```
 
-Runs in the foreground with `--no-auth` against `enclave-mock/`.
+API processes run in the foreground with `--no-auth` against `enclave-mock/`.
+For two terminals instead of `dev-all`: `make dev-go` and `make dev-ui`.
 
 ## Notes
 
-- Go and Node.js run inside `distrobox enter osac` — they're not installed on the host
+- Prefer an isolated toolchain (distrobox / devcontainer) when the host has no Go/Node — see ADR-012
 - The `dev` build tag enables demo/recording runner modes; production builds omit them
 - `--no-auth` skips bearer token checks but the login screen still appears in the UI (use any password shown at startup)
 - Config validation requires `ansible-runner` which is only available in the real enclave environment

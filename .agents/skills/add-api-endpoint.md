@@ -63,7 +63,7 @@ registerSection[models.MySection](api, cfg, "my-section",
 ## 5. Regenerate TypeScript client
 
 ```bash
-make dev &
+make dev-go &
 curl -sk https://localhost:3443/openapi.yaml -o ui/packages/api-client/api/openapi.yaml
 kill %1
 cd ui && make api-client

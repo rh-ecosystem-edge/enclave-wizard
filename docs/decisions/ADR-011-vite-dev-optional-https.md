@@ -11,9 +11,9 @@ Accepted
 ## Context
 
 Local UI work uses Vite with Hot Module Replacement (HMR) (`make dev-ui`,
-Yarn scripts under `ui/`). The Go wizard API serves HTTPS by default
-([ADR-006](ADR-006-auth-and-tls.md)). Contributors sometimes need the Vite
-origin on HTTPS too.
+`make dev-all`, or Yarn scripts under `ui/`). The Go wizard API serves HTTPS
+by default ([ADR-006](ADR-006-auth-and-tls.md)). Contributors sometimes need
+the Vite origin on HTTPS too.
 
 Not every contributor has TLS material ready. Forcing HTTPS for every Vite
 start adds friction (cert generation, browser trust prompts). The Vite config

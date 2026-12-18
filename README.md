@@ -106,11 +106,14 @@ Each run is represented by a `TaskRun` object:
 ## Development
 
 ```bash
+make help             # live Make targets (hack/make/*.mk)
 make setup-githooks   # one-time: commit template + Assisted-by hook (hack/git/)
-make build            # compile binary
+make build            # UI + Go binary
+make build-go         # Go only (stubs UI dist if missing)
 make test             # run tests
-make lint             # go vet
+make lint             # golangci-lint
 make tidy             # go mod tidy
+make dev-all          # local API + Vite HMR (see CONTRIBUTING)
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full developer guide

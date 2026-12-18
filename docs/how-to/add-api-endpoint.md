@@ -85,8 +85,8 @@ After adding endpoints, regenerate the frontend API client
 ([ADR-010](../decisions/ADR-010-ui-makefile-api-client.md)):
 
 ```bash
-# Start the backend to get the updated OpenAPI spec
-make dev &
+# Start the backend to get the updated OpenAPI spec (API only; lighter than make dev)
+make dev-go &
 # Wait for startup, then fetch the spec
 curl -sk https://localhost:3443/openapi.yaml -o ui/packages/api-client/api/openapi.yaml
 kill %1
