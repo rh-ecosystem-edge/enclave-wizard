@@ -18,27 +18,29 @@ TAGS := dev
 help:
 	@hack/make/help.sh $(MAKEFILE_LIST)
 
-.PHONY: build build-linux _build-ui run test lint lint-install clean \
+.PHONY: build build-go build-linux build-ui run test lint lint-install clean \
 tidy deploy teardown generate generate-schema enclave-mock clean-enclave-mock \
 run-mock preview deploy-preview bm-emulation bm-emulation-config bm-teardown \
 test-config demo-build demo-start demo-stop demo-restart demo dev-ui \
-_ensure_bin_dir setup-githooks
+_ensure-bin-dir setup-githooks
 
 ##@ Build
 
-_ensure_bin_dir:
+_ensure-bin-dir:
 	mkdir -p $(BIN_DIR)
 
-_build-ui:
-	$(MAKE) -C ui build-dist
+build-ui:
+	cd ui && yarn build:all
 
-## Build UI + Go binary.
-build: _ensure_bin_dir _build-ui
+build-go: _ensure-bin-dir
 	$(GO) build -ldflags="$(LDFLAGS)" -tags "$(TAGS)" -o $(BINARY) ./cmd/wizard
 
-build-linux: _ensure_bin_dir _build-ui
+build-linux: _ensure-bin-dir build-ui
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
 	$(GO) build -ldflags="$(LDFLAGS)" -tags "$(TAGS)" -o $(BINARY) ./cmd/wizard
+
+## Build UI + Go binary.
+build: build-ui build-go
 
 ##@ Run
 
@@ -217,15 +219,15 @@ ensure-dev-certs:
 VITE_PORT ?= 3080
 API_PROXY_TARGET ?= https://127.0.0.1:3443
 
-## Run API + Vite (HMR); see ui/Makefile dev-ui.
-dev-ui:
-	$(MAKE) -C ui dev-ui \
-		VITE_PORT="$(VITE_PORT)" \
-		API_PROXY_TARGET="$(API_PROXY_TARGET)" \
-		WIZARD_TLS_CERT="$(WIZARD_TLS_CERT)" \
-		WIZARD_TLS_KEY="$(WIZARD_TLS_KEY)"
+dev-ui: ensure-dev-certs
+	cd ui && \
+	API_PROXY_TARGET="$(API_PROXY_TARGET)" \
+	VITE_TLS_CERT="$(WIZARD_TLS_CERT)" \
+	VITE_TLS_KEY="$(WIZARD_TLS_KEY)" \
+	VITE_PORT="$(VITE_PORT)" \
+	yarn start
 
-## Build and run API (no-auth, enclave-mock); started by ui yarn start / make -C ui dev-ui.
+## Build and run API (no-auth, enclave-mock).
 dev: build
 	./$(BINARY) $(WIZARD_DEV_FLAGS)
 
