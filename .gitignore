@@ -1,5 +1,6 @@
 .DS_Store
 bin/
+tmp/
 out/
 wizard-ui.tar
 enclave-mock/

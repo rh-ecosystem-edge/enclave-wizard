@@ -64,10 +64,10 @@ dev: ensure-dev-certs
 	$(MAKE) build
 	./$(BINARY) $(WIZARD_DEV_FLAGS)
 
-## Build Go only and run API (no-auth, enclave-mock). Stubs dist if missing.
+## Run API with Air live reload (no-auth, enclave-mock). Stubs dist if missing.
 dev-go: ensure-dev-certs
-	$(MAKE) build-go
-	./$(BINARY) $(WIZARD_DEV_FLAGS)
+	go run github.com/air-verse/air@$(AIR_VERSION) \
+		-c .air.toml -- $(WIZARD_DEV_FLAGS)
 
 ## Run API + Vite HMR together (goreman). Needs Yarn for Vite only.
 dev-all: ensure-dev-certs

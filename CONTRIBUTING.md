@@ -88,13 +88,14 @@ Builds with the `dev` tag and `--demo-deploy`. Background process; stop with `ma
 
 ```bash
 make dev                 # API only (full UI embed build + Go)
-make dev-go              # API only (Go compile; stubs dist if missing)
-make dev-all             # API + Vite HMR in one terminal (needs Yarn)
+make dev-go              # API only (Air live reload; stubs dist if missing)
+make dev-all             # API (Air) + Vite HMR in one terminal (needs Yarn)
 ```
 
 `make dev` / `make dev-go` run against `enclave-mock/` with `--no-auth`.
 Foreground — Ctrl-C to stop. TLS defaults under `hack/tls/` via
 `make ensure-dev-certs`.
+`make dev-go` and `make dev-all` rebuild and restart the API with Air when Go files change.
 
 ### Real mode (needs a real enclave directory)
 
