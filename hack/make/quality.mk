@@ -4,7 +4,7 @@
 
 ## Run all Go tests with coverage.
 test:
-	$(GO) test -cover ./...
+	go test -cover ./...
 
 ## Run golangci-lint.
 lint:
@@ -24,14 +24,12 @@ setup-githooks:
 
 ## Run go mod tidy.
 tidy:
-	$(GO) mod tidy
-
-ENCLAVE_DIR ?= ../enclave
+	go mod tidy
 
 ## Generate Go types from enclave JSON schemas.
 generate-schema:
-	$(GO) run ./cmd/schemagen --enclave-dir $(ENCLAVE_DIR) --output internal/schema/
+	go run ./cmd/schemagen --enclave-dir $(ENCLAVE_DIR) --output internal/schema/
 
 ## Run all code generation.
 generate: generate-schema
-	$(GO) generate ./...
+	go generate ./...

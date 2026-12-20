@@ -2,18 +2,18 @@
 
 .PHONY: run run-demo preview run-mock ensure-dev-certs dev-ui dev dev-go dev-all
 
-## Build and run against ../enclave.
+## Build and run against ENCLAVE_DIR.
 run: build
-	./$(BINARY) --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
+	./$(BINARY) --enclave-dir $(ENCLAVE_DIR) --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
 ## Build and run in demo mode (foreground).
 run-demo:
 	$(MAKE) build TAGS=dev
-	./$(BINARY) --demo-deploy --enclave-dir ../enclave --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
+	./$(BINARY) --demo-deploy --enclave-dir $(ENCLAVE_DIR) --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 
 preview:
 	$(MAKE) build-linux TAGS=dev
-	hack/run-preview.sh $(PORT)
+	ENCLAVE_DIR='$(ENCLAVE_DIR)' hack/run-preview.sh $(PORT)
 
 run-mock: build
 	./$(BINARY) --enclave-dir enclave-mock \
@@ -33,12 +33,12 @@ ensure-dev-certs: build-ui-stub
 	@cert="$(WIZARD_TLS_CERT)"; key="$(WIZARD_TLS_KEY)"; \
 	default_cert="$(WIZARD_TLS_CERT_DEFAULT)"; default_key="$(WIZARD_TLS_KEY_DEFAULT)"; \
 	if [ ! -f "$$cert" ] || [ ! -f "$$key" ]; then \
-		$(GO) run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
+		go run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
 	elif ! command -v openssl >/dev/null 2>&1; then \
 		echo "warning: openssl not found; skipping TLS expiry check for $$cert" >&2; \
 	elif ! openssl x509 -in "$$cert" -noout -checkend 0 >/dev/null 2>&1; then \
 		if [ "$$cert" = "$$default_cert" ] && [ "$$key" = "$$default_key" ]; then \
-			$(GO) run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
+			go run ./cmd/wizard generate-cert --cert "$$cert" --key "$$key"; \
 		else \
 			echo "error: overridden TLS certificate has expired: $$cert" >&2; \
 			echo "Renew it, or unset WIZARD_TLS_CERT/WIZARD_TLS_KEY to use generated defaults." >&2; \
@@ -71,6 +71,6 @@ dev-go: ensure-dev-certs
 
 ## Run API + Vite HMR together (goreman). Needs Yarn for Vite only.
 dev-all: ensure-dev-certs
-	MAKE='$(MAKE)' $(GO) run github.com/mattn/goreman@$(GOREMAN_VERSION) \
+	MAKE='$(MAKE)' go run github.com/mattn/goreman@$(GOREMAN_VERSION) \
 		-f Procfile.dev -set-ports=false -rpc-server=false -exit-on-error start
 

@@ -8,9 +8,7 @@ rpm: build-linux
 
 ## Sync plugin defaults from enclave repo into hack/enclave/.
 update-enclave-overrides:
-	hack/update-enclave-overrides.sh
-
-ENCLAVE_REPO ?= https://github.com/rh-ecosystem-edge/enclave.git
+	ENCLAVE_DIR='$(ENCLAVE_DIR)' hack/update-enclave-overrides.sh
 
 ## Clone enclave at ENCLAVE_VERSION (branch/tag/sha) and package it for deployment.
 enclave-tarball: update-enclave-overrides
