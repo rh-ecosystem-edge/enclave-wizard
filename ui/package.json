@@ -13,7 +13,6 @@
     "check:fix": "biome check --write .",
     "test": "yarn workspace @enclave-wizard-ui/wizard test",
     "start": "yarn workspace @enclave-wizard-ui/wizard start",
-    "dev:all": "concurrently -k -n fe,be -c blue,green \"${MAKE:-make} -C .. dev-ui\" \"${MAKE:-make} -C .. dev-go\"",
     "generate:client": "./scripts/generate-client.sh"
   },
   "engines": {
@@ -25,7 +24,6 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "~6.3.0",
-    "concurrently": "9.2.1",
     "typescript": "~5.7.0",
     "vite": "~8.3.8"
   },

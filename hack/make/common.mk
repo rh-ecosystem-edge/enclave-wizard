@@ -3,6 +3,8 @@ BINARY := $(BIN_DIR)/enclave-wizard
 GO := go
 # Keep in sync with .github/workflows/pr.yml (golangci-lint-action version).
 GOLANGCI_LINT_VERSION ?= v2.13.2
+# Used by `make dev-all` (hack/make/run.mk).
+GOREMAN_VERSION ?= v0.3.19
 WIZARD_VERSION ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 # Also used as the git ref (branch, tag, or commit SHA) to clone for deployment — see `make enclave-tarball`.
 ENCLAVE_VERSION ?= $(shell git -C ../enclave rev-parse --short HEAD 2>/dev/null || echo main)

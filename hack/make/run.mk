@@ -69,7 +69,8 @@ dev-go: ensure-dev-certs
 	$(MAKE) build-go
 	./$(BINARY) $(WIZARD_DEV_FLAGS)
 
-## Run API + Vite HMR together (requires Node/Yarn). Uses build-go for the API.
+## Run API + Vite HMR together (goreman). Needs Yarn for Vite only.
 dev-all: ensure-dev-certs
-	cd ui && MAKE='$(MAKE)' yarn dev:all
+	MAKE='$(MAKE)' $(GO) run github.com/mattn/goreman@$(GOREMAN_VERSION) \
+		-f Procfile.dev -set-ports=false -rpc-server=false -exit-on-error start
 

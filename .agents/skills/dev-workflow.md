@@ -20,7 +20,7 @@ make lint           # golangci-lint
 make dev            # API only (full UI+Go build, enclave-mock, --no-auth)
 make dev-go         # API only (build-go, enclave-mock, --no-auth)
 make dev-ui         # Vite HMR only
-make dev-all        # API + Vite HMR together (yarn concurrently)
+make dev-all        # API + Vite HMR together (goreman)
 ```
 
 ## Demo Environment
