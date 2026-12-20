@@ -86,7 +86,7 @@ make e2e-full TARGET=root@myserver.example.com
 
 ## Deployment lifecycle
 
-### Deploy (`hack/deploy-wizard TARGET`)
+### Deploy (`hack/deploy-wizard.sh TARGET`)
 
 1. Transfers the RPM to the target host
 2. Downloads CentOS Stream 9 cloud image (cached after first run)
@@ -96,7 +96,7 @@ make e2e-full TARGET=root@myserver.example.com
 6. Sets up iptables DNAT forwarding from the host to the VM
 7. Verifies services: API health, HTTPS, HTTP→HTTPS redirect, external access
 
-### Teardown (`hack/teardown-wizard TARGET`)
+### Teardown (`hack/teardown-wizard.sh TARGET`)
 
 1. Removes all iptables NAT/FORWARD rules for ports 3001 and 3443
 2. Destroys and undefines the VM (including storage)
@@ -294,7 +294,7 @@ does not exist yet; do not add fake methods to an API client. Direct
 `APIRequestContext` calls are reserved for test setup or assertions about
 transport-level behavior, such as an expected unauthenticated response.
 
-## BMC emulation with `hack/ew`
+## BMC emulation with `hack/ew.sh`
 
 The `ew` CLI manages sushy-tools (Redfish BMC emulator) and DNS for
 testing with virtual bare-metal hosts.
@@ -303,7 +303,7 @@ testing with virtual bare-metal hosts.
 
 ```bash
 # Create 3 VMs with Redfish emulation
-hack/ew vm create --host root@myserver -n mgmt -c 3
+hack/ew.sh vm create --host root@myserver -n mgmt -c 3
 
 # Output: out/hosts/mgmt-01.yaml, mgmt-02.yaml, mgmt-03.yaml, mgmt-all.yaml
 # Each YAML contains: name, MAC, UUID, redfish URL, BMC credentials
@@ -316,11 +316,11 @@ hack/ew vm create --host root@myserver -n mgmt -c 3
 ### DNS management
 
 ```bash
-hack/ew dns create --host root@myserver
-hack/ew dns add --host root@myserver --name api.mgmt.example.com --ip 192.168.223.200
-hack/ew dns add --host root@myserver --name "*.apps.mgmt.example.com" --ip 192.168.223.201
-hack/ew dns list --host root@myserver
-hack/ew dns destroy --host root@myserver
+hack/ew.sh dns create --host root@myserver
+hack/ew.sh dns add --host root@myserver --name api.mgmt.example.com --ip 192.168.223.200
+hack/ew.sh dns add --host root@myserver --name "*.apps.mgmt.example.com" --ip 192.168.223.201
+hack/ew.sh dns list --host root@myserver
+hack/ew.sh dns destroy --host root@myserver
 ```
 
 **dnsmasq:** Container `enclave-dnsmasq` on `192.168.223.1:5353`
@@ -328,8 +328,8 @@ hack/ew dns destroy --host root@myserver
 ### Cleanup
 
 ```bash
-hack/ew vm destroy --host root@myserver -n mgmt -c 3
-hack/ew vm destroy --host root@myserver -n mgmt --all  # also removes sushy-tools and network
+hack/ew.sh vm destroy --host root@myserver -n mgmt -c 3
+hack/ew.sh vm destroy --host root@myserver -n mgmt --all  # also removes sushy-tools and network
 ```
 
 ## Troubleshooting

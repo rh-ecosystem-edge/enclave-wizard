@@ -20,7 +20,7 @@ OUTPUT_DIR="./out/hosts"
 usage() {
     echo "ew — Enclave Wizard development utility"
     echo ""
-    echo "Usage: ew <command> <subcommand> [options]"
+    echo "Usage: ew.sh <command> <subcommand> [options]"
     echo ""
     echo "Commands:"
     echo "  vm create    Create BMC-emulated VMs for wizard testing"
@@ -36,11 +36,11 @@ usage() {
     echo "  --host USER@HOST   Target host (required for all commands)"
     echo ""
     echo "Examples:"
-    echo "  ew vm create --host root@server -n hub-cp -c 3"
-    echo "  ew vm destroy --host root@server -n hub-cp -c 3"
-    echo "  ew dns create --host root@server"
-    echo "  ew dns add --host root@server --name api.mgmt.example.com --ip 192.168.223.100"
-    echo "  ew dns list --host root@server"
+    echo "  ew.sh vm create --host root@server -n hub-cp -c 3"
+    echo "  ew.sh vm destroy --host root@server -n hub-cp -c 3"
+    echo "  ew.sh dns create --host root@server"
+    echo "  ew.sh dns add --host root@server --name api.mgmt.example.com --ip 192.168.223.100"
+    echo "  ew.sh dns list --host root@server"
     exit 1
 }
 
@@ -292,7 +292,7 @@ cmd_dns_add() {
     done
 
     if [ -z "${name}" ] || [ -z "${ip}" ]; then
-        echo "Usage: ew dns add --host USER@HOST --name FQDN --ip IP"
+        echo "Usage: ew.sh dns add --host USER@HOST --name FQDN --ip IP"
         exit 1
     fi
 
@@ -323,7 +323,7 @@ cmd_dns_remove() {
     done
 
     if [ -z "${name}" ]; then
-        echo "Usage: ew dns remove --host USER@HOST --name FQDN"
+        echo "Usage: ew.sh dns remove --host USER@HOST --name FQDN"
         exit 1
     fi
 

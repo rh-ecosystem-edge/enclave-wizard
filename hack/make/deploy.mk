@@ -10,12 +10,12 @@ deploy-preview:
 ## Build wizard RPM + enclave tarball, then deploy. TARGET=root@host [AUTH=none] [ENCLAVE_VERSION=<branch/tag/sha>]
 deploy: rpm enclave-tarball
 	@test -n '$(TARGET)' || (echo "Usage: make deploy TARGET=root@host [AUTH=none]" && exit 1)
-	AUTH='$(AUTH)' hack/deploy-wizard '$(TARGET)'
+	AUTH='$(AUTH)' hack/deploy-wizard.sh '$(TARGET)'
 
 ## Tear down a remote deploy. TARGET=root@host
 teardown:
 	@test -n "$(TARGET)" || (echo "Usage: make teardown TARGET=root@host" && exit 1)
-	hack/teardown-wizard $(TARGET)
+	hack/teardown-wizard.sh $(TARGET)
 
 ## Build RPM, deploy, and run e2e. TARGET=root@host
 e2e: rpm

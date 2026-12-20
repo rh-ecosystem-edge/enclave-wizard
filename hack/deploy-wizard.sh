@@ -356,7 +356,7 @@ print(f'  Params written to {os.path.realpath(path)}')
     echo ""
     echo "  (Self-signed cert — accept the browser warning)"
     echo ""
-    echo "To remove:  ./hack/teardown-wizard ${TARGET}"
+    echo "To remove:  ./hack/teardown-wizard.sh ${TARGET}"
 else
     echo "Deployment failed. Check logs with:"
     echo "  ssh -J ${TARGET} wizard@${VM_IP} 'sudo journalctl -u enclave-wizard-api -u enclave-wizard-ui --no-pager -n 20'"

@@ -18,7 +18,7 @@ separate API unit.
 
 That alternate path is now harmful to keep:
 
-1. **Not what deploy uses** — `make deploy` / `hack/deploy-wizard` and the RPM
+1. **Not what deploy uses** — `make deploy` / `hack/deploy-wizard.sh` and the RPM
    (`hack/rpm/enclave-wizard.spec`, `hack/systemd/enclave-wizard.service`)
    install one `enclave-wizard` systemd unit. They do not call
    `hack/provision.sh`.

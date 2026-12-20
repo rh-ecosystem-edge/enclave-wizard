@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Clones enclave at ENCLAVE_VERSION (branch, tag, or commit SHA), applies
 # wizard-specific overrides from hack/enclave/, and packages it as a tarball
-# for hack/deploy-wizard to ship to the target VM. Cloning happens on the
+# for hack/deploy-wizard.sh to ship to the target VM. Cloning happens on the
 # machine running this script (not the VM), so the deploy works even when
 # the target lab network has no outbound access to GitHub.
 set -euo pipefail

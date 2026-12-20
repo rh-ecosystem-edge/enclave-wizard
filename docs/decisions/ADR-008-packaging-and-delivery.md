@@ -17,7 +17,7 @@ for that install path.
 
 Operator-oriented steps also appear in [How to deploy](../how-to/deploy.md);
 where that guide and this ADR disagree, prefer the RPM/spec and
-`hack/deploy-wizard` behavior described here until the guide is updated.
+`hack/deploy-wizard.sh` behavior described here until the guide is updated.
 
 ## Decision
 

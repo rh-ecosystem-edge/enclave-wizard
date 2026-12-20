@@ -12,7 +12,7 @@ Source1:        enclave-wizard.service
 Web-based install wizard for Red Hat Sovereign Enclave (RHSE).
 Single binary that serves both the API and the embedded UI with TLS.
 Expects an enclave checkout (schemas, playbooks, ansible-runner) already
-provisioned at the --enclave-dir path; see hack/deploy-wizard.
+provisioned at the --enclave-dir path; see hack/deploy-wizard.sh.
 
 %install
 install -D -m 0755 %{SOURCE0} %{buildroot}/usr/local/bin/enclave-wizard
