@@ -6,7 +6,7 @@ ENCLAVE_MOCK_BRANCH ?= main
 ENCLAVE_MOCK_REPO ?= git@github.com:rccrdpccl/enclave.git
 
 enclave-mock:
-	python3 hack/enclave-mock/generate-enclave-mock.py \
+	python3 hack/mock/generate-enclave-mock.py \
 		--branch $(ENCLAVE_MOCK_BRANCH) \
 		--repo $(ENCLAVE_MOCK_REPO)
 
