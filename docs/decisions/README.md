@@ -18,6 +18,7 @@ problem in Context.
 | [ADR-010](ADR-010-ui-makefile-api-client.md) | UI Makefile owns OpenAPI client generation |
 | [ADR-011](ADR-011-vite-dev-optional-https.md) | Vite dev server optional HTTPS from local certs |
 | [ADR-012](ADR-012-contributor-isolated-toolchains.md) | Isolated toolchains for contributors who avoid host Node/Go |
+| [ADR-013](ADR-013-ui-package-json-scripts.md) | UI script orchestration via package.json (no UI Makefile) |
 
 ## Notes
 

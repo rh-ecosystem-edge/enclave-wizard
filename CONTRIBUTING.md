@@ -7,7 +7,7 @@
 | Go | 1.25+ | Match `go.mod`. Newer host toolchains are fine; Go may download the module toolchain via `GOTOOLCHAIN=auto` |
 | Node | 24 | Required for Yarn UI work (`cd ui && yarn …`, Vite HMR via `make dev-ui` / `make dev-all`) |
 | golangci-lint | v2.13.2 | Same pin as PR CI; install with `make lint-install` |
-| Podman (or Docker) | latest | `cd ui && make api-client`, RPM packaging |
+| Podman (or Docker) | latest | `cd ui && yarn generate:client`, RPM packaging |
 | make | any | GNU Make (`make help`; fragments under `hack/make/`) |
 | openssl | any | TLS cert expiry checks in `make ensure-dev-certs`. If missing, existing cert/key pairs are left unchanged |
 | ansible-runner | 2.4.3+ | Required for `internal/runner` Go tests; otherwise those tests skip. Example: `uv tool install ansible-runner` |
@@ -107,9 +107,8 @@ Runs against `../enclave` (schemas, playbooks, and config required).
 ## UI development
 
 Yarn scripts in [`ui/package.json`](ui/package.json) are the source of truth for
-day-to-day UI work. [`ui/Makefile`](ui/Makefile) regenerates the OpenAPI
-TypeScript client ([ADR-010](docs/decisions/ADR-010-ui-makefile-api-client.md));
-see `cd ui && make help`.
+UI work, including OpenAPI TypeScript client generation
+([ADR-013](docs/decisions/ADR-013-ui-package-json-scripts.md)).
 
 | Goal | Command |
 |------|---------|
@@ -117,7 +116,7 @@ see `cd ui && make help`.
 | Vite HMR only | `make dev-ui` (API: `make dev` or `make dev-go` in another terminal) |
 | Production UI assets | `cd ui && yarn build:all` or `make build-ui` |
 | UI lint / test | `cd ui && yarn check` / `yarn test` |
-| Regenerate API client | `cd ui && make api-client` |
+| Regenerate API client | `cd ui && yarn generate:client` |
 
 ## Continuous Integration
 

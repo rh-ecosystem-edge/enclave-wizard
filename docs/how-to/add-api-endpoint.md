@@ -82,7 +82,7 @@ All `/api/v1/*` paths are automatically protected by `BearerAuthMiddleware` (exc
 ### 4. Regenerate the TypeScript client
 
 After adding endpoints, regenerate the frontend API client
-([ADR-010](../decisions/ADR-010-ui-makefile-api-client.md)):
+([ADR-013](../decisions/ADR-013-ui-package-json-scripts.md)):
 
 ```bash
 # Start the backend to get the updated OpenAPI spec (API only; lighter than make dev)
@@ -91,7 +91,7 @@ make dev-go &
 curl -sk https://localhost:3443/openapi.yaml -o ui/packages/api-client/api/openapi.yaml
 kill %1
 # Regenerate TypeScript client
-cd ui && make api-client
+cd ui && yarn generate:client
 ```
 
 ### 5. Use from the frontend

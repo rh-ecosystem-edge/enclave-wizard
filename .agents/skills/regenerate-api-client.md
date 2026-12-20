@@ -32,12 +32,12 @@ kill %1
 ### 4. Regenerate the TypeScript client
 
 ```bash
-cd ui && make api-client
+cd ui && yarn generate:client
 ```
 
-See [ADR-010](../../docs/decisions/ADR-010-ui-makefile-api-client.md). Runs
-`openapi-generator-cli` from `ui/openapitools.json`. Output:
-`ui/packages/api-client/src/`.
+See [ADR-013](../../docs/decisions/ADR-013-ui-package-json-scripts.md). Runs
+`ui/scripts/generate-client.sh` (`openapi-generator-cli` from
+`ui/openapitools.json`). Output: `ui/packages/api-client/src/`.
 
 ### 5. Verify
 

@@ -13,7 +13,8 @@
     "check:fix": "biome check --write .",
     "test": "yarn workspace @enclave-wizard-ui/wizard test",
     "start": "yarn workspace @enclave-wizard-ui/wizard start",
-    "dev:all": "concurrently -k -n fe,be -c blue,green \"${MAKE:-make} -C .. dev-ui\" \"${MAKE:-make} -C .. dev-go\""
+    "dev:all": "concurrently -k -n fe,be -c blue,green \"${MAKE:-make} -C .. dev-ui\" \"${MAKE:-make} -C .. dev-go\"",
+    "generate:client": "./scripts/generate-client.sh"
   },
   "engines": {
     "node": ">=24"

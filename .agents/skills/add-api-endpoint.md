@@ -66,7 +66,7 @@ registerSection[models.MySection](api, cfg, "my-section",
 make dev-go &
 curl -sk https://localhost:3443/openapi.yaml -o ui/packages/api-client/api/openapi.yaml
 kill %1
-cd ui && make api-client
+cd ui && yarn generate:client
 ```
 
 ## 6. Verify
