@@ -359,6 +359,6 @@ print(f'  Params written to {os.path.realpath(path)}')
     echo "To remove:  ./hack/teardown-wizard.sh ${TARGET}"
 else
     echo "Deployment failed. Check logs with:"
-    echo "  ssh -J ${TARGET} wizard@${VM_IP} 'sudo journalctl -u enclave-wizard-api -u enclave-wizard-ui --no-pager -n 20'"
+    echo "  ssh -J ${TARGET} wizard@${VM_IP} 'sudo journalctl -u enclave-wizard --no-pager -n 20'"
     exit 1
 fi
