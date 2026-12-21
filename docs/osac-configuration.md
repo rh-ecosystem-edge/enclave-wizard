@@ -8,15 +8,15 @@ OSAC defines three service experiences. The Wizard FALLBACK composition (used wh
 | Experience | Profile ID | Plugins | Description |
 |---|---|---|---|
 | **CaaS** | `caas` | trust-manager, rhbk, aap, amq-streams, osac | Self-service OpenShift cluster provisioning with Hosted Control Planes on bare metal |
-| **VMaaS** | `vmaas` | trust-manager, rhbk, aap, amq-streams, osac | Self-service virtual machine provisioning on OpenShift Virtualization |
+| **VMaaS** | `vmaas` | trust-manager, rhbk, aap, cnv, amq-streams, osac | Self-service virtual machine provisioning on OpenShift Virtualization |
 | **BMaaS** | `bmaas` | trust-manager, rhbk, aap, amq-streams, osac | Self-service bare metal server provisioning and lifecycle management |
 
 Selecting multiple experiences results in the union of their plugins.
 
-**Not in FALLBACK:** `authorino` is not part of these experiences. `gpu-passthrough`
-and `cnv` are not required plugins for this composition (CNV / OpenShift
-Virtualization work tracks separately, e.g. OSAC-7721). Live Enclave experience
-YAML from `GET /experiences` can still differ from FALLBACK.
+**Not in FALLBACK:** `authorino` is not part of these experiences. VMaaS includes
+`cnv` (OpenShift Virtualization) before `osac`, matching Enclave
+`experiences/vmaas/experience.yaml`. Live Enclave experience YAML from
+`GET /api/v1/experiences` can still differ from FALLBACK for other add-ons.
 
 A separate **GPU Compute** (`gpu`) experience maps to the `nvidia-gpu` plugin only.
 

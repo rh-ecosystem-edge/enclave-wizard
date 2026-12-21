@@ -91,18 +91,20 @@ test.describe("OSAC networking default seed", () => {
     );
     expect(osacYaml).not.toContain("osacProfile:");
 
-    // Path B / OSAC-7715: enabled_plugins keep the OSAC stack; no authorino
+    // Path B: CaaS+VMaaS enables the OSAC stack plus cnv; no authorino
     const globalYaml = await wizard.getYamlContent("global.yaml");
     for (const plugin of [
       "trust-manager",
       "rhbk",
       "aap",
+      "cnv",
       "amq-streams",
       "osac",
     ]) {
       expect(globalYaml).toContain(plugin);
     }
     expect(globalYaml).not.toContain("authorino");
+    expect(globalYaml).not.toContain("gpu-passthrough");
   });
 });
 

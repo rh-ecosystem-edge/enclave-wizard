@@ -144,7 +144,7 @@ describe("configReducer", () => {
       expect(global.osacProfile).toBeUndefined();
     });
 
-    it("includes amq-streams plugin for vmaas flavor", () => {
+    it("includes cnv and amq-streams plugins for vmaas flavor", () => {
       const state = configReducer(initialConfigState, {
         type: "TOGGLE_FLAVOR",
         flavor: "vmaas",
@@ -154,7 +154,7 @@ describe("configReducer", () => {
       const plugins = (state.configData.global as Record<string, unknown>)
         .enabled_plugins as string[];
       expect(plugins).toContain("amq-streams");
-      expect(plugins).not.toContain("cnv");
+      expect(plugins).toContain("cnv");
       expect(plugins).not.toContain("gpu-passthrough");
     });
 
@@ -184,7 +184,7 @@ describe("configReducer", () => {
       expect(plugins).toContain("aap");
       expect(plugins).toContain("trust-manager");
       expect(plugins).toContain("amq-streams");
-      expect(plugins).not.toContain("cnv");
+      expect(plugins).toContain("cnv");
       expect(state.selectedFlavors.has("vmaas")).toBe(true);
       expect(state.selectedFlavors.has("caas")).toBe(false);
     });

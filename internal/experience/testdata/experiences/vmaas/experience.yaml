@@ -7,11 +7,11 @@ plugins:
     order: 100
   - name: rhbk
     order: 101
-  - name: authorino
-    order: 102
   - name: aap
     order: 103
   - name: cnv
     order: 104
+  - name: amq-streams
+    order: 105
   - name: osac
     order: 200

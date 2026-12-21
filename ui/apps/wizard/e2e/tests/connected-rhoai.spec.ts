@@ -81,8 +81,8 @@ test.describe("Connected + VMaaS + GPU scenario", () => {
     await wizard.fillOsac({});
     await wizard.clickNext();
 
-    // VMaaS step — GPU checkbox only exists in fallback form (no nvidia-gpu schema).
-    // With a real Enclave tree the schema form is shown; full GPU UX is OSAC-7721.
+    // VMaaS step — optional NVIDIA GPU checkbox (nvidia-gpu; not CNV).
+    // Checkbox only exists in the fallback form when nvidia-gpu has no schema.
     const gpuCheckbox = page.locator("#enable-gpu");
     if (await gpuCheckbox.isVisible().catch(() => false)) {
       await wizard.enableGpuPassthrough();
@@ -93,6 +93,8 @@ test.describe("Connected + VMaaS + GPU scenario", () => {
     await wizard.clickNext();
     const globalYaml = await wizard.getYamlContent("global.yaml");
     expect(globalYaml).toContain("vmaas-gpu.lab.example.com");
+    expect(globalYaml).toContain("cnv");
+    expect(globalYaml).not.toContain("gpu-passthrough");
     if (await gpuCheckbox.isVisible().catch(() => false)) {
       expect(globalYaml).toContain("nvidia-gpu");
     }

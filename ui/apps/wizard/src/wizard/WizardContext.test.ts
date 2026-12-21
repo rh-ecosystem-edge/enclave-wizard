@@ -41,19 +41,23 @@ describe("wizardReducer", () => {
         "trust-manager",
         "rhbk",
         "aap",
+        "cnv",
         "amq-streams",
         "osac",
       ]),
     );
     expect(plugins).not.toContain("authorino");
+    expect(plugins).not.toContain("gpu-passthrough");
+    const global = state.configData.global as Record<string, unknown>;
+    expect(global.osacProfilesList).toEqual(["vmaas"]);
   });
 
-  it("keeps shared plugins when an unselected sibling also lists them", () => {
+  it("preserves extra live experience plugins beyond FALLBACK", () => {
     const liveExperiences = FALLBACK_EXPERIENCES.map((exp) =>
       exp.id === "vmaas"
         ? {
             ...exp,
-            plugins: [...exp.plugins, { name: "gpu-passthrough", order: 105 }],
+            plugins: [...exp.plugins, { name: "custom-addon", order: 106 }],
           }
         : exp,
     );
@@ -75,11 +79,49 @@ describe("wizardReducer", () => {
         "trust-manager",
         "rhbk",
         "aap",
+        "cnv",
         "amq-streams",
         "osac",
-        "gpu-passthrough",
+        "custom-addon",
       ]),
     );
+  });
+
+  it("unions cnv for CaaS+VMaaS and drops cnv when VMaaS is deselected", () => {
+    let state = wizardReducer(initialWizardState, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "caas",
+      experiences: FALLBACK_EXPERIENCES,
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: FALLBACK_EXPERIENCES,
+    });
+    let plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).toContain("cnv");
+    expect(
+      (state.configData.global as Record<string, unknown>).osacProfilesList,
+    ).toEqual(expect.arrayContaining(["caas", "vmaas"]));
+
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "bmaas",
+      experiences: FALLBACK_EXPERIENCES,
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: FALLBACK_EXPERIENCES,
+    });
+    plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).not.toContain("cnv");
+    expect(state.selectedFlavors.has("vmaas")).toBe(false);
+    expect(
+      (state.configData.global as Record<string, unknown>).osacProfilesList,
+    ).toEqual(expect.arrayContaining(["caas", "bmaas"]));
   });
 
   it("toggles a flavor off", () => {
