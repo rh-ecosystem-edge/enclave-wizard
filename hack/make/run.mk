@@ -1,6 +1,6 @@
 ##@ Run
 
-.PHONY: run run-demo preview run-mock ensure-dev-certs dev-ui dev dev-go dev-all
+.PHONY: run run-demo preview run-mock ensure-dev-certs dev-ui dev dev-go dev-mode
 
 ## Build and run against ENCLAVE_DIR.
 run: build
@@ -70,7 +70,7 @@ dev-go: ensure-dev-certs
 		-c .air.toml -- $(WIZARD_DEV_FLAGS)
 
 ## Run API + Vite HMR together (goreman). Needs Yarn for Vite only.
-dev-all: ensure-dev-certs
+dev-mode: ensure-dev-certs
 	MAKE='$(MAKE)' go run github.com/mattn/goreman@$(GOREMAN_VERSION) \
 		-f Procfile.dev -set-ports=false -rpc-server=false -exit-on-error start
 

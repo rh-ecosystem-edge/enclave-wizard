@@ -9,7 +9,6 @@ include_ext = ["go"]
 exclude_dir = ["tmp", "bin", "ui", "enclave-mock", "vendor", "fixtures", ".git"]
 exclude_regex = ["_test\\.go"]
 stop_on_error = true
-# SIGINT, then SIGKILL. The wizard shuts down on SIGINT; do not wait for the 30s runner timeout.
 send_interrupt = true
 kill_delay = "2s"
 

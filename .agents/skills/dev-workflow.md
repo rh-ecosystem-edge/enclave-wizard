@@ -17,10 +17,7 @@ make build          # build UI + Go binary
 make build-go       # Go binary only (stubs dist if missing)
 make build-ui-stub  # minimal ui/apps/wizard/dist for go:embed
 make lint           # golangci-lint
-make dev            # API only (full UI+Go build, enclave-mock, --no-auth)
-make dev-go         # API only (Air live reload, enclave-mock, --no-auth)
-make dev-ui         # Vite HMR only
-make dev-all        # API (Air) + Vite HMR together (goreman)
+make dev-mode       # dev mode: API (Air) + Vite HMR (one terminal)
 ```
 
 ## Demo Environment
@@ -140,8 +137,6 @@ make demo-restart    # if demo is running
 make test            # run tests first
 ```
 
-`make dev-go` and `make dev-all` rebuild and restart the API with Air when a `.go` file changes.
-
 ### After modifying a UI file
 
 ```bash
@@ -167,8 +162,7 @@ An alternative to demo mode that runs against `enclave-mock/` — noop'd ansible
 | Mode | Command | Backend | Use for |
 |------|---------|---------|---------|
 | Demo | `make demo` | Recorded replays at 10x speed | UI walkthrough without HMR |
-| Dev (API) | `make dev` / `make dev-go` | Noop ansible tasks | Config write, validation, OpenAPI |
-| Dev (HMR) | `make dev-all` | Same API + Vite | UI changes with live reload; Go live reload via Air |
+| Dev | `make dev-mode` | Noop ansible tasks + Vite | Config write, validation, OpenAPI, UI and Go live reload |
 | Real | `make run` | Real ansible (requires `../enclave`) | Full integration |
 
 ### Setup enclave-mock (first time)
@@ -186,15 +180,11 @@ make enclave-mock ENCLAVE_MOCK_BRANCH=<branch>
 ### Start dev mode
 
 ```bash
-make dev        # API only; full embed build
-make dev-go     # API only; Air rebuilds when Go files change
-make dev-all    # API (Air) + Vite HMR (one terminal; needs Node/Yarn)
+make dev-mode
 ```
 
-API processes run in the foreground with `--no-auth` against `enclave-mock/`.
-`make dev-go` and the API process in `make dev-all` use [Air](https://github.com/air-verse/air).
-Saving a `.go` file rebuilds and restarts the API.
-For two terminals instead of `dev-all`: `make dev-go` and `make dev-ui`.
+Runs the API (Air) and Vite HMR in one terminal. Needs Node and Yarn.
+The process stays in the foreground with `--no-auth` against `enclave-mock/`.
 
 ## Notes
 

@@ -5,7 +5,7 @@
 | Tool | Version | Notes |
 |------|---------|-------|
 | Go | 1.25+ | Match `go.mod`. Newer host toolchains are fine; Go may download the module toolchain via `GOTOOLCHAIN=auto` |
-| Node | 24 | Required for Yarn UI work (`cd ui && yarn …`, Vite HMR via `make dev-ui` / `make dev-all`) |
+| Node | 24 | Required for Yarn UI work (`cd ui && yarn …`, Vite HMR via `make dev-ui` / `make dev-mode`) |
 | golangci-lint | v2.13.2 | Same pin as PR CI; install with `make lint-install` |
 | Podman (or Docker) | latest | `cd ui && yarn generate:client`, RPM packaging |
 | make | any | GNU Make (`make help`; fragments under `hack/make/`) |
@@ -89,13 +89,12 @@ Builds with the `dev` tag and `--demo-deploy`. Background process; stop with `ma
 ```bash
 make dev                 # API only (full UI embed build + Go)
 make dev-go              # API only (Air live reload; stubs dist if missing)
-make dev-all             # API (Air) + Vite HMR in one terminal (needs Yarn)
+make dev-mode             # API (Air) + Vite HMR in one terminal (needs Yarn)
 ```
 
 `make dev` / `make dev-go` run against `enclave-mock/` with `--no-auth`.
 Foreground — Ctrl-C to stop. TLS defaults under `hack/tls/` via
 `make ensure-dev-certs`.
-`make dev-go` and `make dev-all` rebuild and restart the API with Air when Go files change.
 
 ### Real mode (needs a real enclave directory)
 
@@ -113,9 +112,8 @@ UI work, including OpenAPI TypeScript client generation
 
 | Goal | Command |
 |------|---------|
-| Vite HMR + API (one terminal) | `make dev-all` |
-| Vite HMR only | `make dev-ui` (API: `make dev` or `make dev-go` in another terminal) |
-| Production UI assets | `cd ui && yarn build:all` or `make build-ui` |
+| Vite HMR + API (one terminal) | `make dev-mode` |
+| Production UI assets | `make build-ui` |
 | UI lint / test | `cd ui && yarn check` / `yarn test` |
 | Regenerate API client | `cd ui && yarn generate:client` |
 
@@ -164,7 +162,7 @@ Details: [E2E tests](docs/testing/e2e.md).
 
 ```bash
 make build          # UI + Go binary (host arch)
-make build-go       # Go only (stubs dist if missing)
+make build-go       # Go only (stubs ui/app/wizard/dist if missing)
 make build-linux    # Cross-compile for linux/amd64
 make rpm            # RPM package (calls build-linux)
 make deploy TARGET=root@myhost            # with auth

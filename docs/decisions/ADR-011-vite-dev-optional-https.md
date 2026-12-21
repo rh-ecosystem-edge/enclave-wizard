@@ -11,7 +11,7 @@ Accepted
 ## Context
 
 Local UI work uses Vite with Hot Module Replacement (HMR) (`make dev-ui`,
-`make dev-all`, or Yarn scripts under `ui/`). The Go wizard API serves HTTPS
+`make dev-mode`, or Yarn scripts under `ui/`). The Go wizard API serves HTTPS
 by default ([ADR-006](ADR-006-auth-and-tls.md)). Contributors sometimes need
 the Vite origin on HTTPS too.
 
