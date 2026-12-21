@@ -61,7 +61,7 @@ dev-ui: ensure-dev-certs
 
 ## Build UI+Go and run API (no-auth, enclave-mock).
 dev: ensure-dev-certs
-	$(MAKE) build
+	$(MAKE) build TAGS=dev
 	./$(BINARY) $(WIZARD_DEV_FLAGS)
 
 ## Run API with Air live reload (no-auth, enclave-mock). Stubs dist if missing.

@@ -2,7 +2,7 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/enclave-wizard ./cmd/wizard"
+cmd = "go build -tags dev -o ./tmp/enclave-wizard ./cmd/wizard"
 bin = "./tmp/enclave-wizard"
 entrypoint = ["./tmp/enclave-wizard"]
 include_ext = ["go"]

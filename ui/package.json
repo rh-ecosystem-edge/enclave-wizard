@@ -13,7 +13,7 @@
     "check:fix": "biome check --write .",
     "test": "yarn workspace @enclave-wizard-ui/wizard test",
     "start": "yarn workspace @enclave-wizard-ui/wizard start",
-    "generate:client": "./scripts/generate-client.sh"
+    "generate:client": "yarn workspace @enclave-wizard-ui/api-client generate"
   },
   "engines": {
     "node": ">=24"

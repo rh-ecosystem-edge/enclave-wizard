@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build": "yarn run -T tsc -b",
-    "clean": "rm -rf node_modules dist .tmp"
+    "clean": "rm -rf node_modules dist .tmp",
+    "generate": "./scripts/generate.sh"
   }
 }

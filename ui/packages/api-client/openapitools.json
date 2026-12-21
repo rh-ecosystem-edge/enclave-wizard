@@ -5,8 +5,8 @@
     "version": "7.18.0",
     "generators": {
       "api-client": {
-        "inputSpec": "packages/api-client/api/openapi.yaml",
-        "output": "packages/api-client",
+        "inputSpec": "api/openapi.yaml",
+        "output": ".",
         "generatorName": "typescript-fetch",
         "additionalProperties": {
           "npmName": "@enclave-wizard-ui/api-client",
