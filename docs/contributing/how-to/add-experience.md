@@ -107,7 +107,7 @@ Create `ui/apps/wizard/src/wizard/steps/MyConfigStep.tsx` following the pattern 
 
 | ID | Name | Plugins |
 |----|------|---------|
-| `caas` | Containers as a Service | trust-manager, rhbk, authorino, aap, osac |
-| `vmaas` | VMs as a Service | trust-manager, rhbk, authorino, aap, cnv, osac |
-| `bmaas` | Bare Metal as a Service | trust-manager, rhbk, authorino, aap, osac |
+| `caas` | Containers as a Service | trust-manager, rhbk, aap, amq-streams, osac |
+| `vmaas` | VMs as a Service | trust-manager, rhbk, aap, cnv, amq-streams, osac |
+| `bmaas` | Bare Metal as a Service | trust-manager, rhbk, aap, amq-streams, osac |
 | `gpu` | GPU Compute | nvidia-gpu |

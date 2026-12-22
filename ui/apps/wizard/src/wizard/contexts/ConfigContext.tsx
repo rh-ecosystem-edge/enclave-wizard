@@ -1,6 +1,7 @@
 import type React from "react";
 import { createContext, useContext, useReducer } from "react";
 import type { Experience } from "../experiences.ts";
+import { mergeExperiencePlugins } from "../experiences.ts";
 import type { FlavorDefinition } from "../flavors.ts";
 
 export interface ConfigData {
@@ -82,17 +83,15 @@ export function configReducer(
         existingPlugins.filter((p) => !allFlavorPlugins.has(p)),
       );
 
-      // Add plugins for selected flavors
-      for (const f of action.flavors) {
-        if (!nextFlavors.has(f.id)) continue;
-        const exp = action.experiences.find((e) => e.id === f.experienceId);
-        if (!exp) continue;
-        for (const p of exp.plugins.sort((a, b) => a.order - b.order)) {
-          allPlugins.add(p.name);
-        }
+      // Add plugins for selected flavors in deterministic precedence order
+      const selected = action.flavors.filter((f) => nextFlavors.has(f.id));
+      for (const p of mergeExperiencePlugins(
+        selected.map((f) => f.experienceId),
+        action.experiences,
+      )) {
+        allPlugins.add(p);
       }
 
-      const selected = action.flavors.filter((f) => nextFlavors.has(f.id));
       const profilesList = selected.map((f) => f.id);
 
       let updated = setNestedField(
