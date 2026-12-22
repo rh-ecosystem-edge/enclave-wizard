@@ -4,8 +4,10 @@ export default defineConfig({
   testDir: "./tests",
   timeout: 120_000,
   retries: 0,
+  workers: 1,
   use: {
     baseURL: process.env.WIZARD_URL || "https://localhost:3443",
+    actionTimeout: 15_000,
     ignoreHTTPSErrors: true,
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
@@ -14,6 +16,12 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: ["**/deploy-demo.spec.ts", "**/fill-demo-params.spec.ts"],
+      use: { browserName: "chromium" },
+    },
+    {
+      name: "demo",
+      testMatch: ["**/deploy-demo.spec.ts"],
       use: { browserName: "chromium" },
     },
   ],

@@ -12,8 +12,9 @@
     "check:fix": "yarn run -T biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test --config e2e/playwright.config.ts",
-    "e2e:headed": "playwright test --config e2e/playwright.config.ts --headed"
+    "e2e": "playwright test --config e2e/playwright.config.ts --project=chromium",
+    "e2e:demo": "playwright test --config e2e/playwright.config.ts --project=demo",
+    "e2e:headed": "playwright test --config e2e/playwright.config.ts --project=chromium --headed"
   },
   "dependencies": {
     "@codemirror/lang-yaml": "^6.1.0",

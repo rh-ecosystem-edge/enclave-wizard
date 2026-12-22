@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { Download, Page } from "@playwright/test";
+import { type Download, expect, type Page } from "@playwright/test";
 
 export interface LandingZoneConfig {
   disconnected: boolean;
@@ -95,9 +95,32 @@ export interface CaasConfig {
 }
 
 export class WizardPage {
+  private freshConfigRouteInstalled = false;
+
   constructor(private page: Page) {}
 
-  async goto() {
+  async goto(options: { freshConfig?: boolean } = {}) {
+    const { freshConfig = true } = options;
+    if (freshConfig && !this.freshConfigRouteInstalled) {
+      await this.page.route("**/api/v1/config", (route) => {
+        if (route.request().method() === "GET") {
+          return route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({
+              global: {},
+              certificates: {},
+              cloudInfra: {},
+            }),
+          });
+        }
+        return route.continue();
+      });
+      this.freshConfigRouteInstalled = true;
+    } else if (!freshConfig && this.freshConfigRouteInstalled) {
+      await this.page.unroute("**/api/v1/config");
+      this.freshConfigRouteInstalled = false;
+    }
     await this.page.goto("/wizard");
     await this.page.waitForLoadState("networkidle");
   }
@@ -129,11 +152,18 @@ export class WizardPage {
   async selectFlavor(title: string) {
     // Prefer the flavor card control — getByText(title) also matches constraint
     // alerts like "CaaS requires VMaaS or BMaaS."
+    const selected = this.page.getByRole("button", {
+      name: new RegExp(`^Selected\\s+${title}\\b`),
+    });
+    if (await selected.isVisible().catch(() => false)) {
+      return;
+    }
     await this.page
       .getByRole("button", {
-        name: new RegExp(`(Selected|Click to select)\\s+${title}\\b`),
+        name: new RegExp(`^Click to select\\s+${title}\\b`),
       })
       .click();
+    await expect(selected).toBeVisible();
   }
 
   async clickNext() {
@@ -167,6 +197,7 @@ export class WizardPage {
     const checkbox = this.page.locator("#disconnected-toggle");
     const isChecked = await checkbox.isChecked();
     if (config.disconnected !== isChecked) {
+      await expect(checkbox).toBeEnabled();
       await checkbox.click();
     }
   }
@@ -430,7 +461,16 @@ export class WizardPage {
   async getYamlContent(tab: string): Promise<string> {
     await this.page.getByRole("tab", { name: tab }).click();
     const editor = this.page.locator(".cm-content");
-    return editor.textContent() ?? "";
+    await editor.waitFor();
+    const fullDoc = await editor.evaluate((el) => {
+      const view = (
+        el as unknown as {
+          cmView?: { view?: { state?: { doc?: { toString(): string } } } };
+        }
+      ).cmView?.view;
+      return view?.state?.doc?.toString() ?? null;
+    });
+    return fullDoc ?? (await editor.textContent()) ?? "";
   }
 
   async clickValidate() {

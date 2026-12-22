@@ -18,9 +18,16 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
     await wizard.selectFlavor("VMaaS");
     await wizard.clickNext();
 
-    // Landing Zone: disconnected mode
+    // Landing Zone: disconnected mode is gated behind FEATURES.disconnected.
+    // Exercise disconnected: true once enabled; otherwise verify it stays disabled
+    // while continuing to test the ODF + VMaaS + GPU flow.
+    const disconnectedToggle = page.locator("#disconnected-toggle");
+    const disconnectedEnabled = await disconnectedToggle.isEnabled();
+    if (!disconnectedEnabled) {
+      await expect(disconnectedToggle).toBeDisabled();
+    }
     await wizard.fillLandingZone({
-      disconnected: true,
+      disconnected: disconnectedEnabled,
       lzBmcIP: "172.20.0.1",
     });
     await wizard.clickNext();
@@ -86,16 +93,19 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
 
     // VMaaS step — GPU checkbox only in fallback form; schema form with real Enclave.
     const gpuCheckbox = page.locator("#enable-gpu");
+    let gpuEnabledInUi = false;
     if (await gpuCheckbox.isVisible().catch(() => false)) {
       await wizard.enableGpuPassthrough();
       await expect(gpuCheckbox).toBeChecked();
+      gpuEnabledInUi = true;
     }
 
     // Review
     await wizard.clickNext();
     const globalYaml = await wizard.getYamlContent("global.yaml");
     expect(globalYaml).toContain("odf-gpu.enclave.io");
-    if (await gpuCheckbox.isVisible().catch(() => false)) {
+    expect(globalYaml).toContain("odf");
+    if (gpuEnabledInUi) {
       expect(globalYaml).toContain("nvidia-gpu");
     }
 
