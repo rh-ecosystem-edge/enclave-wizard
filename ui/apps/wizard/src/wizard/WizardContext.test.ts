@@ -100,7 +100,14 @@ describe("wizardReducer", () => {
     });
     let plugins = (state.configData.global as Record<string, unknown>)
       .enabled_plugins as string[];
-    expect(plugins).toContain("cnv");
+    expect(plugins).toEqual([
+      "trust-manager",
+      "rhbk",
+      "aap",
+      "cnv",
+      "amq-streams",
+      "osac",
+    ]);
     expect(
       (state.configData.global as Record<string, unknown>).osacProfilesList,
     ).toEqual(expect.arrayContaining(["caas", "vmaas"]));
@@ -122,6 +129,62 @@ describe("wizardReducer", () => {
     expect(
       (state.configData.global as Record<string, unknown>).osacProfilesList,
     ).toEqual(expect.arrayContaining(["caas", "bmaas"]));
+  });
+
+  it("orders cnv before amq-streams and osac for CaaS+VMaaS with orderless live API experiences", () => {
+    const liveExperiences = [
+      {
+        id: "caas",
+        name: "caas",
+        description: "CaaS",
+        plugins: [
+          { name: "trust-manager" },
+          { name: "rhbk" },
+          { name: "aap" },
+          { name: "amq-streams" },
+          { name: "osac" },
+        ],
+      },
+      {
+        id: "vmaas",
+        name: "vmaas",
+        description: "VMaaS",
+        plugins: [
+          { name: "trust-manager" },
+          { name: "rhbk" },
+          { name: "aap" },
+          { name: "cnv" },
+          { name: "amq-streams" },
+          { name: "osac" },
+        ],
+      },
+    ];
+    let state = wizardReducer(initialWizardState, {
+      type: "SET_FIELD",
+      path: "global.enabled_plugins",
+      value: ["lvms"],
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "caas",
+      experiences: liveExperiences,
+    });
+    state = wizardReducer(state, {
+      type: "TOGGLE_FLAVOR",
+      flavor: "vmaas",
+      experiences: liveExperiences,
+    });
+    const plugins = (state.configData.global as Record<string, unknown>)
+      .enabled_plugins as string[];
+    expect(plugins).toEqual([
+      "lvms",
+      "trust-manager",
+      "rhbk",
+      "aap",
+      "cnv",
+      "amq-streams",
+      "osac",
+    ]);
   });
 
   it("toggles a flavor off", () => {

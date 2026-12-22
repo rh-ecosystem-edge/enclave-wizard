@@ -158,6 +158,31 @@ describe("configReducer", () => {
       expect(plugins).not.toContain("gpu-passthrough");
     });
 
+    it("orders cnv before amq-streams and osac when CaaS and VMaaS are both selected", () => {
+      let state = configReducer(initialConfigState, {
+        type: "TOGGLE_FLAVOR",
+        flavor: "caas",
+        experiences: EXPERIENCES,
+        flavors: FLAVORS,
+      });
+      state = configReducer(state, {
+        type: "TOGGLE_FLAVOR",
+        flavor: "vmaas",
+        experiences: EXPERIENCES,
+        flavors: FLAVORS,
+      });
+      const plugins = (state.configData.global as Record<string, unknown>)
+        .enabled_plugins as string[];
+      expect(plugins).toEqual([
+        "trust-manager",
+        "rhbk",
+        "aap",
+        "cnv",
+        "amq-streams",
+        "osac",
+      ]);
+    });
+
     it("keeps shared plugins when toggling off one of two flavors", () => {
       let state = configReducer(initialConfigState, {
         type: "TOGGLE_FLAVOR",

@@ -1,7 +1,7 @@
 import type React from "react";
 import { createContext, useContext, useReducer } from "react";
 import type { Experience } from "./experiences.ts";
-import { FALLBACK_EXPERIENCES } from "./experiences.ts";
+import { FALLBACK_EXPERIENCES, mergeExperiencePlugins } from "./experiences.ts";
 import { FLAVORS, type FlavorId, getFlavorPlugins } from "./flavors.ts";
 import { BARE_METAL_INVENTORY_FIELDS } from "./steps/osac/bareMetalProvisioning.ts";
 
@@ -111,13 +111,13 @@ export function wizardReducer(
       const allPlugins = new Set(
         existingPlugins.filter((p) => !allFlavorPlugins.has(p)),
       );
-      for (const f of FLAVORS) {
-        if (!nextFlavors.has(f.id)) continue;
-        for (const p of getFlavorPlugins(f, action.experiences)) {
-          allPlugins.add(p);
-        }
-      }
       const selected = FLAVORS.filter((f) => nextFlavors.has(f.id));
+      for (const p of mergeExperiencePlugins(
+        selected.map((f) => f.experienceId),
+        action.experiences,
+      )) {
+        allPlugins.add(p);
+      }
       const profilesList = selected.map((f) => f.id);
 
       let updated = setNestedField(
