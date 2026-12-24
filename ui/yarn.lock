@@ -501,6 +501,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@enclave-wizard-ui/wizard-e2e@workspace:apps/wizard-e2e":
+  version: 0.0.0-use.local
+  resolution: "@enclave-wizard-ui/wizard-e2e@workspace:apps/wizard-e2e"
+  dependencies:
+    "@playwright/test": "npm:^1.52.0"
+    "@types/js-yaml": "npm:^4.0.9"
+    js-yaml: "npm:^4.1.0"
+  languageName: unknown
+  linkType: soft
+
 "@enclave-wizard-ui/wizard@workspace:apps/wizard":
   version: 0.0.0-use.local
   resolution: "@enclave-wizard-ui/wizard@workspace:apps/wizard"
@@ -513,7 +523,6 @@ __metadata:
     "@patternfly/react-core": "npm:^6.4.0"
     "@patternfly/react-icons": "npm:^6.4.0"
     "@patternfly/react-table": "npm:^6.4.0"
-    "@playwright/test": "npm:^1.52.0"
     "@testing-library/dom": "npm:^10.0.0"
     "@testing-library/jest-dom": "npm:^6.6.0"
     "@testing-library/react": "npm:^16.0.0"

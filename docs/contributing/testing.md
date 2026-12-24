@@ -203,13 +203,13 @@ The API schema enforces these constraints that tests must satisfy:
 
 ## Playwright browser tests
 
-Tests in `ui/apps/wizard/e2e/tests/` drive the wizard UI with a headless
+Tests in `ui/apps/wizard-e2e/tests/` drive the wizard UI with a headless
 Chromium browser via Playwright.
 
 ### Setup
 
 ```bash
-cd ui/apps/wizard
+cd ui/apps/wizard-e2e
 yarn install
 npx playwright install chromium
 ```

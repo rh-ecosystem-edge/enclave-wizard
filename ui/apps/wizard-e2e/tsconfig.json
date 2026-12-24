@@ -1,12 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "tsBuildInfoFile": ".tmp/tsconfig.e2e.tsbuildinfo",
+    "tsBuildInfoFile": ".tmp/tsconfig.tsbuildinfo",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["e2e"]
+  "include": ["playwright.config.ts", "helpers", "tests"]
 }

@@ -58,7 +58,7 @@ enclave-wizard/
     apps/wizard/                   # React SPA (PatternFly 6, Vite)
       src/schema/                  # Schema-driven form rendering
       src/wizard/                  # Wizard steps, experiences, flavors
-      e2e/                         # Playwright browser tests
+    apps/wizard-e2e/               # Playwright browser tests
     packages/api-client/           # Generated TypeScript API client
   enclave-mock/                    # Fake enclave directory for local dev
   hack/                            # Scripts: deploy, RPM, e2e, infra, git hooks/template

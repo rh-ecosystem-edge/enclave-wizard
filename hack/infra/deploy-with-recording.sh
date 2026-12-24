@@ -257,7 +257,7 @@ print(f'  demo-params.json updated with {len(hosts)} hosts, {len(uuid_by_name)} 
 # =============================================================================
 # Step 7: Fill wizard via Playwright and trigger deployment
 # =============================================================================
-E2E_DIR="${REPO_DIR}/ui/apps/wizard/e2e"
+E2E_DIR="${REPO_DIR}/ui/apps/wizard-e2e"
 
 run_playwright() {
   local extra_env="$1"

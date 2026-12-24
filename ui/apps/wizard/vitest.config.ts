@@ -8,6 +8,6 @@ export default defineConfig({
     pool: "vmThreads",
     setupFiles: ["./src/test/setup.ts"],
     globals: true,
-    exclude: ["e2e/**", "node_modules/**"],
+    exclude: ["node_modules/**"],
   },
 });

@@ -28,7 +28,7 @@ interface DemoParams {
 const HOME = process.env.HOME ?? "/home/rpiccoli";
 
 async function loadDemoParams(): Promise<DemoParams> {
-  const paramsPath = resolve(__dirname, "../../../../..", "demo-params.json");
+  const paramsPath = resolve(__dirname, "../../../..", "demo-params.json");
   return JSON.parse(await readFile(paramsPath, "utf-8"));
 }
 
