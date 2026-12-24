@@ -3,6 +3,10 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "../tests",
   outputDir: "../test-results",
+  reporter: [
+    ["html", { open: "never", outputFolder: "../playwright-report" }],
+    ["list"],
+  ],
   timeout: 120_000,
   retries: 0,
   workers: 1,
