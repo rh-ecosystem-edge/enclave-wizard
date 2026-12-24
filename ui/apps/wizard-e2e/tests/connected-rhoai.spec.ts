@@ -1,105 +1,48 @@
-import { expect, test } from "@playwright/test";
-import { WizardPage } from "../helpers/wizard-page";
+import { expect, test } from "../fixtures/wizard.fixture";
+import { configureThroughHub } from "../flows/configure-through-hub.flow";
 
 test.describe("Connected + VMaaS + GPU scenario", () => {
-  let wizard: WizardPage;
-
-  test.beforeEach(async ({ page }) => {
-    wizard = new WizardPage(page);
-  });
-
   test("configures a connected cluster with VMaaS and GPU passthrough", async ({
-    page,
+    wizard,
   }) => {
-    await wizard.goto();
-    await wizard.clickGetStarted();
-
-    // Select VMaaS flavor
-    await wizard.selectFlavor("VMaaS");
-    await wizard.clickNext();
-
-    // Landing Zone: connected mode
-    await wizard.fillLandingZone({
-      disconnected: false,
-      lzBmcIP: "192.168.100.1",
-    });
-    await wizard.clickNext();
-
-    // Storage: defaults + credentials
-    await wizard.fillStorage({
-      quayUser: "admin",
-      quayPassword: "quaypass",
-    });
-    await wizard.clickNext();
-
-    // Hub Cluster
-    await wizard.fillHubCluster({
-      baseDomain: "vmaas-gpu.lab.example.com",
-      clusterName: "gpu-edge",
-      machineNetwork: "192.168.100.0/24",
-      apiVIP: "192.168.100.200",
-      ingressVIP: "192.168.100.201",
-      rendezvousIP: "192.168.100.10",
-      defaultDNS: "192.168.100.1",
-      defaultGateway: "192.168.100.1",
-      defaultPrefix: 24,
-      pullSecret: '{"auths":{}}',
-      sshPubKey: "ssh-rsa AAAA-gpu-test",
-      hosts: [
-        {
-          name: "gpu-node-01",
-          macAddress: "00:00:00:00:01:01",
-          ipAddress: "192.168.100.11",
+    await configureThroughHub(wizard, {
+      flavors: ["VMaaS"],
+      landingZone: { disconnected: false, lzBmcIP: "192.168.100.1" },
+      storage: { quayUser: "admin", quayPassword: "quaypass" },
+      hubCluster: {
+        baseDomain: "vmaas-gpu.lab.example.com",
+        clusterName: "gpu-edge",
+        machineNetwork: "192.168.100.0/24",
+        apiVIP: "192.168.100.200",
+        ingressVIP: "192.168.100.201",
+        rendezvousIP: "192.168.100.10",
+        defaultDNS: "192.168.100.1",
+        defaultGateway: "192.168.100.1",
+        defaultPrefix: 24,
+        pullSecret: '{"auths":{}}',
+        sshPubKey: "ssh-rsa AAAA-gpu-test",
+        hosts: [1, 2, 3].map((node) => ({
+          name: `gpu-node-0${node}`,
+          macAddress: `00:00:00:00:01:0${node}`,
+          ipAddress: `192.168.100.1${node}`,
           redfish: "192.168.100.1",
           redfishUser: "admin",
           redfishPassword: "password",
           rootDisk: "/dev/sda",
-        },
-        {
-          name: "gpu-node-02",
-          macAddress: "00:00:00:00:01:02",
-          ipAddress: "192.168.100.12",
-          redfish: "192.168.100.1",
-          redfishUser: "admin",
-          redfishPassword: "password",
-          rootDisk: "/dev/sda",
-        },
-        {
-          name: "gpu-node-03",
-          macAddress: "00:00:00:00:01:03",
-          ipAddress: "192.168.100.13",
-          redfish: "192.168.100.1",
-          redfishUser: "admin",
-          redfishPassword: "password",
-          rootDisk: "/dev/sda",
-        },
-      ],
+        })),
+      },
     });
-    await wizard.clickNext();
-
-    // OSAC Platform step: upload AAP license
-    await wizard.fillOsac({});
-    await wizard.clickNext();
-
-    // VMaaS step — enable NVIDIA GPU passthrough (adds nvidia-gpu to enabled_plugins; not CNV).
-    const gpuCheckbox = page.locator("#enable-gpu");
-    await expect(gpuCheckbox).toBeVisible({ timeout: 10_000 });
-    await wizard.enableGpuPassthrough();
-    await expect(gpuCheckbox).toBeChecked();
-
-    // Review
-    await wizard.clickNext();
-    const globalYaml = await wizard.getYamlContent("global.yaml");
+    await wizard.osac.fill({});
+    await wizard.shell.clickNext();
+    await wizard.vmaas.enableGpuPassthrough();
+    await wizard.shell.clickNext();
+    const globalYaml = await wizard.review.getYamlContent("global.yaml");
     expect(globalYaml).toContain("vmaas-gpu.lab.example.com");
     expect(globalYaml).toContain("cnv");
     expect(globalYaml).not.toContain("gpu-passthrough");
     expect(globalYaml).toContain("nvidia-gpu");
-
-    await wizard.clickValidate();
-    const validationPassed = await wizard.isValidationSuccess();
-    expect(validationPassed).toBe(true);
-
-    // Navigate to Deploy step
-    await wizard.clickNext();
+    await wizard.review.clickValidate();
+    expect(await wizard.review.isValidationSuccess()).toBe(true);
+    await wizard.shell.clickNext();
   });
 });

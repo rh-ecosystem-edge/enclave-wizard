@@ -1,50 +1,30 @@
-import { expect, test } from "@playwright/test";
 import yaml from "js-yaml";
-import { WizardPage } from "../helpers/wizard-page";
+import { expect, test } from "../fixtures/wizard.fixture";
 
 test.describe("Disconnected + ODF + GPU scenario", () => {
-  let wizard: WizardPage;
-
-  test.beforeEach(async ({ page }) => {
-    wizard = new WizardPage(page);
-  });
-
   test("completes full wizard flow with disconnected, ODF, and GPU enabled", async ({
     page,
+    wizard,
   }) => {
-    await wizard.goto();
-    await wizard.clickGetStarted();
-
-    // Select VMaaS flavor (includes GPU passthrough option)
-    await wizard.selectFlavor("VMaaS");
-    await wizard.clickNext();
-
-    // Landing Zone: disconnected mode is gated behind FEATURES.disconnected.
-    // Exercise disconnected: true once enabled; otherwise verify it stays disabled
-    // while continuing to test the ODF + VMaaS + GPU flow.
+    // Disconnected mode is feature-gated; preserve coverage in either state.
     const disconnectedToggle = page.locator("#disconnected-toggle");
-    const disconnectedEnabled = await disconnectedToggle.isEnabled();
-    if (!disconnectedEnabled) {
-      await expect(disconnectedToggle).toBeDisabled();
-    }
-    await wizard.fillLandingZone({
-      disconnected: disconnectedEnabled,
-      lzBmcIP: "172.20.0.1",
-    });
-    await wizard.clickNext();
-
-    // Storage: ODF + quay credentials
-    await wizard.fillStorage({
+    await wizard.shell.goto();
+    await wizard.shell.clickGetStarted();
+    await wizard.shell.selectFlavor("VMaaS");
+    await wizard.shell.clickNext();
+    const disconnected = await disconnectedToggle.isEnabled();
+    if (!disconnected) await expect(disconnectedToggle).toBeDisabled();
+    await wizard.landingZone.fill({ disconnected, lzBmcIP: "172.20.0.1" });
+    await wizard.shell.clickNext();
+    await wizard.storage.fill({
       storagePlugin: "odf",
       odfExternalConfig: '{"clusterID":"e2e-ceph"}',
       quayUser: "registry-admin",
       quayPassword: "odf-gpu-secret",
       quayBackend: "LocalStorage",
     });
-    await wizard.clickNext();
-
-    // Hub Cluster
-    await wizard.fillHubCluster({
+    await wizard.shell.clickNext();
+    await wizard.hubCluster.fill({
       baseDomain: "odf-gpu.enclave.io",
       clusterName: "gpu-mgmt",
       machineNetwork: "172.20.0.0/24",
@@ -56,51 +36,23 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
       defaultPrefix: 24,
       pullSecret: '{"auths":{}}',
       sshPubKey: "ssh-rsa AAAA-gpu-test",
-      hosts: [
-        {
-          name: "gpu-node-01",
-          macAddress: "AA:BB:CC:DD:01:01",
-          ipAddress: "172.20.0.11",
-          redfish: "172.20.0.100",
-          redfishUser: "admin",
-          redfishPassword: "redfish01",
-          rootDisk: "/dev/sda",
-        },
-        {
-          name: "gpu-node-02",
-          macAddress: "AA:BB:CC:DD:01:02",
-          ipAddress: "172.20.0.12",
-          redfish: "172.20.0.101",
-          redfishUser: "admin",
-          redfishPassword: "redfish02",
-          rootDisk: "/dev/sda",
-        },
-        {
-          name: "gpu-node-03",
-          macAddress: "AA:BB:CC:DD:01:03",
-          ipAddress: "172.20.0.13",
-          redfish: "172.20.0.102",
-          redfishUser: "admin",
-          redfishPassword: "redfish03",
-          rootDisk: "/dev/sda",
-        },
-      ],
+      hosts: [1, 2, 3].map((node) => ({
+        name: `gpu-node-0${node}`,
+        macAddress: `AA:BB:CC:DD:01:0${node}`,
+        ipAddress: `172.20.0.1${node}`,
+        redfish: `172.20.0.10${node - 1}`,
+        redfishUser: "admin",
+        redfishPassword: `redfish0${node}`,
+        rootDisk: "/dev/sda",
+      })),
     });
-    await wizard.clickNext();
+    await wizard.shell.clickNext();
+    await wizard.osac.fill({});
+    await wizard.shell.clickNext();
+    await wizard.vmaas.enableGpuPassthrough();
+    await wizard.shell.clickNext();
 
-    // OSAC Platform step: upload AAP license
-    await wizard.fillOsac({});
-    await wizard.clickNext();
-
-    // VMaaS step — enable NVIDIA GPU passthrough (adds nvidia-gpu to enabled_plugins).
-    const gpuCheckbox = page.locator("#enable-gpu");
-    await expect(gpuCheckbox).toBeVisible({ timeout: 10_000 });
-    await wizard.enableGpuPassthrough();
-    await expect(gpuCheckbox).toBeChecked();
-
-    // Review
-    await wizard.clickNext();
-    const globalYaml = await wizard.getYamlContent("global.yaml");
+    const globalYaml = await wizard.review.getYamlContent("global.yaml");
     const parsedGlobal = yaml.load(globalYaml) as {
       baseDomain?: string;
       storage_plugin?: string;
@@ -110,10 +62,7 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
     expect(parsedGlobal.storage_plugin).toBe("odf");
     expect(parsedGlobal.enabled_plugins).toContain("odf");
     expect(parsedGlobal.enabled_plugins).toContain("nvidia-gpu");
-
-    await wizard.clickValidate();
-
-    // Navigate to Deploy step
-    await wizard.clickNext();
+    await wizard.review.clickValidate();
+    await wizard.shell.clickNext();
   });
 });

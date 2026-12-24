@@ -233,15 +233,46 @@ make e2e-browser WIZARD_URL=https://myserver:3443
 |------|----------|
 | `connected-lvms.spec.ts` | Full wizard flow: connected + LVMS |
 | `disconnected-odf-gpu.spec.ts` | Disconnected + ODF + GPU flavor |
-| `connected-rhoai.spec.ts` | Connected + GPU & AI with RHOAI plugin |
-| `provision.spec.ts` | Provision trigger + status polling (fake responses) |
+| `connected-rhoai.spec.ts` | Connected VMaaS configuration with GPU passthrough |
+| `provision.spec.ts` | Wizard flow through review and the deployment step |
+| `osac-networking.spec.ts` | OSAC networking defaults for CaaS/VMaaS and BMaaS |
+| `osac-netbox.spec.ts` | OSAC NetBox inventory configuration and secret redaction |
+| `deploy-demo.spec.ts` | Demo-mode deployment and streamed output |
+| `fill-demo-params.spec.ts` | Recording environment setup from `demo-params.json` |
 
 ### Architecture
 
-**Page Object Model** (`helpers/wizard-page.ts`):
+The suite is being organized so that browser interaction, scenario navigation,
+and test data have separate homes. The intended layout is:
 
-Encapsulates all UI interactions — step navigation, form filling, YAML
-review, config generation. Tests never use raw Playwright selectors.
+| Location | Responsibility |
+|----------|----------------|
+| `pages/` | Step- or screen-specific Playwright page objects and locators |
+| `flows/` | Reusable multi-step wizard journeys |
+| `data/` | Typed scenario data and builders for clusters, hosts, and credentials |
+| `ui/packages/api-client/` | Generated typed client for wizard API contracts |
+| `fixtures/` | Playwright fixtures and test isolation |
+| `tests/` | Scenario intent and assertions |
+
+The present `helpers/wizard-page.ts` remains a supported compatibility entry
+point while its implementation is split.
+Keep the package scripts, Playwright config location/project names, existing
+spec paths and test titles, and the documented environment variables stable:
+automation invokes these directly. In particular,
+`hack/infra/deploy-with-recording.sh` selects the test named
+`fill wizard from demo-params` with Playwright's `--grep` option.
+
+Put selectors and UI mechanics in page objects, reusable cross-step behavior
+in flows, and repeated input data in builders. Specs should describe the
+scenario and its assertions rather than duplicate UI navigation. Prefer
+state-based Playwright waits over fixed sleeps, and explicitly isolate or clean
+up tests that persist configuration through the real API.
+
+**Page Object Model** (`pages/`):
+
+Focused page objects encapsulate each wizard screen: navigation, form filling,
+YAML review, and configuration generation. `helpers/wizard-page.ts` is a
+backward-compatible facade for existing callers while the suite migrates.
 
 | Method | Purpose |
 |--------|---------|
@@ -250,27 +281,22 @@ review, config generation. Tests never use raw Playwright selectors.
 | `selectFlavor(title)` | Click a flavor card by title |
 | `fillLandingZone(config)` | Fill LZ step: disconnected toggle, Quay, RGW |
 | `fillHubCluster(config)` | Fill cluster step: identity, network, storage, auth, hosts, certs |
-| `selectGpuPlugin(id)` | Check a GPU/AI plugin checkbox |
+| `enableGpuPassthrough()` | Enable NVIDIA GPU passthrough on the VMaaS step |
 | `getYamlContent(tab)` | Read YAML from a Review step tab |
 | `clickValidate()` | Validate config in Review step |
 | `clickDownloadFiles()` | Download config files from Review step |
 | `clickWriteConfiguration()` | Write config in Generate step |
 | `waitForWriteSuccess()` | Wait for success confirmation |
 
-**API Helper** (`helpers/wizard-api.ts`):
+**HTTP API coverage:**
 
-Wraps wizard API calls with typed responses. Provisioning methods return
-fake responses until the API is implemented — only `triggerProvision()`
-and `getProvisionStatus()` need to change when the real API lands.
-
-| Method | Status |
-|--------|--------|
-| `writeConfig(config)` | Working — PUT /api/v1/config |
-| `getConfig()` | Working — GET /api/v1/config |
-| `validateConfig(config)` | Working — POST /api/v1/config/validate |
-| `getDefaults()` | Working — GET /api/v1/defaults |
-| `triggerProvision(config)` | **Fake** — returns `{state: "accepted"}` |
-| `getProvisionStatus(id)` | **Fake** — returns `{state: "completed"}` |
+Use the generated `@enclave-wizard-ui/api-client` package for documented API
+contracts. It derives endpoint paths, request types, and response types from
+the OpenAPI definition, avoiding a second hand-maintained client in the E2E
+project. Use Playwright route mocks for a UI behavior whose backend endpoint
+does not exist yet; do not add fake methods to an API client. Direct
+`APIRequestContext` calls are reserved for test setup or assertions about
+transport-level behavior, such as an expected unauthenticated response.
 
 ## BMC emulation with `hack/ew`
 
