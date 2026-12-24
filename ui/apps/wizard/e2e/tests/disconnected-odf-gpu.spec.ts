@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import yaml from "js-yaml";
 import { WizardPage } from "../helpers/wizard-page";
 
 test.describe("Disconnected + ODF + GPU scenario", () => {
@@ -91,22 +92,51 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
     await wizard.fillOsac({});
     await wizard.clickNext();
 
-    // VMaaS step — GPU checkbox only in fallback form; schema form with real Enclave.
-    const gpuCheckbox = page.locator("#enable-gpu");
-    let gpuEnabledInUi = false;
-    if (await gpuCheckbox.isVisible().catch(() => false)) {
+    // VMaaS step — wait for plugin schema loading to settle, then handle either
+    // the fallback GPU checkbox or the schema-driven GPU field explicitly.
+    const schemaSpinner = page.locator(
+      '[aria-label="Loading plugin configuration"]',
+    );
+    await expect(schemaSpinner).toBeHidden({ timeout: 10_000 });
+
+    const fallbackGpuCheckbox = page.locator("#enable-gpu");
+    const schemaGpuCheckbox = page.locator("#field-global\\.gpuPassthrough");
+    let gpuFormMode: "fallback" | "schema" | null = null;
+    if (await fallbackGpuCheckbox.isVisible().catch(() => false)) {
       await wizard.enableGpuPassthrough();
-      await expect(gpuCheckbox).toBeChecked();
-      gpuEnabledInUi = true;
+      await expect(fallbackGpuCheckbox).toBeChecked();
+      gpuFormMode = "fallback";
+    } else if (await schemaGpuCheckbox.isVisible().catch(() => false)) {
+      if (!(await schemaGpuCheckbox.isChecked())) {
+        await schemaGpuCheckbox.click();
+      }
+      await expect(schemaGpuCheckbox).toBeChecked();
+      gpuFormMode = "schema";
     }
+    expect(
+      gpuFormMode,
+      "Expected GPU fallback (#enable-gpu) or schema (#field-global.gpuPassthrough) control on VMaaS step",
+    ).not.toBeNull();
 
     // Review
     await wizard.clickNext();
     const globalYaml = await wizard.getYamlContent("global.yaml");
-    expect(globalYaml).toContain("odf-gpu.enclave.io");
-    expect(globalYaml).toContain("odf");
-    if (gpuEnabledInUi) {
-      expect(globalYaml).toContain("nvidia-gpu");
+    const parsedGlobal = yaml.load(globalYaml) as {
+      baseDomain?: string;
+      storage_plugin?: string;
+      enabled_plugins?: string[];
+      gpuPassthrough?: boolean;
+    };
+    expect(parsedGlobal.baseDomain).toBe("odf-gpu.enclave.io");
+    expect(parsedGlobal.storage_plugin).toBe("odf");
+    expect(parsedGlobal.enabled_plugins).toContain("odf");
+    if (gpuFormMode === "fallback") {
+      expect(parsedGlobal.enabled_plugins).toContain("nvidia-gpu");
+    } else {
+      expect(
+        parsedGlobal.gpuPassthrough === true ||
+          parsedGlobal.enabled_plugins?.includes("nvidia-gpu"),
+      ).toBe(true);
     }
 
     await wizard.clickValidate();

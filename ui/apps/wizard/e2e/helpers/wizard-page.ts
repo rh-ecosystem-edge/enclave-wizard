@@ -463,11 +463,21 @@ export class WizardPage {
     const editor = this.page.locator(".cm-content");
     await editor.waitFor();
     const fullDoc = await editor.evaluate((el) => {
-      const view = (
-        el as unknown as {
-          cmView?: { view?: { state?: { doc?: { toString(): string } } } };
-        }
-      ).cmView?.view;
+      // Prefer YamlEditor's supported EditorView.findFromDOM / state.doc accessor.
+      const container = el.closest(".cm-editor")?.parentElement as
+        | (HTMLElement & { getYamlDocument?: () => string })
+        | null;
+      if (typeof container?.getYamlDocument === "function") {
+        return container.getYamlDocument();
+      }
+      // Fallback for older deployed UI builds: @codemirror/view 6.43+ uses cmTile.root.view.
+      const cmEl = el as unknown as {
+        cmTile?: {
+          root?: { view?: { state?: { doc?: { toString(): string } } } };
+        };
+        cmView?: { view?: { state?: { doc?: { toString(): string } } } };
+      };
+      const view = cmEl.cmTile?.root?.view ?? cmEl.cmView?.view;
       return view?.state?.doc?.toString() ?? null;
     });
     return fullDoc ?? (await editor.textContent()) ?? "";

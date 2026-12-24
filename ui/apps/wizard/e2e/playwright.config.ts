@@ -24,5 +24,10 @@ export default defineConfig({
       testMatch: ["**/deploy-demo.spec.ts"],
       use: { browserName: "chromium" },
     },
+    {
+      name: "recording",
+      testMatch: ["**/fill-demo-params.spec.ts"],
+      use: { browserName: "chromium" },
+    },
   ],
 });
