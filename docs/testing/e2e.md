@@ -250,8 +250,8 @@ and test data have separate homes. The intended layout is:
 | `fixtures/` | Playwright fixtures and test isolation |
 | `tests/` | Scenario intent and assertions |
 
-The present `helpers/wizard-page.ts` remains a supported compatibility entry
-point while its implementation is split.
+`pages/wizard.page.ts` is the aggregate page object for complete wizard
+journeys; focused page objects own individual screens.
 Keep the package scripts, Playwright config location/project names, existing
 spec paths and test titles, and the documented environment variables stable:
 automation invokes these directly. In particular,
@@ -267,8 +267,8 @@ up tests that persist configuration through the real API.
 **Page Object Model** (`pages/`):
 
 Focused page objects encapsulate each wizard screen: navigation, form filling,
-YAML review, and configuration generation. `helpers/wizard-page.ts` is a
-backward-compatible facade for existing callers while the suite migrates.
+YAML review, and configuration generation. `pages/wizard.page.ts` composes
+them for complete wizard journeys where that is clearer.
 
 | Method | Purpose |
 |--------|---------|

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { WizardPage } from "../helpers/wizard-page";
+import { WizardPage } from "../pages/wizard.page";
 
 test.describe("Deploy flow (demo mode)", () => {
   test("walks through full wizard and starts deployment", async ({ page }) => {

@@ -20,8 +20,7 @@ explicit approval:
   `PULL_SECRET`, `SSH_PUB_KEY`, `AAP_MANIFEST`, and `SKIP_PAUSE`.
 
 When reorganizing internals, keep a compatibility wrapper at the old import
-path until all in-repository callers have migrated. In particular, preserve
-`helpers/wizard-page.ts` as a delegating facade when its implementation moves.
+path until all in-repository callers have migrated.
 
 ## Test architecture
 

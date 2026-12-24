@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { WizardPage } from "../helpers/wizard-page";
+import { WizardPage } from "../pages/wizard.page";
 
 const hub = {
   baseDomain: "osac-netbox.lab.local",

@@ -32,10 +32,9 @@ export type {
 } from "../pages/types";
 
 /**
- * Backward-compatible facade for callers that import `helpers/wizard-page`.
+ * Aggregate page object for complete wizard journeys.
  *
- * New tests should use focused objects in `pages/` via a fixture or flow. This
- * facade remains so existing specs and external consumers retain their API.
+ * New tests should prefer focused objects in `pages/` via a fixture or flow.
  */
 export class WizardPage {
   private readonly shell: WizardShellPage;
