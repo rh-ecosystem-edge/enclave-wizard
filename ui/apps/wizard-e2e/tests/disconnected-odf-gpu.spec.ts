@@ -92,31 +92,11 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
     await wizard.fillOsac({});
     await wizard.clickNext();
 
-    // VMaaS step — wait for plugin schema loading to settle, then handle either
-    // the fallback GPU checkbox or the schema-driven GPU field explicitly.
-    const schemaSpinner = page.locator(
-      '[aria-label="Loading plugin configuration"]',
-    );
-    await expect(schemaSpinner).toBeHidden({ timeout: 10_000 });
-
-    const fallbackGpuCheckbox = page.locator("#enable-gpu");
-    const schemaGpuCheckbox = page.locator("#field-global\\.gpuPassthrough");
-    let gpuFormMode: "fallback" | "schema" | null = null;
-    if (await fallbackGpuCheckbox.isVisible().catch(() => false)) {
-      await wizard.enableGpuPassthrough();
-      await expect(fallbackGpuCheckbox).toBeChecked();
-      gpuFormMode = "fallback";
-    } else if (await schemaGpuCheckbox.isVisible().catch(() => false)) {
-      if (!(await schemaGpuCheckbox.isChecked())) {
-        await schemaGpuCheckbox.click();
-      }
-      await expect(schemaGpuCheckbox).toBeChecked();
-      gpuFormMode = "schema";
-    }
-    expect(
-      gpuFormMode,
-      "Expected GPU fallback (#enable-gpu) or schema (#field-global.gpuPassthrough) control on VMaaS step",
-    ).not.toBeNull();
+    // VMaaS step — enable NVIDIA GPU passthrough (adds nvidia-gpu to enabled_plugins).
+    const gpuCheckbox = page.locator("#enable-gpu");
+    await expect(gpuCheckbox).toBeVisible({ timeout: 10_000 });
+    await wizard.enableGpuPassthrough();
+    await expect(gpuCheckbox).toBeChecked();
 
     // Review
     await wizard.clickNext();
@@ -125,19 +105,11 @@ test.describe("Disconnected + ODF + GPU scenario", () => {
       baseDomain?: string;
       storage_plugin?: string;
       enabled_plugins?: string[];
-      gpuPassthrough?: boolean;
     };
     expect(parsedGlobal.baseDomain).toBe("odf-gpu.enclave.io");
     expect(parsedGlobal.storage_plugin).toBe("odf");
     expect(parsedGlobal.enabled_plugins).toContain("odf");
-    if (gpuFormMode === "fallback") {
-      expect(parsedGlobal.enabled_plugins).toContain("nvidia-gpu");
-    } else {
-      expect(
-        parsedGlobal.gpuPassthrough === true ||
-          parsedGlobal.enabled_plugins?.includes("nvidia-gpu"),
-      ).toBe(true);
-    }
+    expect(parsedGlobal.enabled_plugins).toContain("nvidia-gpu");
 
     await wizard.clickValidate();
 

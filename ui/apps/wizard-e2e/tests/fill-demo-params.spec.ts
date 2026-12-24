@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { test } from "@playwright/test";
 import { WizardPage } from "../helpers/wizard-page";
 
@@ -28,8 +27,8 @@ interface DemoParams {
 const HOME = process.env.HOME ?? "/home/rpiccoli";
 
 async function loadDemoParams(): Promise<DemoParams> {
-  const paramsPath = resolve(__dirname, "../../../..", "demo-params.json");
-  return JSON.parse(await readFile(paramsPath, "utf-8"));
+  const paramsUrl = new URL("../../../../demo-params.json", import.meta.url);
+  return JSON.parse(await readFile(paramsUrl, "utf-8"));
 }
 
 async function loadPullSecret(): Promise<string> {

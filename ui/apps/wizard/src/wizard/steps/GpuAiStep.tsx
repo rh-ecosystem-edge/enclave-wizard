@@ -6,20 +6,13 @@ import {
   Title,
 } from "@patternfly/react-core";
 import type React from "react";
-import { SchemaStep } from "../components/SchemaStep.tsx";
 import { getExperiencePlugins } from "../experiences.ts";
 import { useWizard } from "../WizardContext.tsx";
 import { stepStyles } from "./stepStyles.ts";
 
 const GPU_PLUGINS = getExperiencePlugins("gpu");
 
-const GPU_SCHEMA_FIELDS = ["global.gpuPassthrough"];
-
-/**
- * Hand-crafted fallback form for when the plugin schema endpoint is not
- * available. This preserves the original behavior.
- */
-const GpuAiFallback: React.FC = () => {
+export const GpuAiStep: React.FC = () => {
   const { state, dispatch } = useWizard();
 
   const globalData = ((state.configData as Record<string, unknown>).global ??
@@ -64,15 +57,5 @@ const GpuAiFallback: React.FC = () => {
         />
       </FlexItem>
     </Flex>
-  );
-};
-
-export const GpuAiStep: React.FC = () => {
-  return (
-    <SchemaStep
-      pluginName="nvidia-gpu"
-      fieldPaths={GPU_SCHEMA_FIELDS}
-      fallback={<GpuAiFallback />}
-    />
   );
 };

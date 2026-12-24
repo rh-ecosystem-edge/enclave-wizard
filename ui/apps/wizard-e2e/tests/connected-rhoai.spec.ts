@@ -81,13 +81,11 @@ test.describe("Connected + VMaaS + GPU scenario", () => {
     await wizard.fillOsac({});
     await wizard.clickNext();
 
-    // VMaaS step — optional NVIDIA GPU checkbox (nvidia-gpu; not CNV).
-    // Checkbox only exists in the fallback form when nvidia-gpu has no schema.
+    // VMaaS step — enable NVIDIA GPU passthrough (adds nvidia-gpu to enabled_plugins; not CNV).
     const gpuCheckbox = page.locator("#enable-gpu");
-    if (await gpuCheckbox.isVisible().catch(() => false)) {
-      await wizard.enableGpuPassthrough();
-      await expect(gpuCheckbox).toBeChecked();
-    }
+    await expect(gpuCheckbox).toBeVisible({ timeout: 10_000 });
+    await wizard.enableGpuPassthrough();
+    await expect(gpuCheckbox).toBeChecked();
 
     // Review
     await wizard.clickNext();
@@ -95,9 +93,7 @@ test.describe("Connected + VMaaS + GPU scenario", () => {
     expect(globalYaml).toContain("vmaas-gpu.lab.example.com");
     expect(globalYaml).toContain("cnv");
     expect(globalYaml).not.toContain("gpu-passthrough");
-    if (await gpuCheckbox.isVisible().catch(() => false)) {
-      expect(globalYaml).toContain("nvidia-gpu");
-    }
+    expect(globalYaml).toContain("nvidia-gpu");
 
     await wizard.clickValidate();
     const validationPassed = await wizard.isValidationSuccess();
