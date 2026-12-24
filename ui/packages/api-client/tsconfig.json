@@ -1,4 +1,11 @@
 {
-  "extends": "../../tsconfig.package.json",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": ".tmp/tsconfig.tsbuildinfo",
+    "rootDir": "src",
+    "outDir": "dist",
+    "declarationMap": true,
+    "emitDeclarationOnly": true
+  },
   "include": ["src"]
 }
