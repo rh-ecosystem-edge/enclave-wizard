@@ -570,9 +570,4 @@ export class WizardPage {
     const selector = `#field-${path.replace(/\./g, "\\.")}`;
     await this.page.fill(selector, value);
   }
-
-  private async selectSchemaField(path: string, value: string) {
-    const selector = `#field-${path.replace(/\./g, "\\.")}`;
-    await this.page.selectOption(selector, value);
-  }
 }
