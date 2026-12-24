@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test } from "@playwright/test";
-import { WizardPage } from "../helpers/wizard-page";
+import { WizardPage } from "../pages/wizard.page";
 
 interface DemoParams {
   infra: {

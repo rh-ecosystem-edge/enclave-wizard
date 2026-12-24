@@ -4,14 +4,14 @@
   "version": "1.0.0-alpha",
   "type": "module",
   "scripts": {
-    "start": "yarn run -T vite --host 0.0.0.0",
-    "build": "yarn run -T tsc -b && yarn run -T vite build",
+    "start": "yarn run -T vite --config config/vite.config.ts --host 0.0.0.0",
+    "build": "yarn run -T tsc -b && yarn run -T vite --config config/vite.config.ts build",
     "clean": "rm -rf node_modules dist .tmp",
-    "preview": "yarn run -T vite preview --host 0.0.0.0 --port 4001",
+    "preview": "yarn run -T vite --config config/vite.config.ts preview --host 0.0.0.0 --port 4001",
     "check": "yarn run -T biome check .",
     "check:fix": "yarn run -T biome check --write .",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest --config config/vitest.config.ts run",
+    "test:watch": "vitest --config config/vitest.config.ts"
   },
   "dependencies": {
     "@codemirror/lang-yaml": "^6.1.0",

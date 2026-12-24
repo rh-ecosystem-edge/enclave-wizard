@@ -34,6 +34,7 @@ jobs:
           filters: |
             ui:
               - 'ui/**'
+              - 'biome.json'
             go:
               - '**/*.go'
               - 'go.mod'
@@ -41,13 +42,12 @@ jobs:
               - 'enclave-mock/**'
             # Workflow YAML alone does not force go/ui. A release.yml stub
             # edit (or other .github-only change) should stay docs-like and
-            # skip stack jobs. Touch Makefile / .golangci.yml / hack / Containerfile
+            # skip stack jobs. Touch Makefile / .golangci.yml / hack
             # when a change should re-validate both stacks.
             shared:
               - 'Makefile'
               - '.golangci.yml'
               - 'hack/**'
-              - 'Containerfile'
 
   ui:
     name: ui
@@ -72,12 +72,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
       - name: Lint (Biome)
-        # Root biome.json excludes packages/api-client (generated code).
-        run: yarn check:all
-      - name: Build (includes typecheck)
-        run: yarn build:all
+        run: yarn check
       - name: Unit tests
-        run: yarn workspace @enclave-wizard-ui/wizard test
+        run: yarn test
+      - name: Build (includes typechecking)
+        run: yarn build:all
 
   go:
     name: go
@@ -93,11 +92,8 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      # main.go embeds ui/apps/wizard/dist; create a stub before any go compile.
       - name: Stub UI dist for go:embed
-        run: |
-          mkdir -p ui/apps/wizard/dist
-          printf '%s\n' '<!DOCTYPE html><html></html>' > ui/apps/wizard/dist/index.html
+        run: make build-ui-stub
       # only-new-issues: pre-existing errcheck/staticcheck debt is #38;
       # fail the PR only on findings introduced by the diff.
       - name: golangci-lint
@@ -109,6 +105,10 @@ jobs:
         run: make test
       - name: Build
         run: make build-go
+      # The following step checks that the root Makefile still loads by exercising
+      # the hack/make/*.mk includes; a bad path or fragment syntax makes `make help` fail.
+      - name: Make help
+        run: make help
 
   # Single status for branch protection: passes when required jobs succeed or are skipped (e.g. docs-only).
   ci:

@@ -20,8 +20,7 @@ explicit approval:
   `PULL_SECRET`, `SSH_PUB_KEY`, `AAP_MANIFEST`, and `SKIP_PAUSE`.
 
 When reorganizing internals, keep a compatibility wrapper at the old import
-path until all in-repository callers have migrated. In particular, preserve
-`helpers/wizard-page.ts` as a delegating facade when its implementation moves.
+path until all in-repository callers have migrated.
 
 ## Test architecture
 
@@ -84,5 +83,5 @@ put that policy in a flow.
 Use the existing interfaces; do not invent Make targets. For Playwright work,
 run the narrowest relevant command from `ui/apps/wizard-e2e/` first, then use
 the documented `make e2e-browser WIZARD_URL=...` flow when a reachable wizard
-environment is available. See `docs/contributing/testing.md` for setup and
+environment is available. See `docs/testing/e2e.md` for setup and
 execution requirements.

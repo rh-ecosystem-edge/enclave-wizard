@@ -12,10 +12,10 @@ Run this whenever Go model structs or API endpoints change.
 ### 1. Start the backend
 
 ```bash
-make dev &
+make dev-go &
 ```
 
-Wait for "Listening on ..." message.
+Wait for "Listening on ..." message. (`dev-go` is enough for OpenAPI; no Vite.)
 
 ### 2. Download the updated OpenAPI spec
 
@@ -32,10 +32,13 @@ kill %1
 ### 4. Regenerate the TypeScript client
 
 ```bash
-cd ui && make api-client
+cd ui && yarn generate:client
 ```
 
-This runs `openapi-generator-cli` configured in `ui/openapitools.json`. Generated code lands in `ui/packages/api-client/src/`.
+See [ADR-013](../../docs/decisions/ADR-013-ui-package-json-scripts.md). Runs
+`ui/packages/api-client/scripts/generate.sh` (`openapi-generator-cli` from
+`ui/packages/api-client/openapitools.json`). Output:
+`ui/packages/api-client/src/`.
 
 ### 5. Verify
 

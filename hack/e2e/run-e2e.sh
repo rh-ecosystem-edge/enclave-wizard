@@ -78,7 +78,7 @@ export -f get_vm_ip
 # --- Deploy if needed ---
 if ! $SKIP_DEPLOY; then
     echo "=== Deploying wizard stack ==="
-    "${REPO_DIR}/hack/deploy-wizard" "${TARGET}"
+    "${REPO_DIR}/hack/deploy-wizard.sh" "${TARGET}"
 fi
 
 VM_IP=$(get_vm_ip)
@@ -121,7 +121,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 if ! $SKIP_TEARDOWN && ! $SKIP_DEPLOY; then
     echo ""
     echo "=== Tearing down ==="
-    "${REPO_DIR}/hack/teardown-wizard" "${TARGET}"
+    "${REPO_DIR}/hack/teardown-wizard.sh" "${TARGET}"
 fi
 
 [ ${FAIL} -eq 0 ]

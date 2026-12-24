@@ -1,9 +1,12 @@
 node_modules/
 dist/
+certs
 .tmp/
+.cache/
 out/
 *.tgz
-.superpowers/
+test-results/
+playwright-report/
 
 # Yarn
 .yarn/*

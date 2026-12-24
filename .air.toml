@@ -1,0 +1,16 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -tags dev -o ./tmp/enclave-wizard ./cmd/wizard"
+bin = "./tmp/enclave-wizard"
+entrypoint = ["./tmp/enclave-wizard"]
+include_ext = ["go"]
+exclude_dir = ["tmp", "bin", "ui", "enclave-mock", "vendor", "fixtures", ".git"]
+exclude_regex = ["_test\\.go"]
+stop_on_error = true
+send_interrupt = true
+kill_delay = "2s"
+
+[misc]
+clean_on_exit = true

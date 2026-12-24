@@ -14,8 +14,10 @@ make demo-stop      # stop the demo
 make demo-restart   # restart the demo
 make test           # run Go tests
 make build          # build UI + Go binary
-make build-go       # Go binary only (TAGS=dev for demo/recording)
-make lint           # run go vet
+make build-go       # Go binary only (stubs dist if missing)
+make build-ui-stub  # minimal ui/apps/wizard/dist for go:embed
+make lint           # golangci-lint
+make dev-mode       # dev mode: API (Air) + Vite HMR (one terminal)
 ```
 
 ## Demo Environment
@@ -50,8 +52,8 @@ Example: `SPEED=0 PORT=4443 make demo`
 
 ### How it works
 
-- `hack/demo-start.sh` — starts the wizard in background, writes PID to `/tmp/enclave-wizard-demo.pid`, waits for health check
-- `hack/demo-stop.sh` — reads PID file, kills the process, cleans up
+- `hack/demo/start.sh` — starts the wizard in background, writes PID to `/tmp/enclave-wizard-demo.pid`, waits for health check
+- `hack/demo/stop.sh` — reads PID file, kills the process, cleans up
 - Logs go to `/tmp/enclave-wizard-demo.log`
 - TLS certs are auto-generated if missing (`hack/tls/`)
 - Demo recordings live in `fixtures/recordings/`
@@ -70,10 +72,12 @@ The UI is embedded in the Go binary at build time via `//go:embed`. Changing UI 
 ### Backend only (Go changes)
 
 ```bash
-TAGS=dev make build-go
+make build-go
 ```
 
-Skips the UI build. Use `TAGS=dev` when you need demo/recording features; omit it for a production-style binary.
+Skips Yarn. If `ui/apps/wizard/dist` is missing, `build-ui-stub` creates a
+minimal `index.html` so `//go:embed` succeeds (same idea as PR CI).
+Default `TAGS` is empty (production). Use `TAGS=dev` for demo/recording.
 
 ### Linux cross-compile (for deployment)
 
@@ -81,7 +85,9 @@ Skips the UI build. Use `TAGS=dev` when you need demo/recording features; omit i
 make build-linux
 ```
 
-Builds inside a container for linux/amd64. Used by `make rpm` and `make deploy`.
+Runs `build-ui` then a linux/amd64 `go build` without the `dev` tag.
+Used by `make rpm` and `make deploy`. For recording/preview builds, pass
+`TAGS=dev`.
 
 ## Testing
 
@@ -95,20 +101,14 @@ go test -race ./...        # with race detector
 
 ### Frontend tests
 
-Run inside a container (no Node.js on host):
-
 ```bash
-# Via the UI Makefile
-cd ui && make test
-
-# Or directly
-distrobox enter osac -- bash -c "cd ui && podman run --rm -v \$(pwd):/app:z -w /app node:24-alpine sh -c 'corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard test'"
+cd ui && yarn test
 ```
 
 ### TypeScript check
 
 ```bash
-distrobox enter osac -- bash -c "cd ui && podman run --rm -v \$(pwd):/app:z -w /app node:24-alpine sh -c 'corepack enable && yarn install && yarn workspace @enclave-wizard-ui/wizard run -T tsc --noEmit'"
+cd ui && yarn build:all
 ```
 
 ## Key Directories
@@ -161,8 +161,8 @@ An alternative to demo mode that runs against `enclave-mock/` — noop'd ansible
 
 | Mode | Command | Backend | Use for |
 |------|---------|---------|---------|
-| Demo | `make demo` | Recorded replays at 10x speed | UI dev, manual walkthrough |
-| Dev | `make dev` | Noop ansible tasks | Config write, validation flows |
+| Demo | `make demo` | Recorded replays at 10x speed | UI walkthrough without HMR |
+| Dev | `make dev-mode` | Noop ansible tasks + Vite | Config write, validation, OpenAPI, UI and Go live reload |
 | Real | `make run` | Real ansible (requires `../enclave`) | Full integration |
 
 ### Setup enclave-mock (first time)
@@ -180,14 +180,15 @@ make enclave-mock ENCLAVE_MOCK_BRANCH=<branch>
 ### Start dev mode
 
 ```bash
-make dev
+make dev-mode
 ```
 
-Runs in the foreground with `--no-auth` against `enclave-mock/`.
+Runs the API (Air) and Vite HMR in one terminal. Needs Node and Yarn.
+The process stays in the foreground with `--no-auth` against `enclave-mock/`.
 
 ## Notes
 
-- Go and Node.js run inside `distrobox enter osac` — they're not installed on the host
+- Prefer an isolated toolchain (distrobox / devcontainer) when the host has no Go/Node — see ADR-012
 - The `dev` build tag enables demo/recording runner modes; production builds omit them
 - `--no-auth` skips bearer token checks but the login screen still appears in the UI (use any password shown at startup)
 - Config validation requires `ansible-runner` which is only available in the real enclave environment

@@ -1,0 +1,2 @@
+fe: ${MAKE:-make} dev-ui
+be: ${MAKE:-make} dev-go

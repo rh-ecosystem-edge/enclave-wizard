@@ -1,28 +1,11 @@
 # Enclave Wizard documentation
 
-Docs are split by audience.
+Start at [Contributing](../CONTRIBUTING.md) for local setup and CI.
 
-## Run / operate
-
-| Doc | Audience |
-|-----|----------|
-| [Authentication](authentication.md) | Operators and contributors who change auth |
-| [Deployment](deployment.md) | Operators who install or deploy the wizard |
-| [Enclave config reference](enclave-config.md) | Operators who edit Enclave config |
-| [OSAC configuration](osac-configuration.md) | Operators who configure OSAC |
-
-## Contribute / extend
-
-Start at [Contributing](contributing/README.md).
-
-| Doc | Purpose |
-|-----|---------|
-| [Contributing](contributing/README.md) | Prerequisites, local run, CI, project layout |
-| [Testing](contributing/testing.md) | How to run and write tests |
-| [How to add a wizard field](contributing/how-to/add-field.md) | End-to-end field addition |
-| [How to add an experience](contributing/how-to/add-experience.md) | New deployable experience |
-| [How to add a plugin](contributing/how-to/add-plugin.md) | New Enclave plugin |
-| [How to add an API endpoint](contributing/how-to/add-api-endpoint.md) | New REST endpoint |
-| [Recording deployments](contributing/recording-deployment.md) | Demo-mode ansible-runner recordings |
-| [Enclave testing patterns](contributing/enclave-testing-patterns.md) | Lab test strategy in the Enclave repo |
-| [Decisions (ADRs)](contributing/decisions/) | As-built architecture decisions (ADR-001–008) |
+| Section | Contents |
+|---------|----------|
+| [Configuration](configuration/README.md) | Enclave and OSAC config reference |
+| [Architecture](architecture/README.md) | System design and auth |
+| [Testing](testing/README.md) | Wizard and Enclave test docs |
+| [How to](how-to/README.md) | Deploy and extend the wizard |
+| [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) |

@@ -42,7 +42,7 @@ func (h *MyHandler) getResource(ctx context.Context, input *MyRequest) (*MyRespo
 }
 ```
 
-## 3. Wire up in main.go
+## 3. Wire up in cmd/wizard/main.go
 
 ```go
 myHandler := &api.MyHandler{/* deps */}
@@ -63,10 +63,10 @@ registerSection[models.MySection](api, cfg, "my-section",
 ## 5. Regenerate TypeScript client
 
 ```bash
-make dev &
+make dev-go &
 curl -sk https://localhost:3443/openapi.yaml -o ui/packages/api-client/api/openapi.yaml
 kill %1
-cd ui && make api-client
+cd ui && yarn generate:client
 ```
 
 ## 6. Verify
@@ -76,4 +76,4 @@ make test
 curl -sk https://localhost:3443/api/v1/my-resource/test
 ```
 
-See `docs/contributing/how-to/add-api-endpoint.md` for the full guide.
+See `docs/how-to/add-api-endpoint.md` for the full guide.
