@@ -8,9 +8,9 @@
     "clean": "rm -rf node_modules .tmp test-results playwright-report",
     "check": "yarn run -T biome check .",
     "check:fix": "yarn run -T biome check --write .",
-    "e2e": "playwright test --config playwright.config.ts --project=chromium",
-    "e2e:demo": "playwright test --config playwright.config.ts --project=demo",
-    "e2e:headed": "playwright test --config playwright.config.ts --project=chromium --headed"
+    "e2e": "playwright test --config config/playwright.config.ts --project=chromium",
+    "e2e:demo": "playwright test --config config/playwright.config.ts --project=demo",
+    "e2e:headed": "playwright test --config config/playwright.config.ts --project=chromium --headed"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0",

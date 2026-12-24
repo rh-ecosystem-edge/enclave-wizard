@@ -8,5 +8,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["playwright.config.ts", "helpers", "tests"]
+  "include": ["config", "helpers", "tests"]
 }

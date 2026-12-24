@@ -274,7 +274,7 @@ if [ "${INTERACTIVE}" = "true" ]; then
   cd "${E2E_DIR}"
   run_playwright \
     "WIZARD_URL=${WIZARD_URL} WIZARD_PASSWORD=${PASS} PULL_SECRET=${PULL_SECRET}" \
-    playwright test --config playwright.config.ts \
+    playwright test --config config/playwright.config.ts \
       --headed \
       --grep "fill wizard from demo-params" \
       --reporter=list
@@ -289,7 +289,7 @@ info "[7/8] Filling wizard via Playwright and starting deployment..."
 cd "${E2E_DIR}"
 run_playwright \
   "WIZARD_URL=${WIZARD_URL} WIZARD_PASSWORD=${PASS} PULL_SECRET=${PULL_SECRET} SKIP_PAUSE=1" \
-  playwright test --config playwright.config.ts \
+  playwright test --config config/playwright.config.ts \
     --grep "fill wizard from demo-params" \
     --reporter=list
 info "  Config written via Playwright"
