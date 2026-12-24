@@ -60,7 +60,7 @@ enclave-wizard/
     apps/wizard/                   # React SPA (PatternFly 6, Vite)
       src/schema/                  # Schema-driven form rendering
       src/wizard/                  # Wizard steps, experiences, flavors
-      e2e/                         # Playwright browser tests
+    apps/wizard-e2e/               # Playwright browser tests
     packages/api-client/           # Generated TypeScript API client
   enclave-mock/                    # Fake enclave directory for local dev
   hack/                            # Deploy, RPM, e2e, infra, git hooks
@@ -95,6 +95,10 @@ make dev-mode             # API (Air) + Vite HMR in one terminal (needs Yarn)
 `make dev` / `make dev-go` run against `enclave-mock/` with `--no-auth`.
 Foreground — Ctrl-C to stop. TLS defaults under `hack/tls/` via
 `make ensure-dev-certs`.
+
+Before the first Vite run, install workspace dependencies with `cd ui && yarn
+install`. The first `make dev-go` or `make dev-mode` also downloads its pinned
+Air or goreman tool through `go run`, so it needs network access.
 
 ### Real mode (needs a real enclave directory)
 
@@ -162,7 +166,7 @@ Details: [E2E tests](docs/testing/e2e.md).
 
 ```bash
 make build          # UI + Go binary (host arch)
-make build-go       # Go only (stubs ui/app/wizard/dist if missing)
+make build-go       # Go only (stubs ui/apps/wizard/dist if missing)
 make build-linux    # Cross-compile for linux/amd64
 make rpm            # RPM package (calls build-linux)
 make deploy TARGET=root@myhost            # with auth
@@ -178,7 +182,7 @@ See [docs/README.md](docs/README.md).
 ## Agent instructions
 
 - Shared rules: [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` imports it).
-- Shared skills: [`.claude/skills/`](.claude/skills/).
+- Shared skills: [`.agents/skills/`](.agents/skills/).
 - Do not commit personal plugins or skill packs.
 
 Use gitignored `AGENTS.local.md` only as a short **When → Use** index to your

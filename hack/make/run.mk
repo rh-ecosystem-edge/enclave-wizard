@@ -50,7 +50,7 @@ VITE_PORT ?= 3080
 API_PROXY_TARGET ?= https://127.0.0.1:3443
 
 ## Run Vite HMR (API: make dev or make dev-go in another terminal).
-## Pass absolute TLS paths: Yarn runs under ui/, so repo-relative hack/tls/* would miss.
+# Pass absolute TLS paths: Yarn runs under ui/, so repo-relative hack/tls/* would miss.
 dev-ui: ensure-dev-certs
 	cd ui && \
 	API_PROXY_TARGET="$(API_PROXY_TARGET)" \
@@ -73,4 +73,3 @@ dev-go: ensure-dev-certs
 dev-mode: ensure-dev-certs
 	MAKE='$(MAKE)' go run github.com/mattn/goreman@$(GOREMAN_VERSION) \
 		-f Procfile.dev -set-ports=false -rpc-server=false -exit-on-error start
-

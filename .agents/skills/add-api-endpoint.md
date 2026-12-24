@@ -42,7 +42,7 @@ func (h *MyHandler) getResource(ctx context.Context, input *MyRequest) (*MyRespo
 }
 ```
 
-## 3. Wire up in main.go
+## 3. Wire up in cmd/wizard/main.go
 
 ```go
 myHandler := &api.MyHandler{/* deps */}

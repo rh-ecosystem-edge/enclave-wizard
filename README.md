@@ -8,16 +8,18 @@ Built with [Huma](https://huma.rocks/) on the Go stdlib router. The API generate
 
 ```bash
 make run
-# or: go run . --port 8080 --enclave-dir ../enclave
+# or: go run ./cmd/wizard --enclave-dir ../enclave \
+#       --tls-cert hack/tls/server.crt --tls-key hack/tls/server.key
 ```
 
-The server starts on `http://localhost:8080` with interactive docs at `/docs`.
+The server starts on `https://localhost:3443` with interactive docs at `/docs`.
 
 ### CLI flags
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--port`, `-p` | `8080` | Port to listen on |
+| `--https-port` | `3443` | HTTPS port |
+| `--http-port` | `3001` | HTTP-to-HTTPS redirect port |
 | `--enclave-dir` | `../enclave` | Path to the Enclave repository root |
 
 ## OpenAPI schema
@@ -26,10 +28,10 @@ With the server running:
 
 ```bash
 # OpenAPI 3.1 spec (YAML)
-curl http://localhost:8080/openapi.yaml -o openapi.yaml
+curl -k https://localhost:3443/openapi.yaml -o openapi.yaml
 
 # OpenAPI 3.1 spec (JSON)
-curl http://localhost:8080/openapi.json -o openapi.json
+curl -k https://localhost:3443/openapi.json -o openapi.json
 ```
 
 Use the spec to generate a typed client, for example with [openapi-typescript](https://openapi-ts.dev/):

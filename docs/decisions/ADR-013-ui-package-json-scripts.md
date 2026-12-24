@@ -28,12 +28,11 @@ Contributors still need one repeatable way to regenerate
 1. **UI script entry points live in `package.json`** — The UI tree does not
    include a Makefile. Make is not the script runner for UI work.
 2. **Client generation entry point** — Run `cd ui && yarn generate:client`.
-   That command runs `ui/scripts/generate-client.sh`.
+   That command runs `ui/packages/api-client/scripts/generate.sh`.
 3. **Containerized OpenAPI Generator** — Generation runs via Podman or Docker
    with a pinned `openapi-generator-cli` image. Generator settings live in
-   `ui/openapitools.json` (input
-   `packages/api-client/api/openapi.yaml`, output under
-   `packages/api-client`, `typescript-fetch`). This keeps the generator
+   `ui/packages/api-client/openapitools.json` (input `api/openapi.yaml`,
+   output `.`, `typescript-fetch`). This keeps the generator
    approach in [ADR-010](ADR-010-ui-makefile-api-client.md) Decision §2.
 4. **Yarn owns day-to-day UI work** — Install, lint, unit test, Vite start, and
    production UI asset builds use Yarn scripts from `ui/` (host Node 24).

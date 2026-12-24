@@ -27,7 +27,7 @@ Use **two** GitHub Actions workflows only:
 
 | Change set | Jobs |
 |------------|------|
-| `ui/**` only | UI: Biome lint, build (includes typecheck), unit tests (host Node 24 + yarn) |
+| `ui/**` or root `biome.json` | UI: Biome lint, build (includes typecheck), unit tests (host Node 24 + yarn) |
 | Go source (`*.go`, `go.mod` / `go.sum`, `enclave-mock/**`) | Go: golangci-lint, `make test`, Go build |
 | Shared/root (`Makefile`, `.golangci.yml`, `hack/**`) | Both job sets |
 | `.github/**` only (including `release.yml` / `pr.yml`) | Skip stack CI (`ci` aggregator still succeeds) |
@@ -43,12 +43,13 @@ No dedicated workflow on push to `main`. Quality is enforced on the PR; merge-to
 ### Tooling
 
 - **Node:** project standard is **Node 24** (CI `setup-node`, container images, `engines` in `ui/package.json`).
-- **UI:** `yarn check:all` runs Biome from the `ui/` root. [`ui/biome.json`](../../../ui/biome.json) excludes `packages/api-client/**` on purpose (generated OpenAPI client). Build via `yarn build:all` (standalone `typecheck` is folded into that build via `tsc -b`); unit tests via the wizard workspace.
+- **UI:** `yarn check` runs Biome from the `ui/` root. [`biome.json`](../../biome.json) excludes `packages/api-client/**` on purpose (generated OpenAPI client). Build via `yarn build:all` (standalone `typecheck` is folded into that build via `tsc -b`); unit tests via the wizard workspace.
 - **Go:** **golangci-lint** v2.13.2 (`.golangci.yml`, `make lint` / `make lint-install`) plus `make test` and `go build` via `setup-go` (version from `go.mod`).
 
 ### Go embed note
 
-`main.go` embeds `ui/apps/wizard/dist`. A Go-only CI job runs
+`ui/embed.go` embeds `ui/apps/wizard/dist` and `cmd/wizard/main.go` imports
+that package. A Go-only CI job runs
 `make build-ui-stub` (minimal `index.html` if missing) before lint/test, then
 `make build-go`, so compile succeeds without a full Yarn UI build.
 

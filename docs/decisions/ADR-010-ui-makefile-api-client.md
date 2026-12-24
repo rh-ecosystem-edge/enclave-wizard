@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Superseded in part by [ADR-013](ADR-013-ui-package-json-scripts.md). Its
+containerized generator decision remains in force.
 
 ## Date
 
@@ -92,3 +93,9 @@ This ADR records that regeneration path.
 | [ADR-007](ADR-007-ui-client-owned-wizard.md) | Decision § "API client and app structure" (generator workflow) | Decision §§1–3 |
 | [ADR-002](ADR-002-huma-openapi-from-go-types.md) | Consequences (TypeScript client regeneration path) | Decision §3 |
 | [ADR-009](ADR-009-remove-nginx-quadlet-path.md) | Context / out of scope (ephemeral Node UI Make targets) | Decision §§1 and 4 |
+
+## Superseded by
+
+| Clause | Superseding ADR |
+|--------|-----------------|
+| Decision §1 and §3, and Consequences that cite `make api-client` | [ADR-013](ADR-013-ui-package-json-scripts.md) |

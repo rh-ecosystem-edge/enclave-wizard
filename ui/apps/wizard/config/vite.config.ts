@@ -18,7 +18,7 @@ function makeHttpsConfig(): { key: Buffer; cert: Buffer } | undefined {
 
   const certsPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    "certs",
+    "../certs",
   );
   const certFile = resolveTlsCertsPath(
     process.env.VITE_TLS_CERT || path.join(certsPath, "server.crt"),

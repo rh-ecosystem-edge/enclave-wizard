@@ -1,7 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "tsBuildInfoFile": ".tmp/tsconfig.tsbuildinfo",
+    "tsBuildInfoFile": "../.tmp/tsconfig.config.tsbuildinfo",
     "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

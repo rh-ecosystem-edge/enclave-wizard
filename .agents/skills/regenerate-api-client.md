@@ -36,8 +36,9 @@ cd ui && yarn generate:client
 ```
 
 See [ADR-013](../../docs/decisions/ADR-013-ui-package-json-scripts.md). Runs
-`ui/scripts/generate-client.sh` (`openapi-generator-cli` from
-`ui/openapitools.json`). Output: `ui/packages/api-client/src/`.
+`ui/packages/api-client/scripts/generate.sh` (`openapi-generator-cli` from
+`ui/packages/api-client/openapitools.json`). Output:
+`ui/packages/api-client/src/`.
 
 ### 5. Verify
 

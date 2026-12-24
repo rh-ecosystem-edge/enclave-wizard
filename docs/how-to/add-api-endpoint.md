@@ -64,9 +64,9 @@ Follow the existing patterns in `internal/api/`:
 - `tasks.go` — task management with start/poll/delete
 - `files.go` — multipart file upload
 
-### 3. Wire up in main.go
+### 3. Wire up in cmd/wizard/main.go
 
-File: `main.go`
+File: `cmd/wizard/main.go`
 
 Add handler initialization and registration:
 

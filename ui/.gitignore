@@ -5,7 +5,7 @@ certs
 .cache/
 out/
 *.tgz
-e2e/test-results/
+test-results/
 playwright-report/
 
 # Yarn

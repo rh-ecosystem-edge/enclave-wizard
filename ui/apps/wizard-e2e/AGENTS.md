@@ -83,5 +83,5 @@ put that policy in a flow.
 Use the existing interfaces; do not invent Make targets. For Playwright work,
 run the narrowest relevant command from `ui/apps/wizard-e2e/` first, then use
 the documented `make e2e-browser WIZARD_URL=...` flow when a reachable wizard
-environment is available. See `docs/contributing/testing.md` for setup and
+environment is available. See `docs/testing/e2e.md` for setup and
 execution requirements.

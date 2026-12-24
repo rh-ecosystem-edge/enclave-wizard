@@ -1,12 +1,12 @@
 import type { Download, Page } from "@playwright/test";
-import { CaasPage } from "../pages/caas.page";
-import { GeneratePage } from "../pages/generate.page";
-import { HubClusterPage } from "../pages/hub-cluster.page";
-import { LandingZonePage } from "../pages/landing-zone.page";
-import { OsacPlatformPage } from "../pages/osac-platform.page";
-import { ProvisionPage } from "../pages/provision.page";
-import { ReviewPage } from "../pages/review.page";
-import { StoragePage } from "../pages/storage.page";
+import { CaasPage } from "./caas.page";
+import { GeneratePage } from "./generate.page";
+import { HubClusterPage } from "./hub-cluster.page";
+import { LandingZonePage } from "./landing-zone.page";
+import { OsacPlatformPage } from "./osac-platform.page";
+import { ProvisionPage } from "./provision.page";
+import { ReviewPage } from "./review.page";
+import { StoragePage } from "./storage.page";
 import type {
   BareMetalProvisioningProvider,
   CaasConfig,
@@ -15,9 +15,9 @@ import type {
   OsacConfig,
   OsacNetboxConfig,
   StorageConfig,
-} from "../pages/types";
-import { VmaasPage } from "../pages/vmaas.page";
-import { WizardShellPage } from "../pages/wizard-shell.page";
+} from "./types";
+import { VmaasPage } from "./vmaas.page";
+import { WizardShellPage } from "./wizard-shell.page";
 
 export type {
   BareMetalProvisioningProvider,
@@ -29,7 +29,7 @@ export type {
   OsacNetboxConfig,
   OsacNetrisConfig,
   StorageConfig,
-} from "../pages/types";
+} from "./types";
 
 /**
  * Aggregate page object for complete wizard journeys.

@@ -17,7 +17,7 @@ the Vite origin on HTTPS too.
 
 Not every contributor has TLS material ready. Forcing HTTPS for every Vite
 start adds friction (cert generation, browser trust prompts). The Vite config
-in `ui/apps/wizard/vite.config.ts` therefore treats HTTPS as optional for the
+in `ui/apps/wizard/config/vite.config.ts` therefore treats HTTPS as optional for the
 **dev server only**. Production packaging and the Go HTTPS listener are
 unchanged.
 

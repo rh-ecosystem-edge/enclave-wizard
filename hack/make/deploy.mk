@@ -30,7 +30,7 @@ e2e-rerun:
 ## Playwright browser e2e. WIZARD_URL=https://host:3443
 e2e-browser:
 	@test -n "$(WIZARD_URL)" || (echo "Usage: make e2e-browser WIZARD_URL=https://localhost:3443" && exit 1)
-	cd ui/apps/wizard && WIZARD_URL=$(WIZARD_URL) yarn e2e
+	cd ui/apps/wizard-e2e && WIZARD_URL=$(WIZARD_URL) yarn e2e
 
 ## Full e2e then browser tests. TARGET=root@host
 e2e-full: rpm
