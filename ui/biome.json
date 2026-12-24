@@ -15,7 +15,7 @@
       "!**/.cache/**",
       "!**/out/**",
       "!**/packages/api-client/**",
-      "!**/e2e/test-results/**",
+      "!**/test-results/**",
       "!**/playwright-report/**"
     ]
   },

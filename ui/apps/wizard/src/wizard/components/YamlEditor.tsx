@@ -26,6 +26,10 @@ const editorStyles = {
   `,
 };
 
+export interface YamlEditorContainer extends HTMLDivElement {
+  getYamlDocument?: () => string;
+}
+
 interface YamlEditorProps {
   value: string;
   onChange: (value: string) => void;
@@ -37,7 +41,7 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
   onChange,
   readOnly = false,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<YamlEditorContainer>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const suppressOnChangeRef = useRef(false);
@@ -45,7 +49,8 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: value is synced in the next effect; recreating the editor on each edit would drop the cursor
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
 
     const state = EditorState.create({
       doc: value,
@@ -63,12 +68,15 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
 
     const view = new EditorView({
       state,
-      parent: containerRef.current,
+      parent: container,
     });
 
     viewRef.current = view;
+    container.getYamlDocument = () =>
+      (EditorView.findFromDOM(container) ?? view).state.doc.toString();
 
     return () => {
+      delete container.getYamlDocument;
       view.destroy();
     };
   }, [readOnly]);
