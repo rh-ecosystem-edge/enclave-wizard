@@ -96,8 +96,9 @@ Mirrors the osac-installer network manager contract (`fabricManager` /
 
 | Path | `fabricManager` | `k8sManager` | Notes |
 |---|---|---|---|
-| **None (no fabric)** | `""` | `""` | Wizard default. Does **not** seed `k8s_only` (removed from the Enclave schema). |
-| **Netris** | `netris` | `""` or `cudn_evpn` | Requires `netris` connection settings when provisioning is enabled. Allowed `k8sManager` values are only `""` and `cudn_evpn`. |
+| **None (no fabric)** | `""` | `""` | Wizard default. Does **not** select the Kubernetes-only profile. |
+| **Kubernetes-only** | `""` | `k8s_only` | No Fabric Manager. Requires `kubernetesOnly.externalIPProtocolPorts` (defaults to TCP/22) and VMaaS only. |
+| **Netris** | `netris` | `""` or `cudn_evpn` | Requires `netris` connection settings when provisioning is enabled. |
 
 ```yaml
 # No-fabric path (Wizard "None")
@@ -120,6 +121,24 @@ osacNetworking:
     tenantId: "1"
     tenantName: Admin
 ```
+
+```yaml
+# Kubernetes-only profile (no Fabric Manager)
+osacNetworking:
+  provisioningEnabled: true
+  fabricManager: ""
+  k8sManager: k8s_only
+  kubernetesOnly:
+    externalIPProtocolPorts:
+      - protocol: TCP
+        port: 22
+      - protocol: UDP
+        port: 53
+```
+
+The manager pair selects the profile; there is no separate profile value. The
+port list accepts one to 64 distinct TCP/UDP pairs and defaults to TCP/22 when
+omitted. It requires an OSAC chart with Kubernetes-only support (OSAC-7848).
 
 ### RHBK Plugin (`config/plugins/rhbk.yaml`)
 

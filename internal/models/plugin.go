@@ -102,13 +102,25 @@ type OsacNetworkingNetris struct {
 	ResourceClassMap *string                    `json:"resourceClassMap,omitempty" yaml:"resourceClassMap,omitempty" doc:"JSON mapping resource classes to Netris server cluster templates"`
 }
 
+type OsacNetworkingExternalIPProtocolPort struct {
+	Protocol string `json:"protocol" yaml:"protocol" doc:"IP protocol of the Service port" enum:"TCP,UDP"`
+	Port     int    `json:"port" yaml:"port" doc:"Port advertised for the protocol" minimum:"1" maximum:"65535"`
+}
+
+type OsacNetworkingKubernetesOnly struct {
+	// Pointer to a slice preserves an explicitly empty list so Enclave schema
+	// validation can reject it instead of silently dropping it.
+	ExternalIPProtocolPorts *[]OsacNetworkingExternalIPProtocolPort `json:"externalIPProtocolPorts,omitempty" yaml:"externalIPProtocolPorts,omitempty" doc:"Inbound TCP/UDP ports advertised through ExternalIPs" minItems:"1" maxItems:"64"`
+}
+
 type OsacNetworkingConfig struct {
 	// FabricManager / K8sManager omit omitempty so empty string is preserved
 	// (netris requires k8sManager:""; agentless default is fabricManager:"").
 	// No enum tags: Huma rejects "" when enum is set; Enclave JSON Schema validates values.
-	FabricManager string                `json:"fabricManager" yaml:"fabricManager" doc:"Fabric manager profile: empty string, netris, or reserved cudn_net/vlan"`
-	K8sManager    string                `json:"k8sManager" yaml:"k8sManager" doc:"Kubernetes manager profile: empty string (no fabric / agentless)"`
-	Netris        *OsacNetworkingNetris `json:"netris,omitempty" yaml:"netris,omitempty" doc:"Netris fabric manager configuration"`
+	FabricManager  string                        `json:"fabricManager" yaml:"fabricManager" doc:"Fabric manager registration name; empty selects Kubernetes-only with k8sManager k8s_only"`
+	K8sManager     string                        `json:"k8sManager" yaml:"k8sManager" doc:"Kubernetes manager profile: empty string, cudn_evpn, or k8s_only"`
+	KubernetesOnly *OsacNetworkingKubernetesOnly `json:"kubernetesOnly,omitempty" yaml:"kubernetesOnly,omitempty" doc:"Kubernetes-only profile settings"`
+	Netris         *OsacNetworkingNetris         `json:"netris,omitempty" yaml:"netris,omitempty" doc:"Netris fabric manager configuration"`
 }
 
 type ValidationError struct {

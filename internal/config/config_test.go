@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -537,6 +538,150 @@ func TestWriteAllThenReadAll_OsacNetworkingNoneRoundTrip(t *testing.T) {
 	if net.Netris != nil {
 		t.Errorf("Netris: want nil for none path, got %+v", net.Netris)
 	}
+}
+
+func TestWriteAllThenReadAll_OsacNetworkingKubernetesOnlyRoundTrip(t *testing.T) {
+	tests := []struct {
+		name  string
+		ports []models.OsacNetworkingExternalIPProtocolPort
+	}{
+		{
+			name: "default TCP/22",
+			ports: []models.OsacNetworkingExternalIPProtocolPort{
+				{Protocol: "TCP", Port: 22},
+			},
+		},
+		{
+			name: "custom TCP/UDP pairs",
+			ports: []models.OsacNetworkingExternalIPProtocolPort{
+				{Protocol: "TCP", Port: 22},
+				{Protocol: "UDP", Port: 53},
+				{Protocol: "TCP", Port: 443},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			want := &models.EnclaveConfig{}
+			want.Global.OsacNetworking = &models.OsacNetworkingConfig{
+				FabricManager: "",
+				K8sManager:    "k8s_only",
+				KubernetesOnly: &models.OsacNetworkingKubernetesOnly{
+					ExternalIPProtocolPorts: &tt.ports,
+				},
+			}
+
+			if err := NewWriter(root).WriteAll(want); err != nil {
+				t.Fatalf("WriteAll: %v", err)
+			}
+			got, err := NewReader(root).ReadAll()
+			if err != nil {
+				t.Fatalf("ReadAll: %v", err)
+			}
+
+			net := got.Global.OsacNetworking
+			if net == nil {
+				t.Fatal("OsacNetworking: want non-nil")
+			}
+			if net.FabricManager != "" {
+				t.Errorf("FabricManager: want empty, got %q", net.FabricManager)
+			}
+			if net.K8sManager != "k8s_only" {
+				t.Errorf("K8sManager: want k8s_only, got %q", net.K8sManager)
+			}
+			if net.KubernetesOnly == nil || net.KubernetesOnly.ExternalIPProtocolPorts == nil {
+				t.Fatal("KubernetesOnly.ExternalIPProtocolPorts: want non-nil")
+			}
+			if !reflect.DeepEqual(*net.KubernetesOnly.ExternalIPProtocolPorts, tt.ports) {
+				t.Errorf("ExternalIPProtocolPorts: want %+v, got %+v", tt.ports, *net.KubernetesOnly.ExternalIPProtocolPorts)
+			}
+
+			raw := readPluginOsacYAML(t, root)
+			networking, ok := raw["osacNetworking"].(map[string]any)
+			if !ok {
+				t.Fatalf("osacNetworking: want map, got %T", raw["osacNetworking"])
+			}
+			if _, ok := networking["fabricManager"]; !ok {
+				t.Error("fabricManager key must be present (empty string) for Kubernetes-only")
+			}
+			if networking["k8sManager"] != "k8s_only" {
+				t.Errorf("k8sManager YAML: want k8s_only, got %v", networking["k8sManager"])
+			}
+			kubernetesOnly, ok := networking["kubernetesOnly"].(map[string]any)
+			if !ok {
+				t.Fatalf("kubernetesOnly: want map, got %T", networking["kubernetesOnly"])
+			}
+			ports, ok := kubernetesOnly["externalIPProtocolPorts"].([]any)
+			if !ok {
+				t.Fatalf("externalIPProtocolPorts: want list, got %T", kubernetesOnly["externalIPProtocolPorts"])
+			}
+			if len(ports) != len(tt.ports) {
+				t.Fatalf("externalIPProtocolPorts length: want %d, got %d", len(tt.ports), len(ports))
+			}
+			for i, wantPort := range tt.ports {
+				pair, ok := ports[i].(map[string]any)
+				if !ok {
+					t.Fatalf("externalIPProtocolPorts[%d]: want map, got %T", i, ports[i])
+				}
+				if pair["protocol"] != wantPort.Protocol || pair["port"] != wantPort.Port {
+					t.Errorf("externalIPProtocolPorts[%d]: want %s/%d, got %v/%v", i, wantPort.Protocol, wantPort.Port, pair["protocol"], pair["port"])
+				}
+			}
+		})
+	}
+}
+
+func TestWriteAllThenReadAll_OsacNetworkingKubernetesOnlyEmptyPortsPreserved(t *testing.T) {
+	root := t.TempDir()
+	ports := []models.OsacNetworkingExternalIPProtocolPort{}
+	want := &models.EnclaveConfig{}
+	want.Global.OsacNetworking = &models.OsacNetworkingConfig{
+		FabricManager: "",
+		K8sManager:    "k8s_only",
+		KubernetesOnly: &models.OsacNetworkingKubernetesOnly{
+			ExternalIPProtocolPorts: &ports,
+		},
+	}
+
+	if err := NewWriter(root).WriteAll(want); err != nil {
+		t.Fatalf("WriteAll: %v", err)
+	}
+	got, err := NewReader(root).ReadAll()
+	if err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+	if got.Global.OsacNetworking.KubernetesOnly == nil || got.Global.OsacNetworking.KubernetesOnly.ExternalIPProtocolPorts == nil {
+		t.Fatal("explicit empty externalIPProtocolPorts must not be dropped")
+	}
+	if len(*got.Global.OsacNetworking.KubernetesOnly.ExternalIPProtocolPorts) != 0 {
+		t.Errorf("externalIPProtocolPorts: want empty, got %+v", *got.Global.OsacNetworking.KubernetesOnly.ExternalIPProtocolPorts)
+	}
+
+	raw := readPluginOsacYAML(t, root)
+	networking := raw["osacNetworking"].(map[string]any)
+	kubernetesOnly := networking["kubernetesOnly"].(map[string]any)
+	portsYAML, ok := kubernetesOnly["externalIPProtocolPorts"].([]any)
+	if !ok {
+		t.Fatalf("externalIPProtocolPorts: want [] in YAML, got %T", kubernetesOnly["externalIPProtocolPorts"])
+	}
+	if len(portsYAML) != 0 {
+		t.Errorf("externalIPProtocolPorts YAML: want empty list, got %v", portsYAML)
+	}
+}
+
+func readPluginOsacYAML(t *testing.T, root string) map[string]any {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, "config", "plugins", "osac.yaml"))
+	if err != nil {
+		t.Fatalf("read osac.yaml: %v", err)
+	}
+	var raw map[string]any
+	if err := yaml.Unmarshal(data, &raw); err != nil {
+		t.Fatalf("unmarshal osac.yaml: %v", err)
+	}
+	return raw
 }
 
 func TestWriteAllThenReadAll_OsacBcmFieldsRoundTrip(t *testing.T) {
