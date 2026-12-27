@@ -279,6 +279,58 @@ func TestConfigRoundTrip_OsacNetworking(t *testing.T) {
 	}
 }
 
+func TestConfigRoundTrip_OsacNetworkingKubernetesOnly(t *testing.T) {
+	srv, enclaveDir := setupConfigAPI(t)
+	defer srv.Close()
+
+	ports := []models.OsacNetworkingExternalIPProtocolPort{
+		{Protocol: "TCP", Port: 22},
+		{Protocol: "UDP", Port: 53},
+	}
+	cfg := validConfig()
+	cfg.Global.OsacNetworking = &models.OsacNetworkingConfig{
+		FabricManager: "",
+		K8sManager:    "k8s_only",
+		KubernetesOnly: &models.OsacNetworkingKubernetesOnly{
+			ExternalIPProtocolPorts: &ports,
+		},
+	}
+
+	putConfig(t, srv, cfg)
+
+	osac := readYAMLOnDisk(t, filepath.Join(enclaveDir, "config", "plugins", "osac.yaml"))
+	networking, ok := osac["osacNetworking"].(map[string]any)
+	if !ok {
+		t.Fatalf("osacNetworking: want map, got %T", osac["osacNetworking"])
+	}
+	if value, ok := networking["fabricManager"]; !ok || value != "" {
+		t.Errorf("fabricManager: want present empty string, got %v (present=%v)", value, ok)
+	}
+	if networking["k8sManager"] != "k8s_only" {
+		t.Errorf("k8sManager: want k8s_only, got %v", networking["k8sManager"])
+	}
+	kubernetesOnly, ok := networking["kubernetesOnly"].(map[string]any)
+	if !ok {
+		t.Fatalf("kubernetesOnly: want map, got %T", networking["kubernetesOnly"])
+	}
+	gotPorts, ok := kubernetesOnly["externalIPProtocolPorts"].([]any)
+	if !ok {
+		t.Fatalf("externalIPProtocolPorts: want list, got %T", kubernetesOnly["externalIPProtocolPorts"])
+	}
+	if len(gotPorts) != len(ports) {
+		t.Fatalf("externalIPProtocolPorts length: want %d, got %d", len(ports), len(gotPorts))
+	}
+	for i, want := range ports {
+		pair, ok := gotPorts[i].(map[string]any)
+		if !ok {
+			t.Fatalf("externalIPProtocolPorts[%d]: want map, got %T", i, gotPorts[i])
+		}
+		if pair["protocol"] != want.Protocol || pair["port"] != want.Port {
+			t.Errorf("externalIPProtocolPorts[%d]: want %s/%d, got %v/%v", i, want.Protocol, want.Port, pair["protocol"], pair["port"])
+		}
+	}
+}
+
 func TestConfigRoundTrip_OsacDnsFields(t *testing.T) {
 	srv, enclaveDir := setupConfigAPI(t)
 	defer srv.Close()
