@@ -140,3 +140,18 @@ describe("buildFinalConfig", () => {
     expect(wire.global).not.toHaveProperty("osacNetboxTokenSource");
   });
 });
+
+it("serializes NICo credentials, labels and explicit disabled provisioning", () => {
+  const global = {
+    osacNicoEnabled: true,
+    osacNicoUrl: "https://api.example.com",
+    osacNicoOrg: "demo",
+    osacNicoSiteId: "east",
+    osacNicoTokenUrl: "https://auth.example.com/token",
+    osacNicoClientId: "osac",
+    osacNicoClientSecret: "example",
+    osacNicoMachinePoolSelector: { "site.io/rack": "01" },
+    osacNetworking: { provisioningEnabled: false, fabricManager: "netris" },
+  };
+  expect(buildWireConfig({ global }).global).toMatchObject(global);
+});

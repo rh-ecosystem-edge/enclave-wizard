@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_OSAC_NETWORKING,
   isOsacNetworkingUnset,
-  isValidNetrisControllerUrl,
+  isValidHttpsUrl,
   normalizeOsacNetworkingIfNeeded,
   validateOsacNetworking,
   validateOsacNetworkingFields,
@@ -77,20 +77,16 @@ describe("normalizeOsacNetworkingIfNeeded", () => {
   });
 });
 
-describe("isValidNetrisControllerUrl", () => {
+describe("isValidHttpsUrl", () => {
   it("accepts https URLs", () => {
-    expect(isValidNetrisControllerUrl("https://ctl.netris.example.com")).toBe(
-      true,
-    );
-    expect(isValidNetrisControllerUrl("https://ctl.example.com:8443/api")).toBe(
-      true,
-    );
+    expect(isValidHttpsUrl("https://ctl.netris.example.com")).toBe(true);
+    expect(isValidHttpsUrl("https://ctl.example.com:8443/api")).toBe(true);
   });
 
   it("rejects non-https or empty", () => {
-    expect(isValidNetrisControllerUrl("")).toBe(false);
-    expect(isValidNetrisControllerUrl("http://ctl.example.com")).toBe(false);
-    expect(isValidNetrisControllerUrl("not-a-url")).toBe(false);
+    expect(isValidHttpsUrl("")).toBe(false);
+    expect(isValidHttpsUrl("http://ctl.example.com")).toBe(false);
+    expect(isValidHttpsUrl("not-a-url")).toBe(false);
   });
 });
 

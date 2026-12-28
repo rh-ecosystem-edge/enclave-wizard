@@ -67,6 +67,7 @@ func (r *Reader) mergePluginConfigs(cfg *models.EnclaveConfig) {
 
 	osac, _ := readYAMLFile[osacPluginConfig](filepath.Join(pluginsDir, "osac.yaml"))
 	if osac != nil {
+		cfg.Global.OsacNicoConfig = osac.OsacNicoConfig
 		if osac.OsacAapLicenseFile != "" {
 			cfg.Global.OsacAapLicenseFile = &osac.OsacAapLicenseFile
 		}
@@ -168,6 +169,7 @@ func (r *Reader) mergePluginConfigs(cfg *models.EnclaveConfig) {
 }
 
 type osacPluginConfig struct {
+	models.OsacNicoConfig       `yaml:",inline"`
 	OsacAapLicenseFile          string                       `yaml:"osacAapLicenseFile,omitempty"`
 	OsacBYODatabase             bool                         `yaml:"osacBYODatabase,omitempty"`
 	OsacDatabaseUrl             string                       `yaml:"osacDatabaseUrl,omitempty"`

@@ -44,7 +44,24 @@ Name | Type
 `osacMetal3Enabled` | boolean
 `osacMetal3HostClass` | string
 `osacMetal3Namespace` | string
+`osacNetboxAllowInsecureHTTP` | boolean
+`osacNetboxBmhNamespace` | string
+`osacNetboxCaCert` | string
+`osacNetboxCaSecret` | string
+`osacNetboxEnabled` | boolean
+`osacNetboxTokenSecret` | string
+`osacNetboxTokenSecretKey` | string
+`osacNetboxTokenValue` | string
+`osacNetboxUrl` | string
 `osacNetworking` | [OsacNetworkingConfig](OsacNetworkingConfig.md)
+`osacNicoClientId` | string
+`osacNicoClientSecret` | string
+`osacNicoEnabled` | boolean
+`osacNicoMachinePoolSelector` | { [key: string]: string; }
+`osacNicoOrg` | string
+`osacNicoSiteId` | string
+`osacNicoTokenUrl` | string
+`osacNicoUrl` | string
 `osacProfilesList` | Array&lt;string&gt;
 `pullSecret` | any
 `quayBackend` | string
@@ -110,7 +127,24 @@ const example = {
   "osacMetal3Enabled": null,
   "osacMetal3HostClass": null,
   "osacMetal3Namespace": null,
+  "osacNetboxAllowInsecureHTTP": null,
+  "osacNetboxBmhNamespace": null,
+  "osacNetboxCaCert": null,
+  "osacNetboxCaSecret": null,
+  "osacNetboxEnabled": null,
+  "osacNetboxTokenSecret": null,
+  "osacNetboxTokenSecretKey": null,
+  "osacNetboxTokenValue": null,
+  "osacNetboxUrl": null,
   "osacNetworking": null,
+  "osacNicoClientId": null,
+  "osacNicoClientSecret": null,
+  "osacNicoEnabled": null,
+  "osacNicoMachinePoolSelector": null,
+  "osacNicoOrg": null,
+  "osacNicoSiteId": null,
+  "osacNicoTokenUrl": null,
+  "osacNicoUrl": null,
   "osacProfilesList": null,
   "pullSecret": null,
   "quayBackend": null,

@@ -3,6 +3,11 @@ import { createContext, useContext, useReducer } from "react";
 import type { Experience } from "./experiences.ts";
 import { FALLBACK_EXPERIENCES, mergeExperiencePlugins } from "./experiences.ts";
 import { FLAVORS, type FlavorId, getFlavorPlugins } from "./flavors.ts";
+import {
+  DEFAULT_OSAC_NETWORKING,
+  nicoNetworking,
+  usesNicoDefaults,
+} from "./osacNetworkingValidation.ts";
 import { BARE_METAL_INVENTORY_FIELDS } from "./steps/osac/bareMetalProvisioning.ts";
 
 function deriveFlavorsFromPlugins(enabledPlugins: string[]): Set<FlavorId> {
@@ -132,6 +137,15 @@ export function wizardReducer(
         ["global", "osacProfilesList"],
         profilesList.length > 0 ? profilesList : undefined,
       );
+      if (usesNicoDefaults(state.configData.global ?? {})) {
+        updated = setNestedField(
+          updated,
+          ["global", "osacNetworking"],
+          nextFlavors.has("bmaas")
+            ? nicoNetworking({ osacProfilesList: profilesList })
+            : DEFAULT_OSAC_NETWORKING,
+        );
+      }
       // Bare-metal inventory UI is BMaaS-only; clear stale backends on deselect.
       if (!nextFlavors.has("bmaas")) {
         for (const field of BARE_METAL_INVENTORY_FIELDS) {

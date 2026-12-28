@@ -1,6 +1,7 @@
 import type { FieldValidationError } from "./osacBcmValidation.ts";
 
 export type OsacNetworkingData = {
+  provisioningEnabled?: boolean;
   fabricManager?: string;
   k8sManager?: string;
   netris?: {
@@ -36,6 +37,7 @@ export function isOsacNetworkingUnset(
   if (!raw || typeof raw !== "object") return true;
   const n = raw as OsacNetworkingData;
   return (
+    n.provisioningEnabled === undefined &&
     n.fabricManager === undefined &&
     n.k8sManager === undefined &&
     n.netris === undefined
@@ -63,12 +65,37 @@ export function normalizeOsacNetworkingIfNeeded(
   };
 }
 
-export function isNetrisFabricManager(networking: OsacNetworkingData): boolean {
-  return networking.fabricManager === "netris";
+export function nicoNetworking(
+  globalData: Record<string, unknown>,
+): OsacNetworkingData {
+  const profiles = globalData.osacProfilesList;
+  return {
+    provisioningEnabled: false,
+    fabricManager: "netris",
+    k8sManager:
+      Array.isArray(profiles) && profiles.includes("vmaas") ? "cudn_evpn" : "",
+  };
 }
 
-/** HTTPS URL matching Enclave netris controllerUrl pattern (non-empty). */
-export function isValidNetrisControllerUrl(url: string): boolean {
+export function usesNicoDefaults(data: Record<string, unknown>): boolean {
+  const networking = getOsacNetworking(data);
+  return (
+    data.osacNicoEnabled === true &&
+    networking.provisioningEnabled === false &&
+    networking.fabricManager === "netris" &&
+    !networking.netris &&
+    (!networking.k8sManager || networking.k8sManager === "cudn_evpn")
+  );
+}
+
+export function isNetrisFabricManager(networking: OsacNetworkingData): boolean {
+  return (
+    networking.fabricManager === "netris" &&
+    networking.provisioningEnabled !== false
+  );
+}
+
+export function isValidHttpsUrl(url: string): boolean {
   return /^https:\/\/[^/\s:]+(:[0-9]+)?(\/[^\s]*)?$/.test(url.trim());
 }
 
@@ -103,7 +130,7 @@ export function validateOsacNetworkingFields(
       label: "Netris controller URL",
       message: "Netris controller URL is required (https://…)",
     });
-  } else if (!isValidNetrisControllerUrl(url)) {
+  } else if (!isValidHttpsUrl(url)) {
     errors.push({
       path: "global.osacNetworking.netris.controllerUrl",
       label: "Netris controller URL",

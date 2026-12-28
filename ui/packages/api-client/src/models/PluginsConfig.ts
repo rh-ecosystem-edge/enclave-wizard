@@ -195,65 +195,113 @@ export interface PluginsConfig {
      */
     osacMetal3Namespace?: string;
     /**
-     * Enable NetBox BMaaS integration
+     * Allow NetBox endpoint URLs that use HTTP (maps to bmf.netbox.allowInsecureHTTP; default false)
      * @type {boolean}
      * @memberof PluginsConfig
      */
-    osacNetboxEnabled?: boolean;
+    osacNetboxAllowInsecureHTTP?: boolean;
     /**
-     * NetBox base URL (HTTPS required unless allowInsecureHTTP is true)
-     * @type {string}
-     * @memberof PluginsConfig
-     */
-    osacNetboxUrl?: string;
-    /**
-     * Target namespace for BareMetalHosts created from NetBox
+     * Namespace containing Metal3 BareMetalHosts and BMC credential Secrets
      * @type {string}
      * @memberof PluginsConfig
      */
     osacNetboxBmhNamespace?: string;
     /**
-     * Existing Kubernetes Secret name that holds the NetBox API token
-     * @type {string}
-     * @memberof PluginsConfig
-     */
-    osacNetboxTokenSecret?: string;
-    /**
-     * Key inside the token Secret that holds the NetBox API token
-     * @type {string}
-     * @memberof PluginsConfig
-     */
-    osacNetboxTokenSecretKey?: string;
-    /**
-     * NetBox API token value (wizard creates a Secret from this)
-     * @type {string}
-     * @memberof PluginsConfig
-     */
-    osacNetboxTokenValue?: string;
-    /**
-     * PEM-encoded CA certificate for verifying NetBox TLS
+     * Optional PEM CA certificate for the NetBox endpoint
      * @type {string}
      * @memberof PluginsConfig
      */
     osacNetboxCaCert?: string;
     /**
-     * Existing Kubernetes Secret name that holds the NetBox CA certificate
+     * Optional Secret name for the NetBox CA certificate (default: osac-netbox-ca)
      * @type {string}
      * @memberof PluginsConfig
      */
     osacNetboxCaSecret?: string;
     /**
-     * Allow connecting to NetBox over plain HTTP (not recommended)
+     * Enable NetBox inventory backend for bare metal fulfillment
      * @type {boolean}
      * @memberof PluginsConfig
      */
-    osacNetboxAllowInsecureHTTP?: boolean;
+    osacNetboxEnabled?: boolean;
+    /**
+     * Name of the NetBox API token Secret (default: osac-netbox-token)
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNetboxTokenSecret?: string;
+    /**
+     * Key within the NetBox token Secret that holds the API token (default: token)
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNetboxTokenSecretKey?: string;
+    /**
+     * Optional plaintext NetBox API token (maps to bmf.netbox.tokenValue)
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNetboxTokenValue?: string;
+    /**
+     * NetBox API endpoint URL (maps to bmf.netbox.url). Must use https:// unless osacNetboxAllowInsecureHTTP is true.
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNetboxUrl?: string;
     /**
      * High-level networking profile passed through to Helm global.networking
      * @type {OsacNetworkingConfig}
      * @memberof PluginsConfig
      */
     osacNetworking?: OsacNetworkingConfig;
+    /**
+     * NICo OAuth client ID
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNicoClientId?: string;
+    /**
+     * NICo OAuth client secret
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNicoClientSecret?: string;
+    /**
+     * Use NICo for BMaaS
+     * @type {boolean}
+     * @memberof PluginsConfig
+     */
+    osacNicoEnabled?: boolean;
+    /**
+     * Exact NICo Machine pool labels
+     * @type {{ [key: string]: string; }}
+     * @memberof PluginsConfig
+     */
+    osacNicoMachinePoolSelector?: { [key: string]: string; };
+    /**
+     * NICo tenant organization
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNicoOrg?: string;
+    /**
+     * Optional NICo site UUID
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNicoSiteId?: string;
+    /**
+     * NICo OAuth token endpoint
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNicoTokenUrl?: string;
+    /**
+     * NICo REST API base URL
+     * @type {string}
+     * @memberof PluginsConfig
+     */
+    osacNicoUrl?: string;
     /**
      * List of enabled service profiles: vmaas, caas, bmaas
      * @type {Array<string>}
@@ -342,16 +390,24 @@ export function PluginsConfigFromJSONTyped(json: any, ignoreDiscriminator: boole
         'osacMetal3Enabled': json['osacMetal3Enabled'] == null ? undefined : json['osacMetal3Enabled'],
         'osacMetal3HostClass': json['osacMetal3HostClass'] == null ? undefined : json['osacMetal3HostClass'],
         'osacMetal3Namespace': json['osacMetal3Namespace'] == null ? undefined : json['osacMetal3Namespace'],
-        'osacNetboxEnabled': json['osacNetboxEnabled'] == null ? undefined : json['osacNetboxEnabled'],
-        'osacNetboxUrl': json['osacNetboxUrl'] == null ? undefined : json['osacNetboxUrl'],
+        'osacNetboxAllowInsecureHTTP': json['osacNetboxAllowInsecureHTTP'] == null ? undefined : json['osacNetboxAllowInsecureHTTP'],
         'osacNetboxBmhNamespace': json['osacNetboxBmhNamespace'] == null ? undefined : json['osacNetboxBmhNamespace'],
+        'osacNetboxCaCert': json['osacNetboxCaCert'] == null ? undefined : json['osacNetboxCaCert'],
+        'osacNetboxCaSecret': json['osacNetboxCaSecret'] == null ? undefined : json['osacNetboxCaSecret'],
+        'osacNetboxEnabled': json['osacNetboxEnabled'] == null ? undefined : json['osacNetboxEnabled'],
         'osacNetboxTokenSecret': json['osacNetboxTokenSecret'] == null ? undefined : json['osacNetboxTokenSecret'],
         'osacNetboxTokenSecretKey': json['osacNetboxTokenSecretKey'] == null ? undefined : json['osacNetboxTokenSecretKey'],
         'osacNetboxTokenValue': json['osacNetboxTokenValue'] == null ? undefined : json['osacNetboxTokenValue'],
-        'osacNetboxCaCert': json['osacNetboxCaCert'] == null ? undefined : json['osacNetboxCaCert'],
-        'osacNetboxCaSecret': json['osacNetboxCaSecret'] == null ? undefined : json['osacNetboxCaSecret'],
-        'osacNetboxAllowInsecureHTTP': json['osacNetboxAllowInsecureHTTP'] == null ? undefined : json['osacNetboxAllowInsecureHTTP'],
+        'osacNetboxUrl': json['osacNetboxUrl'] == null ? undefined : json['osacNetboxUrl'],
         'osacNetworking': json['osacNetworking'] == null ? undefined : OsacNetworkingConfigFromJSON(json['osacNetworking']),
+        'osacNicoClientId': json['osacNicoClientId'] == null ? undefined : json['osacNicoClientId'],
+        'osacNicoClientSecret': json['osacNicoClientSecret'] == null ? undefined : json['osacNicoClientSecret'],
+        'osacNicoEnabled': json['osacNicoEnabled'] == null ? undefined : json['osacNicoEnabled'],
+        'osacNicoMachinePoolSelector': json['osacNicoMachinePoolSelector'] == null ? undefined : json['osacNicoMachinePoolSelector'],
+        'osacNicoOrg': json['osacNicoOrg'] == null ? undefined : json['osacNicoOrg'],
+        'osacNicoSiteId': json['osacNicoSiteId'] == null ? undefined : json['osacNicoSiteId'],
+        'osacNicoTokenUrl': json['osacNicoTokenUrl'] == null ? undefined : json['osacNicoTokenUrl'],
+        'osacNicoUrl': json['osacNicoUrl'] == null ? undefined : json['osacNicoUrl'],
         'osacProfilesList': json['osacProfilesList'] == null ? undefined : json['osacProfilesList'],
         'rhbkDbSize': json['rhbk_db_size'] == null ? undefined : json['rhbk_db_size'],
         'rhbkDeployDatabase': json['rhbk_deploy_database'] == null ? undefined : json['rhbk_deploy_database'],
@@ -393,16 +449,24 @@ export function PluginsConfigToJSONTyped(value?: Omit<PluginsConfig, '$schema'> 
         'osacMetal3Enabled': value['osacMetal3Enabled'],
         'osacMetal3HostClass': value['osacMetal3HostClass'],
         'osacMetal3Namespace': value['osacMetal3Namespace'],
-        'osacNetboxEnabled': value['osacNetboxEnabled'],
-        'osacNetboxUrl': value['osacNetboxUrl'],
+        'osacNetboxAllowInsecureHTTP': value['osacNetboxAllowInsecureHTTP'],
         'osacNetboxBmhNamespace': value['osacNetboxBmhNamespace'],
+        'osacNetboxCaCert': value['osacNetboxCaCert'],
+        'osacNetboxCaSecret': value['osacNetboxCaSecret'],
+        'osacNetboxEnabled': value['osacNetboxEnabled'],
         'osacNetboxTokenSecret': value['osacNetboxTokenSecret'],
         'osacNetboxTokenSecretKey': value['osacNetboxTokenSecretKey'],
         'osacNetboxTokenValue': value['osacNetboxTokenValue'],
-        'osacNetboxCaCert': value['osacNetboxCaCert'],
-        'osacNetboxCaSecret': value['osacNetboxCaSecret'],
-        'osacNetboxAllowInsecureHTTP': value['osacNetboxAllowInsecureHTTP'],
+        'osacNetboxUrl': value['osacNetboxUrl'],
         'osacNetworking': OsacNetworkingConfigToJSON(value['osacNetworking']),
+        'osacNicoClientId': value['osacNicoClientId'],
+        'osacNicoClientSecret': value['osacNicoClientSecret'],
+        'osacNicoEnabled': value['osacNicoEnabled'],
+        'osacNicoMachinePoolSelector': value['osacNicoMachinePoolSelector'],
+        'osacNicoOrg': value['osacNicoOrg'],
+        'osacNicoSiteId': value['osacNicoSiteId'],
+        'osacNicoTokenUrl': value['osacNicoTokenUrl'],
+        'osacNicoUrl': value['osacNicoUrl'],
         'osacProfilesList': value['osacProfilesList'],
         'rhbk_db_size': value['rhbkDbSize'],
         'rhbk_deploy_database': value['rhbkDeployDatabase'],

@@ -23,6 +23,7 @@ import { buildFinalConfig } from "../buildFinalConfig.ts";
 import { YamlEditor } from "../components/YamlEditor.tsx";
 import { toWireConfig } from "../toWireConfig.ts";
 import { useWizard } from "../WizardContext.tsx";
+import { NICO_PAYLOAD_FIELDS } from "./osac/bareMetalProvisioning.ts";
 
 const styles = {
   toolbar: css`
@@ -73,6 +74,8 @@ export const OSAC_PLUGIN_KEYS = [
   "osacMetal3Enabled",
   "osacMetal3Namespace",
   "osacMetal3HostClass",
+  "osacNicoEnabled",
+  ...NICO_PAYLOAD_FIELDS,
   "osacNetboxEnabled",
   "osacNetboxUrl",
   "osacNetboxBmhNamespace",
@@ -90,11 +93,9 @@ export function redactOsacPluginForReview(
   osacPlugin: Record<string, unknown>,
 ): Record<string, unknown> {
   const redacted = { ...osacPlugin };
-  if (
-    typeof redacted.osacNetboxTokenValue === "string" &&
-    redacted.osacNetboxTokenValue.length > 0
-  ) {
-    redacted.osacNetboxTokenValue = "***";
+  for (const key of ["osacNetboxTokenValue", "osacNicoClientSecret"]) {
+    if (typeof redacted[key] === "string" && redacted[key])
+      redacted[key] = "***";
   }
   return redacted;
 }

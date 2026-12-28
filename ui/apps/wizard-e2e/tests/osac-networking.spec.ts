@@ -95,3 +95,53 @@ test.describe("OSAC-7715 Path C — BMaaS only", () => {
     expect(globalYaml).not.toContain("authorino");
   });
 });
+
+test.describe("OSAC-9055 NICo inventory", () => {
+  test.beforeEach(async ({ wizard }) => {
+    await configureThroughHub(wizard, {
+      flavors: ["BMaaS"],
+      landingZone: { disconnected: false, lzBmcIP: "10.10.50.1" },
+      storage: { quayUser: "admin", quayPassword: "quaypass" },
+      hubCluster,
+    });
+    await wizard.osac.fill({
+      inventoryBackend: "nico",
+      nico: {
+        url: "https://api.example.com",
+        org: "demo",
+        tokenUrl: "https://auth.example.com/token",
+        clientId: "osac",
+        clientSecret: "wizard-example",
+        machinePoolSelector: { pool: "east" },
+      },
+    });
+  });
+
+  test("writes disabled provisioning and redacts the NICo secret", async ({
+    wizard,
+  }) => {
+    await expect(wizard.osac.fabricManager()).toHaveText("None");
+    await wizard.shell.clickNext();
+    const yaml = await wizard.review.getYamlContent("plugins/osac.yaml");
+    expect(yaml).toContain("osacNicoEnabled: true");
+    expect(yaml).toContain("provisioningEnabled: false");
+    expect(yaml).toContain("pool: east");
+    expect(yaml).toMatch(/osacNicoClientSecret:\s*['"]\*{3}['"]/);
+    expect(yaml).not.toContain("wizard-example");
+    expect(await wizard.review.getYamlContent("global.yaml")).not.toContain(
+      "osacNico",
+    );
+    await wizard.shell.clickNext();
+    await wizard.generate.clickWriteConfiguration();
+    await wizard.generate.waitForWriteSuccess();
+  });
+
+  test("restores defaults after leaving NICo", async ({ wizard }) => {
+    await wizard.osac.selectInventoryBackend("none");
+    await wizard.shell.clickNext();
+    const yaml = await wizard.review.getYamlContent("plugins/osac.yaml");
+    expect(yaml).not.toContain("osacNico");
+    expect(yaml).not.toContain("provisioningEnabled");
+    expect(yaml).not.toContain("wizard-example");
+  });
+});

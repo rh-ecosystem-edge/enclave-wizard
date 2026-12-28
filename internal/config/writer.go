@@ -86,6 +86,9 @@ func buildOsacConfig(pc *models.PluginsConfig) *osacPluginConfig {
 		return nil
 	}
 	cfg := &osacPluginConfig{}
+	if pc.OsacNicoEnabled != nil && *pc.OsacNicoEnabled {
+		cfg.OsacNicoConfig = pc.OsacNicoConfig
+	}
 	if pc.OsacAapLicenseFile != nil {
 		cfg.OsacAapLicenseFile = *pc.OsacAapLicenseFile
 	}
@@ -192,6 +195,7 @@ func pluginsConfigHasOsacYAML(pc *models.PluginsConfig) bool {
 		pc.OsacMetal3Enabled != nil ||
 		pc.OsacMetal3Namespace != nil ||
 		pc.OsacMetal3HostClass != nil ||
+		pc.OsacNicoEnabled != nil ||
 		pc.OsacNetboxEnabled != nil ||
 		pc.OsacNetboxUrl != nil ||
 		pc.OsacNetboxBmhNamespace != nil ||

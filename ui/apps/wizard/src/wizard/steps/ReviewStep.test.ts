@@ -74,3 +74,21 @@ describe("NetBox Review redaction vs persist", () => {
     expect(redacted).not.toBe(persist);
   });
 });
+
+it("keeps the NICo secret in the plugin and redacts every review copy", () => {
+  const config = {
+    osacNicoEnabled: true,
+    osacNicoClientSecret: "example",
+    osacNicoMachinePoolSelector: { pool: "east" },
+    osacNetworking: { provisioningEnabled: false },
+  };
+  const plugin = extractPluginConfig(config, OSAC_PLUGIN_KEYS);
+  expect(plugin).toEqual(config);
+  expect(stripPluginKeys(config)).toEqual({});
+  if (!plugin) throw new Error("Missing NICo settings");
+  expect(redactOsacPluginForReview(plugin)).toEqual({
+    ...config,
+    osacNicoClientSecret: "***",
+  });
+  expect(plugin.osacNicoClientSecret).toBe("example");
+});

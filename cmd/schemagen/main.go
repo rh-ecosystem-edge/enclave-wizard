@@ -19,10 +19,10 @@ import (
 
 // JSONSchema is a minimal representation of a JSON Schema draft-07 object.
 type JSONSchema struct {
-	Type        string                `yaml:"type"`
-	Description string                `yaml:"description"`
+	Type        string                    `yaml:"type"`
+	Description string                    `yaml:"description"`
 	Properties  map[string]SchemaProperty `yaml:"properties"`
-	Required    []string              `yaml:"required"`
+	Required    []string                  `yaml:"required"`
 }
 
 // SchemaProperty represents a single property in a JSON Schema.
@@ -215,7 +215,7 @@ func buildTags(propName string, prop SchemaProperty, required bool) string {
 		parts = append(parts, fmt.Sprintf(`maxItems:"%d"`, *prop.MaxItems))
 	}
 	if prop.Pattern != "" {
-		parts = append(parts, fmt.Sprintf(`pattern:"%s"`, escapeTagValue(prop.Pattern)))
+		parts = append(parts, fmt.Sprintf(`pattern:%q`, prop.Pattern))
 	}
 	if len(prop.Enum) > 0 {
 		parts = append(parts, fmt.Sprintf(`enum:"%s"`, strings.Join(prop.Enum, ",")))

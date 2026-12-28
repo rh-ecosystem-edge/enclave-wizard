@@ -9,6 +9,7 @@ Name | Type
 `fabricManager` | string
 `k8sManager` | string
 `netris` | [OsacNetworkingNetris](OsacNetworkingNetris.md)
+`provisioningEnabled` | boolean
 
 ## Example
 
@@ -20,6 +21,7 @@ const example = {
   "fabricManager": null,
   "k8sManager": null,
   "netris": null,
+  "provisioningEnabled": null,
 } satisfies OsacNetworkingConfig
 
 console.log(example)

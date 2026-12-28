@@ -30,6 +30,14 @@ type OsacConfig struct {
 	OsacNetboxTokenValue        *string         `yaml:"osacNetboxTokenValue,omitempty" json:"osacNetboxTokenValue,omitempty" doc:"Optional plaintext NetBox API token (maps to bmf.netbox.tokenValue). When the named Secret is missing, the OSAC chart creates it from this value (create-on-missing)." minLength:"1"`
 	OsacNetboxUrl               *string         `yaml:"osacNetboxUrl,omitempty" json:"osacNetboxUrl,omitempty" doc:"NetBox API endpoint URL (maps to bmf.netbox.url)" minLength:"1"`
 	OsacNetworking              *map[string]any `yaml:"osacNetworking,omitempty" json:"osacNetworking,omitempty" doc:"Networking profile passed through to Helm global.networking. Mirrors osac-installer values.schema.json $defs/globalNetworking (network manager contract). Fixed at installation."`
+	OsacNicoClientId            *string         `yaml:"osacNicoClientId,omitempty" json:"osacNicoClientId,omitempty" doc:"OAuth client ID shared by BMF and AAP." minLength:"1"`
+	OsacNicoClientSecret        *string         `yaml:"osacNicoClientSecret,omitempty" json:"osacNicoClientSecret,omitempty" doc:"OAuth client secret shared by BMF and AAP." minLength:"1"`
+	OsacNicoEnabled             *bool           `yaml:"osacNicoEnabled,omitempty" json:"osacNicoEnabled,omitempty" doc:"Enable NICo inventory and management for BMaaS."`
+	OsacNicoMachinePoolSelector *map[string]any `yaml:"osacNicoMachinePoolSelector,omitempty" json:"osacNicoMachinePoolSelector,omitempty" doc:"Machine labels identifying the dedicated NICo pool."`
+	OsacNicoOrg                 *string         `yaml:"osacNicoOrg,omitempty" json:"osacNicoOrg,omitempty" doc:"Organization of the NICo tenant dedicated to OSAC." minLength:"1"`
+	OsacNicoSiteId              *string         `yaml:"osacNicoSiteId,omitempty" json:"osacNicoSiteId,omitempty" doc:"Optional site UUID restricting Machine selection." minLength:"1"`
+	OsacNicoTokenUrl            *string         `yaml:"osacNicoTokenUrl,omitempty" json:"osacNicoTokenUrl,omitempty" doc:"HTTPS token endpoint for the NICo OAuth client." pattern:"^https://[^/\\s:]+(:[0-9]+)?(/[^\\s]*)?$"`
+	OsacNicoUrl                 *string         `yaml:"osacNicoUrl,omitempty" json:"osacNicoUrl,omitempty" doc:"NICo REST API base URL." pattern:"^https://[^/\\s:]+(:[0-9]+)?(/[^\\s]*)?$"`
 	OsacProfilesList            *[]string       `yaml:"osacProfilesList,omitempty" json:"osacProfilesList,omitempty" doc:"List of enabled service profiles: vmaas, caas, bmaas" minItems:"1"`
 	OsacTestUsers               *bool           `yaml:"osacTestUsers,omitempty" json:"osacTestUsers,omitempty" doc:"Create test users in the Keycloak osac realm for initial UI/CLI access"`
 	AapProjectGitBranch         *string         `yaml:"osac_aap_project_git_branch,omitempty" json:"osacAapProjectGitBranch,omitempty" doc:"Development-only override for the AAP config-as-code project revision. Omit it to use the chart-stamped revision packaged with the OSAC chart." minLength:"1"`

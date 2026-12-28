@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -617,6 +618,48 @@ func TestWriteAllThenReadAll_OsacMetal3FieldsRoundTrip(t *testing.T) {
 	}
 	if got.Global.OsacMetal3HostClass == nil || *got.Global.OsacMetal3HostClass != hostClass {
 		t.Errorf("OsacMetal3HostClass: want %q, got %v", hostClass, got.Global.OsacMetal3HostClass)
+	}
+}
+
+func TestNicoPluginRoundTrip(t *testing.T) {
+	root := newEnclaveDir(t, nil)
+	on, off := true, false
+	nico := models.OsacNicoConfig{
+		OsacNicoEnabled:             &on,
+		OsacNicoUrl:                 "https://nico.example.com",
+		OsacNicoOrg:                 "osac",
+		OsacNicoSiteId:              "11111111-1111-4111-8111-111111111111",
+		OsacNicoTokenUrl:            "https://sso.example.com/token",
+		OsacNicoClientId:            "osac-bmaas",
+		OsacNicoClientSecret:        "fixture: value # 1",
+		OsacNicoMachinePoolSelector: map[string]string{"generation": "01", "pool": "east"},
+	}
+	cfg := &models.EnclaveConfig{}
+	cfg.Global.OsacProfilesList = []string{"bmaas"}
+	cfg.Global.OsacNicoConfig = nico
+	cfg.Global.OsacNetworking = &models.OsacNetworkingConfig{ProvisioningEnabled: &off, FabricManager: "netris"}
+	writer := NewWriter(root)
+	if err := writer.WriteAll(cfg); err != nil {
+		t.Fatal(err)
+	}
+	got, err := NewReader(root).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.Global.OsacNicoConfig, nico) || !reflect.DeepEqual(got.Global.OsacNetworking, cfg.Global.OsacNetworking) {
+		t.Fatal("NICo configuration or explicit networking setting changed")
+	}
+	global, err := os.ReadFile(filepath.Join(root, "config/global.yaml"))
+	if err != nil || bytes.Contains(global, []byte("osacNico")) {
+		t.Fatal("expected NICo fields only in plugin configuration")
+	}
+	cfg.Global.OsacNicoEnabled = &off
+	if err := writer.WriteAll(cfg); err != nil {
+		t.Fatal(err)
+	}
+	plugin, err := os.ReadFile(filepath.Join(root, "config/plugins/osac.yaml"))
+	if err != nil || bytes.Contains(plugin, []byte("osacNico")) {
+		t.Fatal("disabled NICo configuration was retained")
 	}
 }
 

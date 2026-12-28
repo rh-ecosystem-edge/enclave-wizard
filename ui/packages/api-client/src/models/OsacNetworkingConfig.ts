@@ -45,6 +45,12 @@ export interface OsacNetworkingConfig {
      * @memberof OsacNetworkingConfig
      */
     netris?: OsacNetworkingNetris;
+    /**
+     * Provision networks through the provider
+     * @type {boolean}
+     * @memberof OsacNetworkingConfig
+     */
+    provisioningEnabled?: boolean;
 }
 
 /**
@@ -69,6 +75,7 @@ export function OsacNetworkingConfigFromJSONTyped(json: any, ignoreDiscriminator
         'fabricManager': json['fabricManager'],
         'k8sManager': json['k8sManager'],
         'netris': json['netris'] == null ? undefined : OsacNetworkingNetrisFromJSON(json['netris']),
+        'provisioningEnabled': json['provisioningEnabled'] == null ? undefined : json['provisioningEnabled'],
     };
 }
 
@@ -86,6 +93,7 @@ export function OsacNetworkingConfigToJSONTyped(value?: OsacNetworkingConfig | n
         'fabricManager': value['fabricManager'],
         'k8sManager': value['k8sManager'],
         'netris': OsacNetworkingNetrisToJSON(value['netris']),
+        'provisioningEnabled': value['provisioningEnabled'],
     };
 }
 

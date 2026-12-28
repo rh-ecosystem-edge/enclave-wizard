@@ -102,7 +102,19 @@ type OsacNetworkingNetris struct {
 	ResourceClassMap *string                    `json:"resourceClassMap,omitempty" yaml:"resourceClassMap,omitempty" doc:"JSON mapping resource classes to Netris server cluster templates"`
 }
 
+type OsacNicoConfig struct {
+	OsacNicoEnabled             *bool             `json:"osacNicoEnabled,omitempty" yaml:"osacNicoEnabled,omitempty" doc:"Use NICo for BMaaS"`
+	OsacNicoUrl                 string            `json:"osacNicoUrl,omitempty" yaml:"osacNicoUrl,omitempty" doc:"NICo REST API base URL"`
+	OsacNicoOrg                 string            `json:"osacNicoOrg,omitempty" yaml:"osacNicoOrg,omitempty" doc:"NICo tenant organization"`
+	OsacNicoSiteId              string            `json:"osacNicoSiteId,omitempty" yaml:"osacNicoSiteId,omitempty" doc:"Optional NICo site UUID"`
+	OsacNicoTokenUrl            string            `json:"osacNicoTokenUrl,omitempty" yaml:"osacNicoTokenUrl,omitempty" doc:"NICo OAuth token endpoint"`
+	OsacNicoClientId            string            `json:"osacNicoClientId,omitempty" yaml:"osacNicoClientId,omitempty" doc:"NICo OAuth client ID"`
+	OsacNicoClientSecret        string            `json:"osacNicoClientSecret,omitempty" yaml:"osacNicoClientSecret,omitempty" doc:"NICo OAuth client secret"`
+	OsacNicoMachinePoolSelector map[string]string `json:"osacNicoMachinePoolSelector,omitempty" yaml:"osacNicoMachinePoolSelector,omitempty" doc:"Exact NICo Machine pool labels"`
+}
+
 type OsacNetworkingConfig struct {
+	ProvisioningEnabled *bool `json:"provisioningEnabled,omitempty" yaml:"provisioningEnabled,omitempty" doc:"Provision networks through the provider"`
 	// FabricManager / K8sManager omit omitempty so empty string is preserved
 	// (netris requires k8sManager:""; agentless default is fabricManager:"").
 	// No enum tags: Huma rejects "" when enum is set; Enclave JSON Schema validates values.

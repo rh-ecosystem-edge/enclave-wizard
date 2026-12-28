@@ -1,6 +1,6 @@
 import { FormGroup, TextInput } from "@patternfly/react-core";
 import type React from "react";
-import { isValidNetrisControllerUrl } from "../../osacNetworkingValidation.ts";
+import { isValidHttpsUrl } from "../../osacNetworkingValidation.ts";
 import { useOsacNetworking } from "./useOsacNetworking.ts";
 
 export const OsacNetrisProviderFields: React.FC = () => {
@@ -17,8 +17,7 @@ export const OsacNetrisProviderFields: React.FC = () => {
 
   const netrisUrlError =
     showValidation &&
-    (!netrisControllerUrl.trim() ||
-      !isValidNetrisControllerUrl(netrisControllerUrl));
+    (!netrisControllerUrl.trim() || !isValidHttpsUrl(netrisControllerUrl));
   const netrisUsernameError = showValidation && !netrisUsername.trim();
   const netrisPasswordError = showValidation && !netrisPassword.trim();
   const netrisSiteIdError = showValidation && !netrisSiteId.trim();

@@ -58,7 +58,18 @@ export type BareMetalProvisioningProvider =
   | "none"
   | "bcm"
   | "metal3"
-  | "netbox";
+  | "netbox"
+  | "nico";
+
+export interface OsacNicoConfig {
+  url: string;
+  org: string;
+  siteId?: string;
+  tokenUrl: string;
+  clientId: string;
+  clientSecret: string;
+  machinePoolSelector: Record<string, string>;
+}
 
 export interface OsacNetboxConfig {
   url: string;
@@ -82,6 +93,7 @@ export interface OsacConfig {
   netris?: OsacNetrisConfig;
   inventoryBackend?: BareMetalProvisioningProvider;
   netbox?: OsacNetboxConfig;
+  nico?: OsacNicoConfig;
 }
 
 export interface CaasConfig {
