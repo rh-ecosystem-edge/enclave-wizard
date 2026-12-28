@@ -1,3 +1,5 @@
+import { NICO_FIELDS } from "../../osacBcmValidation.ts";
+
 export const METAL3_DOC =
   "https://github.com/metal3-io/bare-metal-operator/blob/main/README.md";
 
@@ -50,12 +52,7 @@ export const NETBOX_PAYLOAD_FIELDS = [
 ] as const;
 
 export const NICO_PAYLOAD_FIELDS = [
-  "osacNicoUrl",
-  "osacNicoOrg",
-  "osacNicoSiteId",
-  "osacNicoTokenUrl",
-  "osacNicoClientId",
-  "osacNicoClientSecret",
+  ...NICO_FIELDS.map(([key]) => key),
   "osacNicoMachinePoolSelector",
 ] as const;
 
