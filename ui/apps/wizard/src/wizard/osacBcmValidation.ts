@@ -1,3 +1,8 @@
+import {
+  getOsacNetworking,
+  isValidHttpsUrl,
+} from "./osacNetworkingValidation.ts";
+
 export interface FieldValidationError {
   path: string;
   label: string;
@@ -169,6 +174,68 @@ export function validateOsacNetboxFields(
   return errors;
 }
 
+export const NICO_FIELDS = [
+  ["osacNicoUrl", "NICo API base URL"],
+  ["osacNicoOrg", "Tenant organization"],
+  ["osacNicoSiteId", "Site UUID"],
+  ["osacNicoTokenUrl", "OAuth token URL"],
+  ["osacNicoClientId", "OAuth client ID"],
+  ["osacNicoClientSecret", "OAuth client secret"],
+] as const;
+
+function hasPoolLabels(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const labels = Object.entries(value);
+  return (
+    labels.length > 0 &&
+    labels.every(([key, v]) => key.length > 0 && typeof v === "string")
+  );
+}
+
+export function validateOsacNicoFields(
+  data: Record<string, unknown>,
+  showValidation: boolean,
+): FieldValidationError[] {
+  if (!showValidation || data.osacNicoEnabled !== true) return [];
+  const errors: FieldValidationError[] = [];
+  for (const [key, label] of NICO_FIELDS) {
+    const path = `global.${key}`;
+    const value = data[key];
+    if (key === "osacNicoSiteId" && value === undefined) continue;
+    if (typeof value !== "string" || !value.trim()) {
+      errors.push({ path, label, message: `${label} is required` });
+    } else if (key.endsWith("Url") && !isValidHttpsUrl(value)) {
+      errors.push({ path, label, message: "Use an HTTPS URL" });
+    }
+  }
+  if (!hasPoolLabels(data.osacNicoMachinePoolSelector)) {
+    errors.push({
+      path: "global.osacNicoMachinePoolSelector",
+      label: "Machine pool labels",
+      message: "Enter a JSON object with at least one label and string values",
+    });
+  }
+  if (
+    !Array.isArray(data.osacProfilesList) ||
+    !data.osacProfilesList.includes("bmaas")
+  ) {
+    errors.push({
+      path: "global.osacProfilesList",
+      label: "OSAC profiles",
+      message: "NICo requires the bmaas profile",
+    });
+  }
+  const networking = getOsacNetworking(data);
+  if (networking.provisioningEnabled !== false || networking.netris) {
+    errors.push({
+      path: "global.osacNetworking",
+      label: "Fabric manager",
+      message: "Select None for the fabric manager to use NICo",
+    });
+  }
+  return errors;
+}
+
 /** Detect illegally multi-enabled inventory backends (rehydration). */
 export function validateOsacExclusiveInventoryBackend(
   globalData: Record<string, unknown>,
@@ -177,6 +244,7 @@ export function validateOsacExclusiveInventoryBackend(
     globalData.osacBcmEnabled === true,
     globalData.osacMetal3Enabled === true,
     globalData.osacNetboxEnabled === true,
+    globalData.osacNicoEnabled === true,
   ].filter(Boolean).length;
 
   if (enabled <= 1) return [];
@@ -186,7 +254,7 @@ export function validateOsacExclusiveInventoryBackend(
       path: "global.osacBcmEnabled",
       label: "Inventory backend",
       message:
-        "Only one inventory backend may be enabled (BCM, Metal3, or NetBox)",
+        "Only one inventory backend may be enabled (BCM, Metal3, NetBox, or NICo)",
     },
   ];
 }
@@ -200,5 +268,6 @@ export function validateOsacInventoryBackends(
     ...validateOsacBcmFields(globalData, true),
     ...validateOsacMetal3Fields(globalData, true),
     ...validateOsacNetboxFields(globalData, true),
+    ...validateOsacNicoFields(globalData, true),
   ];
 }

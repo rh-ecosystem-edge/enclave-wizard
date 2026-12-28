@@ -285,3 +285,47 @@ describe("validateOsacInventoryBackends", () => {
     expect(errors[0]?.message).toMatch(/Only one inventory backend/);
   });
 });
+
+describe("NICo inventory", () => {
+  const config = {
+    osacProfilesList: ["bmaas"],
+    osacNetworking: { provisioningEnabled: false, fabricManager: "netris" },
+    osacNicoEnabled: true,
+    osacNicoUrl: "https://api.example.com",
+    osacNicoOrg: "demo",
+    osacNicoTokenUrl: "https://auth.example.com/token",
+    osacNicoClientId: "osac",
+    osacNicoClientSecret: "example",
+    osacNicoMachinePoolSelector: { pool: "east" },
+  };
+
+  it("allows an optional site and does not require Netris credentials", () => {
+    expect(validateOsacInventoryBackends(config)).toEqual([]);
+    expect(validateOsacInventoryBackends({ osacNicoEnabled: false })).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ["osacNicoTokenUrl", "http://auth.example.com"],
+    ["osacNicoClientSecret", ""],
+    ["osacNicoMachinePoolSelector", {}],
+    ["osacNicoMachinePoolSelector", { pool: 1 }],
+    ["osacNicoMachinePoolSelector", ["east"]],
+    ["osacNetworking", { provisioningEnabled: true }],
+    ["osacNetworking", { provisioningEnabled: false, netris: {} }],
+    ["osacProfilesList", ["caas"]],
+  ] as const)("reports invalid %s", (field, value) => {
+    const errors = validateOsacInventoryBackends({ ...config, [field]: value });
+    expect(errors.map((e) => e.path)).toEqual([`global.${field}`]);
+  });
+
+  it("rejects two inventory providers when loading a saved file", () => {
+    expect(
+      validateOsacExclusiveInventoryBackend({
+        ...config,
+        osacBcmEnabled: true,
+      }),
+    ).toHaveLength(1);
+  });
+});

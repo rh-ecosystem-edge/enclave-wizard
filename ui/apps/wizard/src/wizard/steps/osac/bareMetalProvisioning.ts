@@ -49,6 +49,16 @@ export const NETBOX_PAYLOAD_FIELDS = [
   "osacNetboxAllowInsecureHTTP",
 ] as const;
 
+export const NICO_PAYLOAD_FIELDS = [
+  "osacNicoUrl",
+  "osacNicoOrg",
+  "osacNicoSiteId",
+  "osacNicoTokenUrl",
+  "osacNicoClientId",
+  "osacNicoClientSecret",
+  "osacNicoMachinePoolSelector",
+] as const;
+
 export const BCM_PAYLOAD_FIELDS = [
   "osacBcmUrl",
   "osacBcmCert",
@@ -69,6 +79,8 @@ export const BARE_METAL_INVENTORY_FIELDS = [
   "osacBcmEnabled",
   "osacMetal3Enabled",
   "osacNetboxEnabled",
+  "osacNicoEnabled",
+  ...NICO_PAYLOAD_FIELDS,
   ...BCM_PAYLOAD_FIELDS,
   ...METAL3_PAYLOAD_FIELDS,
   ...NETBOX_PAYLOAD_FIELDS,
@@ -78,7 +90,8 @@ export type BareMetalProvisioningProvider =
   | "none"
   | "bcm"
   | "metal3"
-  | "netbox";
+  | "netbox"
+  | "nico";
 
 export type BareMetalProvisioningProviderOption = {
   value: BareMetalProvisioningProvider;
@@ -106,6 +119,11 @@ export const BARE_METAL_PROVISIONING_PROVIDERS: BareMetalProvisioningProviderOpt
       description: "NetBox DCIM inventory for bare metal as a service",
     },
     {
+      value: "nico",
+      label: "NVIDIA NICo",
+      description: "Use an existing NICo Machine pool and Flat VPC",
+    },
+    {
       value: "none",
       label: "None",
       description: "Do not connect an external inventory source in this wizard",
@@ -119,7 +137,8 @@ export function isBareMetalProvisioningProvider(
     value === "none" ||
     value === "bcm" ||
     value === "metal3" ||
-    value === "netbox"
+    value === "netbox" ||
+    value === "nico"
   );
 }
 
@@ -127,9 +146,11 @@ export function getBareMetalProvisioningProvider(
   bcmEnabled: boolean,
   metal3Enabled: boolean,
   netboxEnabled: boolean,
+  nicoEnabled: boolean,
 ): BareMetalProvisioningProvider {
   if (bcmEnabled) return "bcm";
   if (metal3Enabled) return "metal3";
   if (netboxEnabled) return "netbox";
+  if (nicoEnabled) return "nico";
   return "none";
 }

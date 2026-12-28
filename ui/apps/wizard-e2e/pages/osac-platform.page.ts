@@ -3,6 +3,7 @@ import type {
   BareMetalProvisioningProvider,
   OsacConfig,
   OsacNetboxConfig,
+  OsacNicoConfig,
 } from "./types";
 
 export class OsacPlatformPage {
@@ -57,6 +58,7 @@ export class OsacPlatformPage {
     if (config.inventoryBackend) {
       await this.selectInventoryBackend(config.inventoryBackend);
     }
+    if (config.nico) await this.fillNico(config.nico);
     if (config.netbox) await this.fillNetbox(config.netbox);
   }
 
@@ -83,12 +85,26 @@ export class OsacPlatformPage {
       metal3: /Metal3 \(BareMetalHost\)/i,
       bcm: /NVIDIA Base Command Manager \(BCM\)/i,
       netbox: /^NetBox/i,
+      nico: /NVIDIA NICo/i,
       none: /^None\b/i,
     };
     await this.page.locator("#osac-bare-metal-provider").click();
     await this.page
       .getByRole("option", { name: labelByBackend[backend] })
       .click();
+  }
+
+  async fillNico(config: OsacNicoConfig) {
+    await this.page.fill("#osacNicoUrl", config.url);
+    await this.page.fill("#osacNicoOrg", config.org);
+    if (config.siteId) await this.page.fill("#osacNicoSiteId", config.siteId);
+    await this.page.fill("#osacNicoTokenUrl", config.tokenUrl);
+    await this.page.fill("#osacNicoClientId", config.clientId);
+    await this.page.fill("#osacNicoClientSecret", config.clientSecret);
+    await this.page.fill(
+      "#osacNicoMachinePoolSelector",
+      JSON.stringify(config.machinePoolSelector),
+    );
   }
 
   async fillNetbox(config: OsacNetboxConfig) {

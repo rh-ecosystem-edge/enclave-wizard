@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import {
   getOsacNetworking,
   isNetrisFabricManager,
+  nicoNetworking,
   type OsacNetworkingData,
 } from "../../osacNetworkingValidation.ts";
 import { useOsacGlobal } from "./useOsacGlobal.ts";
@@ -65,7 +66,11 @@ export function useOsacNetworking() {
   const setFabricManager = useCallback(
     (mode: OsacFabricManager) => {
       if (mode === "none") {
-        setNetworking({ fabricManager: "", k8sManager: "" });
+        setNetworking(
+          globalData.osacNicoEnabled === true
+            ? nicoNetworking(globalData)
+            : { fabricManager: "", k8sManager: "" },
+        );
         return;
       }
       setNetworking({
@@ -84,6 +89,7 @@ export function useOsacNetworking() {
       });
     },
     [
+      globalData,
       setNetworking,
       netrisControllerUrl,
       netrisUsername,

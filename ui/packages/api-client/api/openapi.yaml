@@ -732,6 +732,32 @@ components:
         osacNetworking:
           $ref: "#/components/schemas/OsacNetworkingConfig"
           description: High-level networking profile passed through to Helm global.networking
+        osacNicoClientId:
+          description: NICo OAuth client ID
+          type: string
+        osacNicoClientSecret:
+          description: NICo OAuth client secret
+          type: string
+        osacNicoEnabled:
+          description: Use NICo for BMaaS
+          type: boolean
+        osacNicoMachinePoolSelector:
+          additionalProperties:
+            type: string
+          description: Exact NICo Machine pool labels
+          type: object
+        osacNicoOrg:
+          description: NICo tenant organization
+          type: string
+        osacNicoSiteId:
+          description: Optional NICo site UUID
+          type: string
+        osacNicoTokenUrl:
+          description: NICo OAuth token endpoint
+          type: string
+        osacNicoUrl:
+          description: NICo REST API base URL
+          type: string
         osacProfilesList:
           description: "List of enabled service profiles: vmaas, caas, bmaas"
           items:
@@ -1077,6 +1103,9 @@ components:
         netris:
           $ref: "#/components/schemas/OsacNetworkingNetris"
           description: Netris fabric manager configuration
+        provisioningEnabled:
+          description: Provision networks through the provider
+          type: boolean
       required:
         - fabricManager
         - k8sManager
@@ -1326,6 +1355,32 @@ components:
         osacNetworking:
           $ref: "#/components/schemas/OsacNetworkingConfig"
           description: High-level networking profile passed through to Helm global.networking
+        osacNicoClientId:
+          description: NICo OAuth client ID
+          type: string
+        osacNicoClientSecret:
+          description: NICo OAuth client secret
+          type: string
+        osacNicoEnabled:
+          description: Use NICo for BMaaS
+          type: boolean
+        osacNicoMachinePoolSelector:
+          additionalProperties:
+            type: string
+          description: Exact NICo Machine pool labels
+          type: object
+        osacNicoOrg:
+          description: NICo tenant organization
+          type: string
+        osacNicoSiteId:
+          description: Optional NICo site UUID
+          type: string
+        osacNicoTokenUrl:
+          description: NICo OAuth token endpoint
+          type: string
+        osacNicoUrl:
+          description: NICo REST API base URL
+          type: string
         osacProfilesList:
           description: "List of enabled service profiles: vmaas, caas, bmaas"
           items:

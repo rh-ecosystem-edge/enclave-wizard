@@ -53,9 +53,17 @@ controllers. Example: `["caas", "vmaas"]` covers CaaS + VMaaS without a
 | `osacBYODatabase` | bool | No | `false` | Use external PostgreSQL instead of built-in dev postgres |
 | `osacDatabaseUrl` | string | No | — | PostgreSQL connection URL (used when `osacBYODatabase=true`) |
 | `osacNetworking` | object | No | — | Networking profile passed through to Helm `global.networking` (see below) |
-| `osacBcmEnabled` | bool | No | — | Enable NVIDIA BCM inventory (mutually exclusive with Metal3 / NetBox) |
+| `osacBcmEnabled` | bool | No | — | Enable NVIDIA BCM inventory (mutually exclusive with other inventory sources) |
 | `osacMetal3Enabled` | bool | No | — | Enable Metal3 BareMetalHost inventory (mutually exclusive) |
-| `osacNetboxEnabled` | bool | No | — | Enable NetBox BMaaS inventory (mutually exclusive with BCM / Metal3) |
+| `osacNetboxEnabled` | bool | No | — | Enable NetBox BMaaS inventory (mutually exclusive with other inventory sources) |
+| `osacNicoEnabled` | bool | No | false | Use an existing NICo deployment for BMaaS |
+| `osacNicoUrl` | string | with NICo | — | HTTPS API base URL |
+| `osacNicoOrg` | string | with NICo | — | Tenant organization |
+| `osacNicoSiteId` | string | No | — | Restrict selection to a site UUID |
+| `osacNicoTokenUrl` | string | with NICo | — | HTTPS OAuth token endpoint |
+| `osacNicoClientId` | string | with NICo | — | Worker client ID |
+| `osacNicoClientSecret` | string | with NICo | — | Worker client secret, masked in Review |
+| `osacNicoMachinePoolSelector` | map | with NICo | — | Machine labels with string values |
 | `osacNetboxUrl` | string | when NetBox on | — | NetBox API base URL; must match case-insensitive `^https://` unless `osacNetboxAllowInsecureHTTP` (then `http://` and `https://` are OK) |
 | `osacNetboxBmhNamespace` | string | when NetBox on | — | Namespace for BareMetalHosts / BMC credential Secrets |
 | `osacNetboxTokenValue` | string | No | — | Plaintext API token (XOR with Secret path; Wizard Review redacts as `***`) |
@@ -66,9 +74,23 @@ controllers. Example: `["caas", "vmaas"]` covers CaaS + VMaaS without a
 | `osacNetboxAllowInsecureHTTP` | bool | No | `false` | Passthrough to `bmf.netbox.allowInsecureHTTP` (URL scheme policy is chart / installer owned) |
 
 \* Schema requires `osacAapLicenseFile` only. The Wizard always writes
-`osacProfilesList` from the selected flavors. BCM / Metal3 / NetBox inventory
+`osacProfilesList` from the selected flavors. BCM / Metal3 / NetBox / NICo inventory
 backends require `bmaas` in the list (Enclave schema constraint). At most one
-of `osacBcmEnabled`, `osacMetal3Enabled`, or `osacNetboxEnabled` may be true.
+of these inventory providers can be enabled.
+
+#### NICo inventory
+
+Use an Enclave plugin and OSAC chart with support for `bmf.nico`.
+Select **BMaaS**, **None** for the fabric manager and **NVIDIA NICo** for
+bare-metal provisioning. Enter labels as a JSON object such as `{"pool":"east"}`.
+NICo uses an existing Flat VPC. The Wizard writes
+`osacNetworking.provisioningEnabled: false`. The registered name `netris`
+does not activate network provisioning or require Netris credentials.
+
+Review masks the client secret. Protect `plugins/osac.yaml` on the Landing Zone
+because it contains the value needed for deployment.
+
+#### NetBox inventory
 
 NetBox is **external**: provision it outside Enclave. The Wizard only collects
 connection details (same model as BCM). Enclave does not deploy NetBox or
@@ -278,7 +300,7 @@ osacProfilesList:
 ```
 
 Deploys bare metal fulfillment for hardware lifecycle management. Optional BCM,
-Metal3, or NetBox inventory backends require `bmaas` in `osacProfilesList`
+Metal3, NetBox, or NICo inventory backends require `bmaas` in `osacProfilesList`
 (exactly one backend enabled).
 
 Example with NetBox (paste-token path — Landing Zone file is sensitive):

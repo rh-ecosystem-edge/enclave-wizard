@@ -383,3 +383,33 @@ describe("wizardReducer", () => {
     expect(state.validationErrors).toEqual(errors);
   });
 });
+
+it("drops NICo credentials and defaults when BMaaS is removed", () => {
+  const enabled = wizardReducer(initialWizardState, {
+    type: "TOGGLE_FLAVOR",
+    flavor: "bmaas",
+  });
+  const configured = wizardReducer(enabled, {
+    type: "SET_FIELD",
+    path: "global",
+    value: {
+      osacNicoEnabled: true,
+      osacNicoClientSecret: "example",
+      osacNicoMachinePoolSelector: { pool: "east" },
+      osacNetworking: {
+        provisioningEnabled: false,
+        fabricManager: "netris",
+        k8sManager: "",
+      },
+    },
+  });
+  const { configData } = wizardReducer(configured, {
+    type: "TOGGLE_FLAVOR",
+    flavor: "bmaas",
+  });
+  const global = configData.global as Record<string, unknown>;
+  expect(global.osacNicoEnabled).toBeUndefined();
+  expect(global.osacNicoClientSecret).toBeUndefined();
+  expect(global.osacNicoMachinePoolSelector).toBeUndefined();
+  expect(global.osacNetworking).toEqual({ fabricManager: "", k8sManager: "" });
+});

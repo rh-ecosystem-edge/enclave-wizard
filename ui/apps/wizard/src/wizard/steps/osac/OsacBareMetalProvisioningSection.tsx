@@ -17,6 +17,12 @@ import { css as pfCss } from "@patternfly/react-styles";
 import formStyles from "@patternfly/react-styles/css/components/Form/form.mjs";
 import type React from "react";
 import { useCallback, useState } from "react";
+import {
+  DEFAULT_OSAC_NETWORKING,
+  getOsacNetworking,
+  nicoNetworking,
+  usesNicoDefaults,
+} from "../../osacNetworkingValidation.ts";
 import { stepStyles } from "../stepStyles.ts";
 import {
   BARE_METAL_PROVISIONING_INTRO,
@@ -27,10 +33,12 @@ import {
   isBareMetalProvisioningProvider,
   METAL3_PAYLOAD_FIELDS,
   NETBOX_PAYLOAD_FIELDS,
+  NICO_PAYLOAD_FIELDS,
 } from "./bareMetalProvisioning.ts";
 import { OsacBcmProviderFields } from "./OsacBcmProviderFields.tsx";
 import { OsacMetal3ProviderFields } from "./OsacMetal3ProviderFields.tsx";
 import { OsacNetboxProviderFields } from "./OsacNetboxProviderFields.tsx";
+import { OsacNicoProviderFields } from "./OsacNicoProviderFields.tsx";
 import { useOsacGlobal } from "./useOsacGlobal.ts";
 
 function ProviderFields({
@@ -45,6 +53,8 @@ function ProviderFields({
       return <OsacMetal3ProviderFields />;
     case "netbox":
       return <OsacNetboxProviderFields />;
+    case "nico":
+      return <OsacNicoProviderFields />;
     case "none":
       return null;
     default: {
@@ -66,6 +76,7 @@ export const OsacBareMetalProvisioningSection: React.FC = () => {
     bcmEnabled,
     metal3Enabled,
     netboxEnabled,
+    globalData.osacNicoEnabled === true,
   );
   const selectedOption =
     BARE_METAL_PROVISIONING_PROVIDERS.find(
@@ -84,11 +95,19 @@ export const OsacBareMetalProvisioningSection: React.FC = () => {
       setField("osacMetal3Enabled", next === "metal3" ? true : undefined);
       setField("osacNetboxEnabled", next === "netbox" ? true : undefined);
 
+      setField("osacNicoEnabled", next === "nico" ? true : undefined);
+      if (next !== "nico") {
+        clearFields(NICO_PAYLOAD_FIELDS);
+        if (usesNicoDefaults(globalData))
+          setField("osacNetworking", DEFAULT_OSAC_NETWORKING);
+      } else if (!getOsacNetworking(globalData).netris) {
+        setField("osacNetworking", nicoNetworking(globalData));
+      }
       if (next !== "bcm") clearFields(BCM_PAYLOAD_FIELDS);
       if (next !== "metal3") clearFields(METAL3_PAYLOAD_FIELDS);
       if (next !== "netbox") clearFields(NETBOX_PAYLOAD_FIELDS);
     },
-    [setField],
+    [globalData, setField],
   );
 
   return (
